@@ -34,12 +34,13 @@ unmutated run fails too, or the mutant's second run passes, the result is "INCON
 not counted as caught and is not kept, so the next run tries that mutant again.
 
 Simulator tests. A spec's bundle that runs in the iOS simulator (SIMULATOR_TESTS in
-scripts/modules.py, or one that depends on an iOS module or a Bazel label) runs through Bazel, as
-SwiftPM can't build for the simulator: in BAZEL_WORK, a copy of the whole checkout with the
-schemata applied, built once, then one `bazel test` of its ios_unit_test per mutant, with
-<PROJECT>_MUTANT passed into the simulator. Only the mutants every Mac bundle let through run
-there, one at a time, as the simulator tests do in `just test`; the Mac half of a SIMULATOR_TESTS
-bundle runs through SwiftPM with the rest. The copy keeps an output base of its own between runs,
+scripts/modules.py, or one that depends on an iOS module or a Bazel label) or a watchOS, tvOS or
+visionOS one (WATCH_SIMULATOR_TESTS, TVOS_SIMULATOR_TESTS, VISIONOS_SIMULATOR_TESTS) runs through
+Bazel, as SwiftPM can't build for the simulator: in BAZEL_WORK, a copy of the whole checkout with
+the schemata applied, built once, then one `bazel test` of its simulator unit tests per mutant,
+with <PROJECT>_MUTANT passed into the simulator. Only the mutants every Mac bundle let through run
+there, one at a time, as the simulator tests do in `just test`; the Mac half of a bundle in one of
+those tables runs through SwiftPM with the rest. The copy keeps an output base of its own between runs,
 and its Bazel server is shut down when the run ends.
 
     just mutate Greetings                  # mutants whose inputs changed
@@ -686,18 +687,19 @@ def sync_bazel_workspace(modules, simulated):
     # env_inherit, so the copy's bundles list the mutant's too, beside any TEST_ENVIRONMENT gives them
     # (the generator writes that list on the line after the name); the checkout's BUILD files stay as
     # generated.
-    for b in simulated:
-        label = TABLE["simulator_label"](b)
+    for label in [label for b in simulated for label in TABLE["simulator_labels"](b)]:
         package, _, target = label.removeprefix("//").partition(":")
         path = os.path.join(BAZEL_WORK, package, "BUILD.bazel")
         with open(path) as f:
             text = f.read()
-        text, found = re.subn(rf'(ios_unit_test\(\n    name = "{target or os.path.basename(package)}",\n)(    env_inherit = \[)?',
+        # tools/apple_simulator's runner hands its simulator the same variables, from the same list.
+        text, found = re.subn(rf'((?:ios|watchos|tvos|visionos)_unit_test\(\n    name = "{target or os.path.basename(package)}",\n'
+                              r'(?:    env = \{[^\n]*\},\n)?)(    env_inherit = \[)?',
                               lambda match: match.group(1) + (f'    env_inherit = ["{MUTANT_VARIABLE}", ' if match.group(2)
                                                               else f'    env_inherit = ["{MUTANT_VARIABLE}"],\n'),
                               text, count=1)
         if not found:
-            sys.exit(f"No ios_unit_test {label} in {package}/BUILD.bazel")
+            sys.exit(f"No simulator unit test {label} in {package}/BUILD.bazel")
         write_if_changed(path, text)
 
 
@@ -747,11 +749,11 @@ def bazel_test(labels, mutant, limit):
 
 
 def run_simulated(simulated, module, mutants, through, record):
-    """The simulator bundles (`simulated`: SIMULATOR_TESTS, and targets that run in the simulator alone)
-    for the mutants every Mac bundle let through, one mutant at a time, through Bazel in BAZEL_WORK:
-    one build of the schemata, then a `bazel test` per mutant with MUTANT_VARIABLE set. Returns the
-    mutants they let through in turn."""
-    labels = [TABLE["simulator_label"](b) for b in simulated]
+    """The simulator bundles (`simulated`: SIMULATOR_TESTS, WATCH_SIMULATOR_TESTS, TVOS_SIMULATOR_TESTS,
+    VISIONOS_SIMULATOR_TESTS, and targets that run in the simulator alone) for the mutants every Mac bundle let through, one mutant at a time, through
+    Bazel in BAZEL_WORK: one build of the schemata, then a `bazel test` per mutant with
+    MUTANT_VARIABLE set. Returns the mutants they let through in turn."""
+    labels = [label for b in simulated for label in TABLE["simulator_labels"](b)]
     sync_bazel_workspace(mutated_modules(module, mutants), simulated)
     apply_schemata(module, mutants, BAZEL_WORK)
     try:
@@ -808,8 +810,8 @@ def main():
 
     mutants, tests, timed = load_spec(args.module)
     # The simulator bundles run through Bazel (run_simulated); every other bundle, and the Mac half
-    # of one in SIMULATOR_TESTS, through SwiftPM.
-    simulated = [b for b in tests if TABLE["simulator_test"](b)]
+    # of one in SIMULATOR_TESTS or a watchOS, tvOS or visionOS table, through SwiftPM.
+    simulated = [b for b in tests if TABLE["simulator_labels"](b)]
     bundles = [b for b in tests if not TABLE["simulator_only"](b)]
     names = {m.name for m in mutants}
     if len(names) != len(mutants):

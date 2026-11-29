@@ -1,12 +1,14 @@
 """A test that a Swift source fails to compile, with the errors it must report.
 
 `swift_compile_failure_test` type-checks `src` against the modules of `deps` (their swiftmodules and
-clang module maps, from SwiftInfo) and, given `plugin`, with that compiler plugin loaded. It passes
+clang module maps, from SwiftInfo) with the compiler plugins those modules carry loaded, as a
+`swift_library` depending on `deps` loads them, so a fixture that depends on a module declaring a
+macro (or on an umbrella that re-exports it) expands the macro. It passes
 when the compiler fails and its output holds every string in `expected_errors`; it fails when the
 source compiles, or the output lacks one, and prints the output. Checking the text, not just the
 failure, keeps a fixture that fails for another reason (a missing module, a typo) from passing.
 With no `expected_errors` it passes only when the source compiles: a control, which shows that
-the search paths and the plugin work.
+the search paths and the plugins work.
 
 `ios_simulator_minimum_os`, when set (`"18.0"`), type-checks the fixture for the arm64 iOS
 simulator (`xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios<version>-simulator`),
@@ -28,8 +30,6 @@ BUILD.bazel leaves out of the test bundles by name and no Package.swift target h
         size = "small",
         src = "NonCodableProperty.swift",
         expected_errors = ["error: ..."],
-        plugin = "//Sources/<Plugin>",
-        plugin_module_name = "<Plugin>",
         tags = ["debug-only"],
         deps = ["//Sources/<Module>"],
     )
@@ -118,10 +118,19 @@ def _swift_compile_failure_test_impl(ctx):
                     # the others'.
                     arguments += ["-Xcc", "-I" + ("../" + include.removeprefix("external/") if include.startswith("external/") else include)]
     arguments = ["-I " + _quote(directory) for directory in directories] + [_quote(argument) for argument in arguments + ctx.attr.copts]
-    if ctx.attr.plugin:
-        plugin = ctx.executable.plugin
-        files.append(plugin)
-        arguments.append("-load-plugin-executable " + _quote(plugin.short_path + "#" + ctx.attr.plugin_module_name))
+
+    # The plugins rules_swift loads for a swift_library on these deps (swift_common.compile: those
+    # of its transitive modules), built for the host by the library that lists them, so they run
+    # here whatever platform the deps were built for. Once each, sorted, so the command is stable.
+    # The executable is all the compiler needs, which is all rules_swift gives its action as well.
+    plugins = {}
+    for module in modules:
+        if module.swift:
+            for plugin in module.swift.plugins:
+                plugins[plugin.executable.short_path] = plugin
+    for path, plugin in sorted(plugins.items()):
+        files.append(plugin.executable)
+        arguments.append("-load-plugin-executable " + _quote(path + "#" + ",".join(plugin.module_names.to_list())))
     script = ctx.actions.declare_file(ctx.label.name + ".sh")
     ctx.actions.write(
         script,
@@ -141,8 +150,6 @@ def _swift_compile_failure_test_impl(ctx):
         is_executable = True,
     )
     runfiles = ctx.runfiles(files = files + [ctx.file.src], transitive_files = depset(transitive = transitive_files))
-    if ctx.attr.plugin:
-        runfiles = runfiles.merge(ctx.attr.plugin[DefaultInfo].default_runfiles)
     return [DefaultInfo(executable = script, runfiles = runfiles)]
 
 # The simulator's platform, which a fixture type-checked for the simulator builds its deps for.
@@ -172,8 +179,6 @@ swift_compile_failure_test = rule(
     attrs = {
         "src": attr.label(allow_single_file = [".swift"], mandatory = True),
         "deps": attr.label_list(providers = [SwiftInfo], cfg = _deps_platform),
-        "plugin": attr.label(executable = True, cfg = "exec"),
-        "plugin_module_name": attr.string(doc = "The plugin's module name, which `-load-plugin-executable` pairs with it."),
         "expected_errors": attr.string_list(doc = "Text the compiler's output must hold; none for a source that must compile."),
         "copts": attr.string_list(doc = "Compiler flags, passed after the search paths whether the source must fail or compile."),
         "ios_simulator_minimum_os": attr.string(doc = "The iOS version to type-check for in the arm64 simulator, against `deps` built for it, or empty for the host."),

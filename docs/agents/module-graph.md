@@ -12,7 +12,10 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
   holds code under `#if canImport(UIKit)`): its name in `SIMULATOR_TESTS`, then `just modules`. It
   stays in Package.swift and keeps its run on the Mac and Linux, and gains
   `//Tests/<Target>:<Target>Simulator`, an `ios_unit_test` of the same tests inside
-  `tools/test_host`, which `just test` runs on a Mac and Linux skips. Its UIKit tests sit under
+  `tools/test_host`, which `just test` runs on a Mac and Linux skips. Every iOS simulator test
+  takes `tools/test_host:runner` (`tools/apple_simulator`'s rule), so `--test_filter` picks Swift
+  Testing's tests by `Suite`, `Suite/test()` or `Module.Suite/test()`, and a `-` entry skips one.
+  Its UIKit tests sit under
   `#if canImport(UIKit)`, and its exit tests under `#if !os(iOS)`, as iOS has none. At least one
   test must run on the Mac, since Bazel's runner fails a run of none; a target whose Mac tests are
   Apple's alone goes in `APPLE_ONLY_TESTS` too. A target that depends on an iOS module or a Bazel
@@ -20,6 +23,38 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
   too takes only its debug tests into the simulator; its `Performance/` tests stay on the Mac and
   Linux. A target that runs in the simulator alone can't be in `PERFORMANCE_TESTS`.
   `just mutate` runs a spec's simulator targets through Bazel (`scripts/mutate.py`).
+- Run a test target in the watchOS, tvOS or visionOS simulator as well (the tests of a module that
+  holds code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`): its name in
+  `WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS` or `VISIONOS_SIMULATOR_TESTS`, then `just modules`.
+  It keeps its other runners and gains `//Tests/<Target>:<Target><Stem>Simulator` (the stems are
+  `Watch`, `TV` and `Vision`), a hostless `watchos_unit_test`, `tvos_unit_test` or
+  `visionos_unit_test` that `tools/<platform>`'s runner runs in the simulator, and
+  `<Target><Stem>Device`, which builds and links that bundle for the platform's devices (watchOS's
+  `arm64_32` has a 32-bit `Int`; tvOS and visionOS are `arm64`). `just test` runs both on a Mac;
+  Linux skips them. Each runner is an instance of `tools/apple_simulator`'s rule, which holds the
+  device type. The simulator runs on the runtime of Xcode's SDK for the platform and is shared by
+  every Bazel server on the Mac, so the runner never shuts it down; a missing runtime fails with how
+  to install it. Exit tests sit under `#if !os(iOS) && !os(watchOS) && !os(tvOS) && !os(visionOS)`,
+  as none of those has them. A target that depends on an iOS module, a Bazel label or a compiler
+  plugin can't be listed. Keep `WATCHOS_MINIMUM`, `TVOS_MINIMUM` and `VISIONOS_MINIMUM` in step with
+  `PLATFORMS`' `.watchOS`, `.tvOS` and `.visionOS`. A target in `PERFORMANCE_TESTS` too takes only
+  its debug tests into the simulator.
+- Run a tvOS or visionOS simulator test inside an app (code that reads `UIApplication.shared`, its
+  `connectedScenes` or a window's scene, which a hostless bundle has none of): its name in
+  `HOSTED_SIMULATOR_TESTS` as well, then `just modules`. Its `<Target>TVSimulator` and
+  `<Target>VisionSimulator` take `tools/<platform>:test_host` as their `test_host`, and the runner
+  runs them through an xctestrun file and `xcodebuild test-without-building`, one hosted run per
+  simulator at a time (the wait is bounded by the test's timeout). A hosted run is slower, so list
+  only what needs it. The device build links `<Target><Stem>DeviceBundle`, a hostless `manual` copy,
+  as a hosted bundle needs a provisioning profile to build for a device. watchOS tests stay hostless.
+  Keep each host's `minimum_os_version` equal to `TVOS_MINIMUM` or `VISIONOS_MINIMUM` (`just
+  modules` checks). `--test_filter` takes `Suite`, `Suite/test()` or `Module.Suite/test()`
+  entries, and a hosted run also takes `-` entries to skip; the result bundle lands in the test's
+  outputs (`bazel-testlogs/.../test.outputs`).
+- Each table needs `tools/<platform>` and `tools/apple_simulator`, which `--watchos`, `--tvos` and
+  `--visionos` ship (`just modules` refuses a table without them): from the project template's
+  checkout, `./template.py add <project> --tvos`, say.
+  `just mutate` runs a spec's watchOS, tvOS and visionOS simulator targets through Bazel too.
 - Add an iOS app to this project: from the project template's checkout,
   `./template.py add <project> --ios` (after `just template-update`, if the stamp predates the
   option). It brings `Apps/Traffluent`, whose screens are iOS modules; the test host, the

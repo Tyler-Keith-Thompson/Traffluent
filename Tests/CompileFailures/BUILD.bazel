@@ -24,8 +24,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: static method 'requireCodable(position:)' requires that 'Coordinate' conform to 'Decodable'",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -36,8 +34,6 @@ swift_compile_failure_test(
     name = "EventCodablePropertiesControl",
     size = "small",
     src = "EventCodablePropertiesControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -51,8 +47,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: referencing static method 'minLength' on 'Constraint' requires the types 'Int' and 'String' be equivalent",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -62,8 +56,6 @@ swift_compile_failure_test(
     name = "EventConstraintControl",
     size = "small",
     src = "EventConstraintControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -77,8 +69,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: @Event writes enum Reason as its raw value through Codable; add Codable to its inheritance clause",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -92,8 +82,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: static method 'requireCodable(priority:)' requires that 'Priority' conform to 'Decodable'",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -103,8 +91,6 @@ swift_compile_failure_test(
     name = "EventEnumControl",
     size = "small",
     src = "EventEnumControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -118,8 +104,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: static stored properties not supported in generic types",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -129,8 +113,6 @@ swift_compile_failure_test(
     name = "EventInExtensionControl",
     size = "small",
     src = "EventInExtensionControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -146,8 +128,6 @@ swift_compile_failure_test(
     expected_errors = [
         "EventInPrivateMemberType.swift:11:9: error: @Event conforms the type in an extension at file scope, where the private member type EarlierVersions is hidden; make it fileprivate",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -176,8 +156,6 @@ swift_compile_failure_test(
         "-default-isolation",
         "MainActor",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -201,8 +179,6 @@ swift_compile_failure_test(
         "-enable-upcoming-feature",
         "NonisolatedNonsendingByDefault",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -227,8 +203,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: main actor-isolated conformance of 'Coordinate' to 'Decodable' cannot be used in nonisolated context",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -249,8 +223,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: cannot form key path to main actor-isolated property 'box'",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -266,8 +238,6 @@ swift_compile_failure_test(
     expected_errors = [
         "error: local type cannot have attached extension macro",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -317,8 +287,6 @@ swift_compile_failure_test(
     name = "UmbrellaEventControl",
     size = "small",
     src = "UmbrellaEventControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/Traffluent"],
 )
@@ -333,8 +301,6 @@ swift_compile_failure_test(
         "error: cannot find 'LinkerSetKind' in scope",
         "error: cannot find 'LinkerSet' in scope",
     ],
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/Traffluent"],
 )
@@ -487,8 +453,6 @@ swift_compile_failure_test(
     name = "EventInSpecializedExtensionControl",
     size = "small",
     src = "EventInSpecializedExtensionControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -504,8 +468,6 @@ swift_compile_failure_test(
         "error: invalid redeclaration of 'name'",
     ],
     error_count = 2,
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )
@@ -515,8 +477,6 @@ swift_compile_failure_test(
     name = "EventNameElsewhereControl",
     size = "small",
     src = "EventNameElsewhereControl.swift",
-    plugin = "//Sources/EventMacrosPlugin",
-    plugin_module_name = "EventMacrosPlugin",
     tags = ["debug-only"],
     deps = ["//Sources/EventMacros"],
 )

@@ -75,12 +75,16 @@ swift_library(
     ],
 )
 
-# Run inside the test host (tools/test_host), which gives windows a scene.
-# `resources:simulator:1` runs one simulator test at a time (.bazelrc).
+# Run inside the test host (tools/test_host), which gives windows a scene, by its runner, which
+# filters Swift Testing's tests too. PRODUCT_MODULE_NAME is the runner's, not the tests': the
+# module a --test_filter's suites are matched against. `resources:simulator:1` runs one simulator test
+# at a time (.bazelrc).
 ios_unit_test(
     name = "SwiftUITrackingTestsSimulator",
+    env = {"PRODUCT_MODULE_NAME": "SwiftUITrackingTests"},
     size = "medium",
     minimum_os_version = "18.0",
+    runner = "//tools/test_host:runner",
     tags = [
         "debug-only",
         "resources:simulator:1",

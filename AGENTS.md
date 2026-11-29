@@ -23,7 +23,7 @@ Sources/<Module>/                One directory per module, each with a generated
 Sources/Traffluent/             Umbrella module (@_exported imports) and the landing DocC catalog
 Plugins/<Plugin>/                SwiftPM command plugins (PLUGINS in scripts/modules.py); Bazel builds none
 Tests/<Module>Tests/             One test target per module; Performance/ holds speed-reliant tests
-tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene
+tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene, and their runner
 tools/ui_test/                   The runner every UI test (`ios_ui_test`) takes, or its pre-action for one's own: it uninstalls the app first
 Tests/TraffluentTests/          The README's and the umbrella catalog's examples, verbatim, one file
                                  per article, and SwiftPM's privacy manifest check
@@ -77,7 +77,7 @@ Before a change to the graph, read its how-to in `docs/agents/`:
 - `module-graph.md`: modules, test targets, executables, external packages and mocks.
 - `resources.md`: a module's resources, a test target's fixtures.
 - `generated-sources.md`: Swift sources generated at build time.
-- `macros.md`: macros and their compiler plugins.
+- `macros.md`: macros and their compiler plugins, which a compile-failure fixture loads from its deps.
 - `plugins.md`: SwiftPM command plugins.
 - `swift-version.md`: raising the Swift floor.
 
