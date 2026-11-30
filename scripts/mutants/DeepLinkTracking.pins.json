@@ -1,0 +1,144 @@
+{
+  "schemecase": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/fileURLs()",
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/fileURL()",
+      "DeepLinkOpenedTests/lowercased()"
+    ]
+  },
+  "filetracked": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/fileURLs()",
+      "DeepLinkOpenedTests/fileURL()",
+      "NSApplicationDeepLinkTests/fileURL()"
+    ]
+  },
+  "emptyhostkept": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/emptyHost()"
+    ]
+  },
+  "hostcase": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/encodedHost()",
+      "DeepLinkOpenedTests/lowercased()"
+    ]
+  },
+  "hostdecoded": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedTests/encodedHost()",
+      "DeepLinkOpenedTests/internationalHost()"
+    ]
+  },
+  "pathdecoded": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/parametersLeftOut()",
+      "DeepLinkOpenedTests/percentEncodedPath()"
+    ]
+  },
+  "pathwithquery": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/noHost()",
+      "DeepLinkOpenedTests/noPath()",
+      "DeepLinkOpenedTests/opaquePath()",
+      "DeepLinkOpenedTests/opaqueUserLeftOut()",
+      "DeepLinkOpenedTests/percentEncodedPath()",
+      "DeepLinkOpenedTests/relativeURL()",
+      "DeepLinkOpenedTests/stripsQueryAndFragment()",
+      "DeepLinkOpenedTests/universalLink()",
+      "NSApplicationDeepLinkTests/links()",
+      "NSApplicationDeepLinkTests/userActivities()"
+    ]
+  },
+  "unresolved": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedTests/relativeURL()"
+    ]
+  },
+  "userkept": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/atInFirstParameter()",
+      "DeepLinkOpenedTests/opaqueUserLeftOut()"
+    ]
+  },
+  "userfirstat": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/opaqueUserLeftOut()"
+    ]
+  },
+  "parameterskept": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedPropertyTests/matchesNaiveSplit()",
+      "DeepLinkOpenedTests/parametersLeftOut()"
+    ]
+  },
+  "schemaversion": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedTests/schema()"
+    ]
+  },
+  "schemahostrequired": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "DeepLinkOpenedTests/schema()"
+    ]
+  },
+  "skipignored": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/closure()"
+    ]
+  },
+  "sitemoved": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/callSite()"
+    ]
+  },
+  "anyactivity": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/userActivities()"
+    ]
+  },
+  "apptrackerignored": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/callSite()",
+      "NSApplicationDeepLinkTests/closure()",
+      "NSApplicationDeepLinkTests/fileURL()",
+      "NSApplicationDeepLinkTests/links()",
+      "NSApplicationDeepLinkTests/userActivities()"
+    ]
+  },
+  "appfirstonly": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/closure()",
+      "NSApplicationDeepLinkTests/fileURL()",
+      "NSApplicationDeepLinkTests/links()"
+    ]
+  },
+  "appreversed": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/links()"
+    ]
+  },
+  "appclosureignored": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/closure()",
+      "NSApplicationDeepLinkTests/fileURL()"
+    ]
+  },
+  "appactivityunread": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/userActivities()"
+    ]
+  },
+  "appsitemoved": {
+    "//Tests/DeepLinkTrackingTests:DeepLinkTrackingTests": [
+      "NSApplicationDeepLinkTests/callSite()"
+    ]
+  }
+}

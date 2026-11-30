@@ -50,17 +50,17 @@ F = "HTTPDestination+Matomo.swift"
 S = "String+MatomoValues.swift"
 U = "UUID+MatomoVisitorID.swift"
 
-LIMIT = "BatchLimit(maximumRecordCount: 20, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"
+BATCH_LIMIT = "BatchLimit(maximumRecordCount: 20, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"
 NAME_CHECK_ON_FAILURE = "if case .unknownEvent = error {} else {\n                try record.checkMatomoName()\n            }"
 LOCALE = 'if let locale = record.context[LocaleKey.self] {\n            parameters.append(("lang", locale.identifier(.bcp47)))\n        }'
 
 MUTANTS = [
     # The limits.
-    Mutant("batchcount21", B, LIMIT, "BatchLimit(maximumRecordCount: 21, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchcount19", B, LIMIT, "BatchLimit(maximumRecordCount: 19, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchbytes1000001", B, LIMIT, "BatchLimit(maximumRecordCount: 20, maximumByteCount: 1_000_001, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchbytes999999", B, LIMIT, "BatchLimit(maximumRecordCount: 20, maximumByteCount: 999_999, maximumRecordByteCount: 1_000_000)"),
-    Mutant("recordbytes999984", B, LIMIT, "BatchLimit(maximumRecordCount: 20, maximumByteCount: 1_000_000, maximumRecordByteCount: 999_984)"),
+    Mutant("batchcount21", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 21, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchcount19", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 19, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchbytes1000001", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 20, maximumByteCount: 1_000_001, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchbytes999999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 20, maximumByteCount: 999_999, maximumRecordByteCount: 1_000_000)"),
+    Mutant("recordbytes999984", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 20, maximumByteCount: 1_000_000, maximumRecordByteCount: 999_984)"),
     Mutant("oversizedbytecount", B, ".oversized(byteCount: byteCount)", "MatomoEncodingError.oversized(byteCount: 0)"),
     Mutant("limitignored", B, "self.limit = limit", "self.limit = MatomoBatchEncoder.batchLimit", mode="stmt"),
     Mutant("window24h", B, "23 * 60 * 60", "24 * 60 * 60"),

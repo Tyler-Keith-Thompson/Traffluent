@@ -38,7 +38,7 @@ WRITER = "CBORPropertyWriter.swift"
 EVENT = "Event+Properties.swift"
 D = "Date+Timestamps.swift"
 READER = "PropertyReader.swift"
-LIMIT = "BatchLimit.swift"
+BATCH_LIMIT_FILE = "BatchLimit.swift"
 SPLIT = "BatchLimit+Requests.swift"
 ENVELOPE = "JSONEnvelope.swift"
 FLAT = "Dictionary+Flattened.swift"
@@ -100,11 +100,11 @@ MUTANTS = [
     Mutant("identityalwaysrecord", IDENTITY, "context[SessionKey.self]", "context[SessionKey.self].flatMap { _ in Optional<SessionKey.Value>.none }"),
     Mutant("deduplicationuppercase", IDENTITY, "id.uuidString.lowercased()", "id.uuidString"),
     # Limits.
-    Mutant("limitallowszerocount", LIMIT, "maximumRecordCount >= 1", "maximumRecordCount >= 0"),
-    Mutant("limitallowszerobytes", LIMIT, "maximumByteCount >= 1", "maximumByteCount >= 0"),
-    Mutant("limitallowszerorecordbytes", LIMIT, "maximumRecordByteCount >= 1", "maximumRecordByteCount >= 0"),
-    Mutant("largealonenever", LIMIT, "self.sendsLargeRecordsAlone = sendsLargeRecordsAlone", "self.sendsLargeRecordsAlone = false", mode="stmt"),
-    Mutant("largealonealways", LIMIT, "self.sendsLargeRecordsAlone = sendsLargeRecordsAlone", "self.sendsLargeRecordsAlone = true", mode="stmt"),
+    Mutant("limitallowszerocount", BATCH_LIMIT_FILE, "maximumRecordCount >= 1", "maximumRecordCount >= 0"),
+    Mutant("limitallowszerobytes", BATCH_LIMIT_FILE, "maximumByteCount >= 1", "maximumByteCount >= 0"),
+    Mutant("limitallowszerorecordbytes", BATCH_LIMIT_FILE, "maximumRecordByteCount >= 1", "maximumRecordByteCount >= 0"),
+    Mutant("largealonenever", BATCH_LIMIT_FILE, "self.sendsLargeRecordsAlone = sendsLargeRecordsAlone", "self.sendsLargeRecordsAlone = false", mode="stmt"),
+    Mutant("largealonealways", BATCH_LIMIT_FILE, "self.sendsLargeRecordsAlone = sendsLargeRecordsAlone", "self.sendsLargeRecordsAlone = true", mode="stmt"),
     # Envelope.
     Mutant("envelopeunsorted", ENVELOPE, "$0.key.utf8.lexicographicallyPrecedes(arrayMember.utf8)", "true"),
     Mutant("envelopebytesprefixonly", ENVELOPE, "prefix.utf8.count + suffix.utf8.count", "prefix.utf8.count"),

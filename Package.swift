@@ -10,8 +10,22 @@ import PackageDescription
 // Every target directory holds a BUILD.bazel, which SwiftPM must be told to ignore.
 let bazelFiles = ["BUILD.bazel"]
 
-// Where the Apple-only packages' products are linked (APPLE_ONLY_PACKAGES in scripts/modules.py).
+// Packages only Apple platforms build (APPLE_ONLY_PACKAGES in scripts/modules.py), declared on an
+// Apple host alone, since SwiftPM builds every package's plugins and theirs may not build
+// elsewhere. Their products link for Apple platforms only, even when a Mac cross-compiles.
 let applePlatforms: [Platform] = [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS]
+
+#if canImport(Darwin)
+let appleOnlyDependencies: [Package.Dependency] = [
+    .package(url: "https://github.com/groue/GRDB.swift", from: "7.12.0"),
+]
+
+func appleOnly(_ products: Target.Dependency...) -> [Target.Dependency] { products }
+#else
+let appleOnlyDependencies: [Package.Dependency] = []
+
+func appleOnly(_ products: Target.Dependency...) -> [Target.Dependency] { [] }
+#endif
 
 // Typed arrays of their own: as one `Package(...)` expression, a large manifest is too big for
 // the type checker.
@@ -60,22 +74,21 @@ let products: [Product] = [
 
 let dependencies: [Package.Dependency] = [
     .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
-    .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", from: "0.0.6"),
+    .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.6"..<"1.0.0"),
     .package(url: "https://github.com/Tyler-Keith-Thompson/Afluent", from: "1.1.49"),
-    .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", from: "0.0.34"),
+    .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.34"..<"1.0.0"),
     .package(url: "https://github.com/apple/swift-distributed-tracing", from: "1.7.4"),
     .package(url: "https://github.com/apple/swift-log", from: "1.17.2"),
     .package(url: "https://github.com/pointfreeco/swift-clocks", from: "1.1.0"),
     .package(url: "https://github.com/apple/swift-system", from: "1.9.0"),
-    .package(url: "https://github.com/groue/GRDB.swift", from: "7.12.0"),
     .package(url: "https://github.com/apple/swift-http-types", from: "1.8.0"),
     .package(url: "https://github.com/apple/swift-collections", from: "1.7.6"),
     .package(url: "https://github.com/swiftlang/swift-syntax", "600.0.0"..<"605.0.0"),
     .package(url: "https://github.com/ajevans99/swift-json-schema", .upToNextMinor(from: "0.15.0")),
     .package(url: "https://github.com/brokenhandsio/swift-cbor", exact: "1.0.0-rc.1"),
-    .package(url: "https://github.com/valpackett/SwiftCBOR", from: "0.6.0"),
+    .package(url: "https://github.com/valpackett/SwiftCBOR", .upToNextMinor(from: "0.6.0")),
     .package(url: "https://github.com/apple/swift-crypto", "1.0.0"..<"6.0.0"),
-]
+] + appleOnlyDependencies
 
 let targets: [Target] = [
     // Pipeline
@@ -113,7 +126,7 @@ let targets: [Target] = [
     // Persistence
     .target(name: "Checksums", exclude: bazelFiles),
     .target(name: "Persistence", dependencies: ["AsyncQueues", "Events", "Checksums", .product(name: "CBOR", package: "swift-cbor"), .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "SystemPackage", package: "swift-system"), .product(name: "Logging", package: "swift-log")], exclude: bazelFiles),
-    .target(name: "GRDBPersistence", dependencies: ["AsyncQueues", "Events", "Persistence", .product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms)), .product(name: "Logging", package: "swift-log")], exclude: bazelFiles),
+    .target(name: "GRDBPersistence", dependencies: ["AsyncQueues", "Events", "Persistence", .product(name: "Logging", package: "swift-log")] + appleOnly(.product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms))), exclude: bazelFiles),
     // Schema
     .target(name: "EventMacros", dependencies: ["Events", "EventMacrosPlugin", .product(name: "LinkerSetsRuntime", package: "linkersets")], exclude: bazelFiles),
     .target(name: "JSONValues", exclude: bazelFiles),
@@ -138,9 +151,9 @@ let targets: [Target] = [
     .testTarget(name: "JSONValuesTests", dependencies: ["JSONValues", .product(name: "PropertyBased", package: "swift-property-based"), "TraffluentTestSupport"], exclude: bazelFiles),
     .testTarget(name: "TrackingPlansTests", dependencies: ["TrackingPlans", "EventMacros", "Events", .product(name: "JSONSchema", package: "swift-json-schema"), .product(name: "PropertyBased", package: "swift-property-based"), "TraffluentTestSupport"], exclude: bazelFiles),
     .testTarget(name: "TrackingPlanTestingTests", dependencies: ["TrackingPlanTesting", "TrackingPlans", "Events"], exclude: bazelFiles),
-    .testTarget(name: "EventDiscoveryTests", dependencies: ["Events", "EventMacros", "DiscoveryFixtures", .product(name: "LinkerSets", package: "linkersets"), "Persistence", "GRDBPersistence", .product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms)), "TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking", "DeepLinkTracking", .product(name: "SystemPackage", package: "swift-system")], exclude: bazelFiles),
-    .testTarget(name: "EventDiscoveryDuplicateTests", dependencies: ["Events", "EventMacros", "Persistence", "GRDBPersistence", .product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms)), "TrackingPlans", .product(name: "SystemPackage", package: "swift-system")], exclude: bazelFiles),
-    .testTarget(name: "EventDiscoveryVersionsTests", dependencies: ["Events", "EventMacros", "Persistence", "GRDBPersistence", .product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms)), "TrackingPlans", .product(name: "SystemPackage", package: "swift-system")], exclude: bazelFiles),
+    .testTarget(name: "EventDiscoveryTests", dependencies: ["Events", "EventMacros", "DiscoveryFixtures", .product(name: "LinkerSets", package: "linkersets"), "Persistence", "GRDBPersistence", "TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking", "DeepLinkTracking", .product(name: "SystemPackage", package: "swift-system")] + appleOnly(.product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms))), exclude: bazelFiles),
+    .testTarget(name: "EventDiscoveryDuplicateTests", dependencies: ["Events", "EventMacros", "Persistence", "GRDBPersistence", "TrackingPlans", .product(name: "SystemPackage", package: "swift-system")] + appleOnly(.product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms))), exclude: bazelFiles),
+    .testTarget(name: "EventDiscoveryVersionsTests", dependencies: ["Events", "EventMacros", "Persistence", "GRDBPersistence", "TrackingPlans", .product(name: "SystemPackage", package: "swift-system")] + appleOnly(.product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms))), exclude: bazelFiles),
     .testTarget(name: "UnreferencedEventDiscoveryTests", dependencies: ["TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking", "DeepLinkTracking"], exclude: bazelFiles),
     .testTarget(name: "TrackerTestingTests", dependencies: ["TrackerTesting", "Trackers", "Events", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Instrumentation", package: "swift-distributed-tracing"), "TraffluentTestSupport"], exclude: bazelFiles),
     .testTarget(name: "EventMacrosPluginTests", dependencies: ["EventMacrosPlugin", .product(name: "LinkerSetsMacroSupport", package: "linkersets"), .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"), .product(name: "SwiftSyntaxMacros", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax")], exclude: bazelFiles),
@@ -160,7 +173,7 @@ let targets: [Target] = [
     .testTarget(name: "StandardContextTests", dependencies: ["StandardContext", "Events", "Persistence", "Trackers", .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "SystemPackage", package: "swift-system"), "TraffluentTestSupport"], exclude: bazelFiles),
     .testTarget(name: "AsyncQueuesTests", dependencies: ["AsyncQueues", .product(name: "Afluent", package: "afluent"), .product(name: "DequeModule", package: "swift-collections"), .product(name: "PropertyBased", package: "swift-property-based"), "TraffluentTestSupport"], exclude: bazelFiles),
     .testTarget(name: "ChecksumsTests", dependencies: ["Checksums", .product(name: "PropertyBased", package: "swift-property-based"), "TraffluentTestSupport"], exclude: bazelFiles),
-    .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "StandardContext", "AsyncQueues", .product(name: "CBOR", package: "swift-cbor"), "GRDBPersistence", .product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms)), "Checksums", "Events", "Trackers", "Destinations", .product(name: "Afluent", package: "afluent"), .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "SystemPackage", package: "swift-system"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "SwiftCBOR", package: "swiftcbor"), "TraffluentTestSupport"], exclude: bazelFiles),
+    .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "StandardContext", "AsyncQueues", .product(name: "CBOR", package: "swift-cbor"), "GRDBPersistence", "Checksums", "Events", "Trackers", "Destinations", .product(name: "Afluent", package: "afluent"), .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "SystemPackage", package: "swift-system"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "SwiftCBOR", package: "swiftcbor"), "TraffluentTestSupport"] + appleOnly(.product(name: "GRDB", package: "grdb.swift", condition: .when(platforms: applePlatforms))), exclude: bazelFiles),
     .testTarget(name: "PropertyJSONTests", dependencies: ["PropertyJSON", "JSONValues", "EventMacros", "Events", "HTTPDestinations", "Persistence", "TrackingPlans", "Sessions", "StandardContext", .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng"), "TraffluentTestSupport"], exclude: bazelFiles),
     .testTarget(name: "DestinationTestingTests", dependencies: ["DestinationTesting", "JSONValues", "HTTPDestinations", "PropertyJSON", "Events", "TrackingPlans", .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "HTTPTypes", package: "swift-http-types")], exclude: bazelFiles),
     .testTarget(name: "PostHogEncodingTests", dependencies: ["PostHogEncoding", "PropertyJSON", "DestinationTesting", "Destinations", "HTTPDestinations", .product(name: "HTTPTypes", package: "swift-http-types"), "EventMacros", "Events", "Persistence", "TrackingPlans", "Trackers", "Sessions", "StandardContext", .product(name: "Afluent", package: "afluent"), .product(name: "Clocks", package: "swift-clocks"), .product(name: "Instrumentation", package: "swift-distributed-tracing"), .product(name: "PropertyBased", package: "swift-property-based"), "TraffluentTestSupport"], exclude: bazelFiles, resources: [.copy("Fixtures")]),

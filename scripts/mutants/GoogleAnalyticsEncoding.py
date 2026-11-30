@@ -36,13 +36,13 @@ N = "String+MeasurementProtocolNames.swift"
 U = "UUID+MeasurementProtocol.swift"
 F = "HTTPDestination+GoogleAnalytics.swift"
 
-LIMIT = "BatchLimit(maximumRecordCount: 25, maximumByteCount: 100_000, maximumRecordByteCount: 100_000)"
+BATCH_LIMIT = "BatchLimit(maximumRecordCount: 25, maximumByteCount: 100_000, maximumRecordByteCount: 100_000)"
 
 MUTANTS = [
     # The limits.
-    Mutant("batchcount26", B, LIMIT, "BatchLimit(maximumRecordCount: 26, maximumByteCount: 100_000, maximumRecordByteCount: 100_000)"),
-    Mutant("batchbytes130k", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 130_000, maximumRecordByteCount: 100_000)"),
-    Mutant("recordbytes130k", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 100_000, maximumRecordByteCount: 130_000)"),
+    Mutant("batchcount26", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 26, maximumByteCount: 100_000, maximumRecordByteCount: 100_000)"),
+    Mutant("batchbytes130k", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 130_000, maximumRecordByteCount: 100_000)"),
+    Mutant("recordbytes130k", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 100_000, maximumRecordByteCount: 130_000)"),
     Mutant("valuebytesreported", B, "text.utf8.count", "text.count", nth=1),
     Mutant("value101", B, "text.utf8.count > Self.valueByteLimit", "text.utf8.count > 101"),
     Mutant("value99", B, "text.utf8.count > Self.valueByteLimit", "text.utf8.count > 99"),

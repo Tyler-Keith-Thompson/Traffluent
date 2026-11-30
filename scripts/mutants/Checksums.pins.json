@@ -1,0 +1,123 @@
+{
+  "polynomial": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/everyByte()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()"
+    ]
+  },
+  "initialzero": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/newChecksum()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "nofinalxor": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/newChecksum()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "staticinitialzero": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32Tests/empty()",
+      "CRC32Tests/everyByte()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "updateresets": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "tablesnotchained": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "seventables": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "stepseven": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "registernotfolded": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "highwordoffset": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "tablesswapped": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "lasttablewrong": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "tailshift": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/everyByte()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  },
+  "tailskipped": {
+    "//Tests/ChecksumsTests:ChecksumsTests": [
+      "CRC32PropertyTests/matchesBitwise()",
+      "CRC32PropertyTests/piecesMatchWhole()",
+      "CRC32Tests/knownVectors(text:expected:)",
+      "CRC32Tests/lengthsAroundTheStep()",
+      "CRC32Tests/pieces()"
+    ]
+  }
+}

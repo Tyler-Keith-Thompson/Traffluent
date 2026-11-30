@@ -9,9 +9,9 @@ let package = Package(
     platforms: [.macOS("15.0")],
     dependencies: [
         .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
-        .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", from: "0.0.6"),
+        .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.6"..<"1.0.0"),
         .package(url: "https://github.com/Tyler-Keith-Thompson/Afluent", from: "1.1.49"),
-        .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", from: "0.0.34"),
+        .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.34"..<"1.0.0"),
         .package(url: "https://github.com/apple/swift-distributed-tracing", from: "1.7.4"),
         .package(url: "https://github.com/apple/swift-log", from: "1.17.2"),
         .package(url: "https://github.com/pointfreeco/swift-clocks", from: "1.1.0"),
@@ -22,7 +22,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax", "600.0.0"..<"605.0.0"),
         .package(url: "https://github.com/ajevans99/swift-json-schema", .upToNextMinor(from: "0.15.0")),
         .package(url: "https://github.com/brokenhandsio/swift-cbor", exact: "1.0.0-rc.1"),
-        .package(url: "https://github.com/valpackett/SwiftCBOR", from: "0.6.0"),
+        .package(url: "https://github.com/valpackett/SwiftCBOR", .upToNextMinor(from: "0.6.0")),
         .package(url: "https://github.com/apple/swift-crypto", "1.0.0"..<"6.0.0"),
     ]
 )

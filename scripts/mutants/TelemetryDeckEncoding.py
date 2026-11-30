@@ -35,19 +35,19 @@ C = "EventRecord+TelemetryDeckContext.swift"
 F = "HTTPDestination+TelemetryDeck.swift"
 N = "String+TelemetryDeckNames.swift"
 
-LIMIT = "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_333)"
+BATCH_LIMIT = "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_333)"
 ENCODER = "TelemetryDeckBatchEncoder(appID: appID, testMode: testMode, plan: plan)"
 NAME_CHECK_ON_FAILURE = "if case .unknownEvent = error {} else {\n                try record.checkTelemetryDeckName()\n            }"
 SESSION_ID = 'if case .session = identity {\n            event["sessionID"] = .string(identifier)\n        }'
 
 MUTANTS = [
     # The limits.
-    Mutant("batchcount101", B, LIMIT, "BatchLimit(maximumRecordCount: 101, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_333)"),
-    Mutant("batchcount99", B, LIMIT, "BatchLimit(maximumRecordCount: 99, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_333)"),
-    Mutant("batchbytes1000001", B, LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_001, maximumRecordByteCount: 333_333)"),
-    Mutant("batchbytes999999", B, LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 999_999, maximumRecordByteCount: 333_333)"),
-    Mutant("recordbytes333334", B, LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_334)"),
-    Mutant("recordbytes333332", B, LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_332)"),
+    Mutant("batchcount101", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 101, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_333)"),
+    Mutant("batchcount99", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 99, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_333)"),
+    Mutant("batchbytes1000001", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_001, maximumRecordByteCount: 333_333)"),
+    Mutant("batchbytes999999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 999_999, maximumRecordByteCount: 333_333)"),
+    Mutant("recordbytes333334", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_334)"),
+    Mutant("recordbytes333332", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 100, maximumByteCount: 1_000_000, maximumRecordByteCount: 333_332)"),
     Mutant("oversizedbytecount", B, ".oversized(byteCount: byteCount)", "TelemetryDeckEncodingError.oversized(byteCount: 0)"),
     Mutant("limitignored", B, "self.limit = limit", "self.limit = TelemetryDeckBatchEncoder.batchLimit", mode="stmt"),
 

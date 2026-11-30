@@ -34,7 +34,7 @@ N = "String+AptabaseNames.swift"
 R = "AptabaseRegion.swift"
 S = "EventRecord+AptabaseSystemProperties.swift"
 
-LIMIT = "BatchLimit(maximumRecordCount: 25, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"
+BATCH_LIMIT = "BatchLimit(maximumRecordCount: 25, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"
 NAME_CHECK_ON_FAILURE = "if case .unknownEvent = error {} else {\n                try record.checkAptabaseName()\n            }"
 
 MUTANTS = [
@@ -43,10 +43,10 @@ MUTANTS = [
     Mutant("slowupload417", B, "TransientStatus(418)", "TransientStatus(417)"),
 
     # The limits.
-    Mutant("batchcount26", B, LIMIT, "BatchLimit(maximumRecordCount: 26, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchcount24", B, LIMIT, "BatchLimit(maximumRecordCount: 24, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchbytes1000001", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 1_000_001, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchbytes999999", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 999_999, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchcount26", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 26, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchcount24", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 24, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchbytes1000001", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 1_000_001, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchbytes999999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 999_999, maximumRecordByteCount: 1_000_000)"),
     Mutant("oversizedbytecount", B, ".oversized(byteCount: byteCount)", "AptabaseEncodingError.oversized(byteCount: 0)"),
     Mutant("limitignored", B, "self.limit = limit", "self.limit = AptabaseBatchEncoder.batchLimit", mode="stmt"),
     Mutant("nodeadline", B, "return try limit.requests(for: batch, in: .array, maximumAge: Self.window, encoding: encoding, oversized: oversized)", "return limit.requests(for: batch, in: .array, encoding: encoding, oversized: oversized)", mode="stmt"),

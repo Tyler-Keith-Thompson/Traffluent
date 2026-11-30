@@ -25,6 +25,7 @@ Plugins/<Plugin>/                SwiftPM command plugins (PLUGINS in scripts/mod
 Tests/<Module>Tests/             One test target per module; Performance/ holds speed-reliant tests
 tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene, and their runner
 tools/ui_test/                   The runner every UI test (`ios_ui_test`) takes, or its pre-action for one's own: it uninstalls the app first
+tools/docc_platforms/            The DocC rules' test: a UIKit-only type reaches an archive through its iOS symbol graph
 Tests/TraffluentTests/          The README's and the umbrella catalog's examples, verbatim, one file
                                  per article, and SwiftPM's privacy manifest check
 Tests/<Article>ExamplesTests/    An examples file whose article builds a store or plan from every
@@ -91,8 +92,8 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just build` / `just test` | Build / test everything (debug) |
 | `bazel test //Tests/XTests` | One test target (`just test-one //Tests/XTests`) |
 | `just filter <pattern>` | Tests whose name matches |
-| `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
-| `just fuzz [Fuzz<Module>] [-t secs]` | libFuzzer, time-boxed (60 s per target); `just fuzz-regress` replays the corpus, `just fuzz-repro <target> <file>` a crash |
+| `just mutate <Module> [--all]` | Mutation testing through Bazel: every planted bug in `scripts/mutants/<Module>.py` must be caught; caught ones stay cached, pinned to their tests in `<Module>.pins.json` |
+| `just fuzz [Fuzz<Module>] [-t secs]` | libFuzzer, time-boxed (60 s per target); `just fuzz-regress` replays the seeds and corpus, `just fuzz-repro <target> <file>` a crash |
 | `just examples-test`, `just example-ios` / `-mac` / `-catalyst` / `-visionos` / `-watchos` / `-linux` / `-server`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one example app; every app, then the tests |
 | `just build-arm64_32` | Compiles the library for watchOS arm64_32, a 32-bit `Int` (see below) |
 | `just test-release` | `--config=release`: builds and runs only the `XPerformanceTests` targets |
@@ -123,6 +124,10 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 - Run suites through Bazel, not `swift test --filter`.
 - First-party warnings are errors (`tools/swift_rules.bzl`); dependencies build quietly. Fix the
   warning, never suppress it. DocC's are too: `just docs` fails on a link that doesn't resolve.
+- On a Mac, each module's DocC archive also takes its symbol graph for every platform in
+  `DOCS_PLATFORMS` (`scripts/modules.py`), built for that platform's devices, so code under
+  `#if canImport(UIKit)` or `#if os(watchOS)` gets a page and links to it resolve. Linux documents
+  the host's API alone, so the DocC workflow runs on macOS.
 - CI's Bazel jobs run in the project template's `swift-bazel` image: a new `.bazelversion` or
   Swift needs a new tag of it (`docs/agents/swift-version.md`).
 - Exit tests (`#expect(processExitsWith:)`) go in files of their own, apart from the other tests:
@@ -143,11 +148,14 @@ don't build for watchOS (exit tests are unavailable there), and arm64_32 runs on
 ## Building blocks
 
 The owner's own libraries come first under "Don't reinvent the wheel" (House rules), before
-hand-written code or a third-party package for the same job: Grafluent (graphs and their
-algorithms), GrafluentCollections (sorted and prefix-sum collections), SwiftPRNG (seeded
-randomness), DependencyInjection, LinkerSets (discovery across modules) and Afluent (async
-pipelines).
-`docs/agents/building-blocks.md` says what each holds, its products and how to add one.
+hand-written code or a third-party package for the same job. Each session starts with the list of
+them, found on GitHub by a SessionStart hook (`scripts/building_blocks.py`), with each one's
+products and status; check it before writing anything general (a data structure, a client, a state
+store, an analytics or flag layer). `docs/agents/building-blocks.md` says how a library is found and
+how to depend on one.
+Traffluent's library modules lean on Afluent (Seams and composition), LinkerSets (event discovery
+across modules) and SwiftPRNG (sampling and seeded tests); DependencyInjection is for `Examples/`
+and tests only.
 
 Their conventions carry over: value types, typed errors, tests with Swift Testing. Their
 `checked:` spellings, which throw where the plain spelling traps, don't: those libraries are built
@@ -172,9 +180,11 @@ have.
    - a property test against a naive reference (`swift-property-based`).
    - planted bugs in `scripts/mutants/<Module>.py` for the new code, then `just mutate <Module>`:
      every mutant caught, or a note in the spec on why a survivor is equivalent. A new module
-     gets a spec of its own, copied from `Greetings.py`. A simulator test target in the spec's
-     `TESTS` runs through Bazel, in a copy of the workspace, for the mutants the Mac tests let
-     through, so a mutant in code under `#if canImport(UIKit)` is caught there.
+     gets a spec of its own, copied from a sibling's (`Checksums.py`). Each mutant is a Bazel
+     test that runs the spec's `TESTS`, simulator targets included, so a mutant in code under
+     `#if canImport(UIKit)` is caught there. Commit `scripts/mutants/<Module>.pins.json`, the
+     tests that caught each mutant: a later run reruns a mutant only when what its tests are
+     built from changed, and then only those tests.
    - a fuzz target in `Fuzz/Sources/Fuzz<Module>` checking the new code against a model after
      every operation (see `Fuzz/README.md`), then `just fuzz Fuzz<Module>`. A crash becomes a
      test in the module's suite, then its file is deleted.
@@ -208,6 +218,7 @@ Watch for these:
 | `scripts/modules.py` | `just modules`, `just test` (which runs `//:package_swift_test`), `just spm` |
 | A fuzzed module | `just fuzz-regress` |
 | Integer arithmetic that could overflow, or anything platform-conditional | `just build-arm64_32` (compiles for a 32-bit `Int`; nothing runs the tests there) |
+| Public API under `#if` for a platform, `DOCS_PLATFORMS`, or `tools/docc.bzl` | `just docs` on a Mac, which builds every platform's symbol graph |
 | `Benchmarks/`, or an API the benchmarks call | `cd Benchmarks && env -u TOOLCHAINS xcrun --toolchain default swift build -c release` |
 | `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all) |
 | A change meant to be faster | `just bench-simulated-compare --target <Module>Benchmarks`, not `just bench-compare` |

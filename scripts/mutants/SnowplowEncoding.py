@@ -38,16 +38,16 @@ B = "SnowplowBatchEncoder.swift"
 C = "EventRecord+SnowplowContext.swift"
 F = "HTTPDestination+Snowplow.swift"
 
-LIMIT = "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"
+BATCH_LIMIT = "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"
 
 MUTANTS = [
     # The limits.
-    Mutant("batchcount26", B, LIMIT, "BatchLimit(maximumRecordCount: 26, maximumByteCount: 40_000, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"),
-    Mutant("batchbytes60k", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 60_000, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"),
-    Mutant("batchbytes39999", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 39_999, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"),
-    Mutant("recordbytes150001", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 150_001, sendsLargeRecordsAlone: true)"),
-    Mutant("recordbytes149999", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 149_999, sendsLargeRecordsAlone: true)"),
-    Mutant("largeeventsskipped", B, LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 150_000)"),
+    Mutant("batchcount26", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 26, maximumByteCount: 40_000, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"),
+    Mutant("batchbytes60k", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 60_000, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"),
+    Mutant("batchbytes39999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 39_999, maximumRecordByteCount: 150_000, sendsLargeRecordsAlone: true)"),
+    Mutant("recordbytes150001", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 150_001, sendsLargeRecordsAlone: true)"),
+    Mutant("recordbytes149999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 149_999, sendsLargeRecordsAlone: true)"),
+    Mutant("largeeventsskipped", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 25, maximumByteCount: 40_000, maximumRecordByteCount: 150_000)"),
     Mutant("oversizedbytecount", B, ".oversized(byteCount: byteCount)", "SnowplowEncodingError.oversized(byteCount: 0)"),
 
     # The setup checks.

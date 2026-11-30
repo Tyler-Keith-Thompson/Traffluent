@@ -29,17 +29,17 @@ B = "HeapBatchEncoder.swift"
 F = "HTTPDestination+Heap.swift"
 N = "String+HeapNames.swift"
 
-LIMIT = "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"
+BATCH_LIMIT = "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"
 NAME_CHECK_ON_FAILURE = "if case .unknownEvent = error {} else {\n                try record.checkHeapName()\n            }"
 
 MUTANTS = [
     # The limits.
-    Mutant("batchcount1001", B, LIMIT, "BatchLimit(maximumRecordCount: 1_001, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchcount999", B, LIMIT, "BatchLimit(maximumRecordCount: 999, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchbytes1000001", B, LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_001, maximumRecordByteCount: 1_000_000)"),
-    Mutant("batchbytes999999", B, LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 999_999, maximumRecordByteCount: 1_000_000)"),
-    Mutant("recordbytes999999", B, LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_000, maximumRecordByteCount: 999_999)"),
-    Mutant("recordbytes999966", B, LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_000, maximumRecordByteCount: 999_966)"),
+    Mutant("batchcount1001", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 1_001, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchcount999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 999, maximumByteCount: 1_000_000, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchbytes1000001", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_001, maximumRecordByteCount: 1_000_000)"),
+    Mutant("batchbytes999999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 999_999, maximumRecordByteCount: 1_000_000)"),
+    Mutant("recordbytes999999", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_000, maximumRecordByteCount: 999_999)"),
+    Mutant("recordbytes999966", B, BATCH_LIMIT, "BatchLimit(maximumRecordCount: 1_000, maximumByteCount: 1_000_000, maximumRecordByteCount: 999_966)"),
     Mutant("oversizedbytecount", B, ".oversized(byteCount: byteCount)", "HeapEncodingError.oversized(byteCount: 0)"),
     Mutant("limitignored", B, "self.limit = limit", "self.limit = HeapBatchEncoder.batchLimit", mode="stmt"),
 

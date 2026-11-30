@@ -1,0 +1,12 @@
+{
+  "segmentstorediscoversnone": {
+    "//Tests/EventDiscoveryTests:EventDiscoveryTests": [
+      "DiscoveredStoreTests/segmentStore()"
+    ]
+  },
+  "databasestorediscoversnone": {
+    "//Tests/EventDiscoveryTests:EventDiscoveryTests": [
+      "DiscoveredStoreTests/databaseStore()"
+    ]
+  }
+}
