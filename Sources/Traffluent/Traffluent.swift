@@ -15,6 +15,7 @@
 @_exported import AppKitTracking
 @_exported import AutomaticScreenTracking
 @_exported import AutomaticControlTracking
+@_exported import DeepLinkTracking
 @_exported import LifecycleTracking
 @_exported import Sessions
 @_exported import StandardContext

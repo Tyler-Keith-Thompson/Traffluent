@@ -1,0 +1,70 @@
+# Hand-written: UI tests, which open links in an app through XCUIApplication, of what no test inside
+# the app can bring about, as SwiftUI hands links to `onOpenURL` only in a scene it manages. SwiftPM
+# never sees this directory, and scripts/modules.py doesn't generate it.
+
+load("@rules_apple//apple:ios.bzl", "ios_application", "ios_ui_test")
+load("//tools:swift_rules.bzl", "swift_library")
+
+swift_library(
+    name = "DeepLinkAppLibrary",
+    testonly = True,
+    srcs = glob(["App/**/*.swift"]),
+    module_name = "DeepLinkApp",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:ios"],
+    deps = [
+        "//Sources/DeepLinkTracking",
+        "//Sources/Events",
+        "//Sources/SwiftUITracking",
+        "//Sources/Trackers",
+    ],
+)
+
+ios_application(
+    name = "DeepLinkApp",
+    testonly = True,
+    bundle_id = "com.example.traffluent.deeplinks",
+    families = [
+        "iphone",
+        "ipad",
+    ],
+    infoplists = ["App/Info.plist"],
+    minimum_os_version = "18.0",
+    # Built only as the UI test's host, which only a Mac runs: `bazel test //...` on Linux would
+    # otherwise build it and find no iOS toolchain. Not `target_compatible_with`: the rule builds
+    # itself for iOS, where no constraint tells the host machine apart.
+    tags = [
+        "debug-only",
+        "manual",
+    ],
+    deps = [":DeepLinkAppLibrary"],
+)
+
+swift_library(
+    name = "DeepLinkTrackingUITestsLibrary",
+    testonly = True,
+    srcs = glob(["Tests/**/*.swift"]),
+    module_name = "DeepLinkTrackingUITests",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:ios"],
+)
+
+# `resources:simulator:1` runs one simulator test at a time (.bazelrc). The runner uninstalls the
+# app before each run (tools/ui_test).
+ios_ui_test(
+    name = "DeepLinkTrackingUITests",
+    size = "large",
+    minimum_os_version = "18.0",
+    tags = [
+        "debug-only",
+        "resources:simulator:1",
+    ],
+    runner = "//tools/ui_test:runner",
+    # The simulator is the Mac's alone, so elsewhere `bazel test //...` skips the bundle.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    test_host = ":DeepLinkApp",
+    deps = [":DeepLinkTrackingUITestsLibrary"],
+)

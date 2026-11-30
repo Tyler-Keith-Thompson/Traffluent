@@ -24,6 +24,7 @@ LIBRARY_DIRECTORIES = [
     "Sources/AutomaticScreenTracking",
     "Sources/Checksums",
     "Sources/CollectorEncoding",
+    "Sources/DeepLinkTracking",
     "Sources/DestinationTesting",
     "Sources/Destinations",
     "Sources/DiscoveryFixtures",

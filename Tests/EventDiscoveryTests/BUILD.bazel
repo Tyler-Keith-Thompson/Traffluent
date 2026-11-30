@@ -30,6 +30,7 @@ swift_library(
         "//Sources/LifecycleTracking",
         "//Sources/SwiftUITracking",
         "//Sources/AutomaticControlTracking",
+        "//Sources/DeepLinkTracking",
         "@swiftpkg_swift_system//:SystemPackage",
     ] + select({
         # Apple-only packages (APPLE_ONLY_PACKAGES in scripts/modules.py).
@@ -98,6 +99,7 @@ swift_library(
         "//Sources/LifecycleTracking",
         "//Sources/SwiftUITracking",
         "//Sources/AutomaticControlTracking",
+        "//Sources/DeepLinkTracking",
         "@swiftpkg_swift_system//:SystemPackage",
     ],
 )

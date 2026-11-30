@@ -1,7 +1,9 @@
 // The app lifecycle example of the "Automatic Tracking" article
 // (Sources/Traffluent/Traffluent.docc/AutomaticTracking.md), verbatim, so the article cannot drift
-// from the code. Its screen views and control activations examples need UIKit, so they run in the
-// simulator, in AutomaticScreenTrackingTests and AutomaticControlTrackingUITests.
+// from the code. Its screen views, control activations and UIKit deep links examples need UIKit,
+// so they run in the simulator, in AutomaticScreenTrackingTests, AutomaticControlTrackingUITests and
+// DeepLinkTrackingTests; its SwiftUI and AppKit deep links examples are in
+// AutomaticTrackingDeepLinkExamplesTests.swift.
 
 import EventMacros
 import Foundation

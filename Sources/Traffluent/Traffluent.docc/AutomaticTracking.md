@@ -1,11 +1,11 @@
 # Automatic Tracking
 
-Track screen views, control activations and the app's lifecycle without a call at each place they happen.
+Track screen views, control activations, deep link opens and the app's lifecycle without a call at each place they happen.
 
 ## Overview
 
-Each kind of automatic tracking is off until the app turns it on, and none swizzles: the window
-scene, window or tracker that turns it on owns it.
+Each kind of automatic tracking is off until the app turns it on, and each turns off on its own.
+None swizzles: the window scene, window, view, delegate or tracker that turns it on owns it.
 
 ### Screen views
 
@@ -82,6 +82,105 @@ traits hold, so each scene keeps its own. The scene adds a gesture recognizer to
 windows that notes the control a touch begins on and never recognizes, so it holds up no touch, and
 adds a target to that control. macOS has no equivalent: an `NSControl` has one target, so give its
 controls `track(_:)` (<doc:TrackingFromViews>).
+
+### Deep links
+
+The links the app is opened with can track themselves too (module ``/DeepLinkTracking``: every
+Apple platform; its event builds on Linux too). Nothing is tracked until the app turns it on. In
+SwiftUI, a modifier at the root of each scene's views turns it on:
+
+```swift
+import DeepLinkTracking
+
+// The root of the WindowGroup's views, inside the tracker:
+ContentView()
+    .trackDeepLinks { url in
+        guard url.host() != "debug" else { return nil }  // the debug menu's links aren't tracked
+        var opened = try DeepLinkOpened(url: url)
+        if opened.path.hasPrefix("/reset/") {
+            opened.path = "/reset/:token"  // a password reset link's token stays out of analytics
+        }
+        return opened
+    }
+    .tracker(tracker)
+```
+
+The modifier tracks through the tracker its environment holds, so `.tracker(_:)` goes after it,
+outside: applied the other way round, `.tracker(_:)` sets the tracker only for the views inside.
+
+Each link the scene is opened with tracks one `DeepLinkOpened`, which holds the link's scheme, host
+and path and never its query or fragment: `myapp://Shop/item/42?token=x#reviews` tracks the scheme
+`"myapp"`, the host `"shop"` and the path `"/item/42"`. A query or fragment carries tokens and
+campaign identifiers, so an app that wants a campaign parameter tracks it as a typed property of an
+event of its own. The user, password and port are left out too, and so are a user and password
+written where a URL without a host would have one (`myapp:ana:secret@shop/item` tracks the path
+`"shop/item"`) and each path segment's parameters (`/a;jsessionid=ABC123/item` tracks `"/a/item"`).
+
+The scheme and host are lowercased, and the path stays percent-encoded as the link has it. The host
+stays percent-encoded too, its escapes lowercased (`myapp://caf%C3%A9/x` tracks the host
+`"caf%c3%a9"`), and a host outside ASCII is encoded as each platform's Foundation encodes it:
+`myapp://bücher/x` tracks `"xn--bcher-kva"` on Apple platforms and `"b%c3%bccher"` on Linux. A link
+with no host, such as `myapp:/item/42`, has a `nil` host.
+
+The path is tracked as the link has it, and some links carry a secret there: a sign-in, password
+reset or invitation universal link, such as `https://example.com/reset/9f8a…`. The closure gets
+each link and returns the event, with such a route renamed, as above, or a path with an identifier
+renamed (`/item/42` to `/item/:id`), or `nil` to skip the link. Leave the closure out to track
+every link as it is.
+
+A file the system hands the app ("Open in…", the share sheet, a document opened in the Finder)
+arrives through the same callbacks as a link, as a file URL. It is never a deep link open:
+`DeepLinkOpened(url:)` throws `NotADeepLink` for one, and the module's calls skip a link for which
+the closure throws.
+
+SwiftUI calls every `onOpenURL` handler in the scene's views with each link, so the app's own
+handlers still run, and this one runs beside them. Apply it once per scene: a second one tracks
+each link twice. SwiftUI hands a universal link to `onOpenURL` as a URL, so the default tracks
+those too. An app that already takes its universal links through
+`onContinueUserActivity(NSUserActivityTypeBrowsingWeb)` passes `kinds: [.openURL, .browsingWeb]`.
+Don't add `.browsingWeb` otherwise: the modifier then registers a browsing-web activity handler,
+and once a scene has one, SwiftUI hands it universal links as activities, no longer as URLs to the
+app's own `onOpenURL`. `kinds: []` turns deep link tracking off, and changing the kinds while the
+app runs keeps the views' state.
+
+A UIKit app forwards its scene delegate's links to the scene, which tracks them through the tracker
+its traits hold:
+
+```swift
+func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    guard let windowScene = scene as? UIWindowScene else { return }
+    windowScene.traitOverrides.tracker = tracker
+    windowScene.trackDeepLinks(connectionOptions)  // the link that opened the scene, if any
+}
+
+func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    scene.trackDeepLinks(URLContexts)
+}
+
+func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    scene.trackDeepLink(userActivity)  // a universal link; Handoff's activities track nothing
+}
+```
+
+A UIKit app without scenes gets its links in its application delegate's
+`application(_:open:options:)`. A `UIApplication` has no traits to hold a tracker, so the module
+has no call for it: such an app tracks the event on its own tracker,
+`if let opened = try? DeepLinkOpened(url: url) { tracker.track(opened) }`.
+
+An AppKit app forwards its application delegate's links to the application, which tracks them
+through the delegate's tracker when the delegate is a `TrackerProviding`:
+
+```swift
+func application(_ application: NSApplication, open urls: [URL]) {
+    application.trackDeepLinks(urls)
+}
+```
+
+Its `application(_:continue:restorationHandler:)` forwards a universal link to
+`application.trackDeepLink(userActivity)` the same way. Each of these calls takes the same
+closure as the modifier. In a Mac app with SwiftUI's lifecycle, the application delegate is
+SwiftUI's own object, even with an `@NSApplicationDelegateAdaptor`, so its links would go through
+the bootstrapped tracker, or none: give the scene's root view `trackDeepLinks()` instead.
 
 ### App lifecycle
 

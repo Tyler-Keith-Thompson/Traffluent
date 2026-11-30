@@ -23,9 +23,10 @@ internal import LinkerSetsRuntime
 /// a generic type, as neither can hold the record `@Event` places in the binary; the macro notes
 /// each one where it is declared. One declared in an extension of a generic type doesn't compile.
 /// The library's own events are discovered too: `SessionStarted`, `SessionEnded`,
-/// `ScreenViewed`, `ControlActivated` and the `Application` events of `LifecycleTracking`, once
-/// their modules are linked. An event that conforms to ``Event`` by hand, without `@Event`, isn't:
-/// list it beside the discovered ones, `DiscoveredEvent.all.map(\.type) + [Legacy.self]`.
+/// `ScreenViewed`, `ControlActivated`, `DeepLinkOpened` and the `Application` events of
+/// `LifecycleTracking`, once their modules are linked. An event that conforms to ``Event`` by
+/// hand, without `@Event`, isn't: list it beside the discovered ones,
+/// `DiscoveredEvent.all.map(\.type) + [Legacy.self]`.
 ///
 /// ## Limits
 ///

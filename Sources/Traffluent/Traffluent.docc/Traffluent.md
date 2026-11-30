@@ -187,6 +187,7 @@ struct CartView: View {
 - ``/AppKitTracking``
 - ``/AutomaticScreenTracking``
 - ``/AutomaticControlTracking``
+- ``/DeepLinkTracking``
 - ``/LifecycleTracking``
 - ``/Sessions``
 - ``/StandardContext``

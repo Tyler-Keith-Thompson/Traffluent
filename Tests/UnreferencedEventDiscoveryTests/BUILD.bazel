@@ -23,6 +23,7 @@ swift_library(
         "//Sources/LifecycleTracking",
         "//Sources/SwiftUITracking",
         "//Sources/AutomaticControlTracking",
+        "//Sources/DeepLinkTracking",
     ],
 )
 

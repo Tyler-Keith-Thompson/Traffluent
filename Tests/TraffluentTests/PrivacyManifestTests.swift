@@ -20,7 +20,7 @@ struct PrivacyManifestTests {
             .filter { FileManager.default.fileExists(atPath: sources.appending(path: "\($0)/PrivacyInfo.xcprivacy").path(percentEncoded: false)) }
             .sorted()
         let products = Bundle(for: TestBundleMarker.self).bundleURL.deletingLastPathComponent()
-        let expectedModuleCount = 8
+        let expectedModuleCount = 9
 
         #expect(modules.count == expectedModuleCount)
         for module in modules {

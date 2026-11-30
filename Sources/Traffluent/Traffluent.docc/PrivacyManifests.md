@@ -61,6 +61,7 @@ off the device.
 | ``/AppKitTracking`` | Product Interaction | The events `NSControl.track(_:)` tracks when a control sends its action. |
 | ``/AutomaticScreenTracking`` | Product Interaction | `trackScreensAutomatically`: a `ScreenViewed` per screen, named after its view controller or SwiftUI view type. |
 | ``/AutomaticControlTracking`` | Product Interaction | `trackControlsAutomatically`: a `ControlActivated` per touch that activates a control, named by its accessibility identifier, never its text. |
+| ``/DeepLinkTracking`` | Product Interaction | `trackDeepLinks`, and the scene and application calls an app forwards its links to: a `DeepLinkOpened` per link the app is opened with, its scheme, host and path, never its query or fragment. |
 | ``/LifecycleTracking`` | Product Interaction | `trackLifecycle`: the app's installs, updates (with the versions), opens, moves to the background and terminations. |
 | ``/Sessions`` | Product Interaction | `Enricher.sessions(timeout:kinds:)`: a random session identifier held in memory, and kept by a store only beside each of the session's records, deleted with the record's bytes, and `SessionStarted` and `SessionEnded` with the session's duration. |
 

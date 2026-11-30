@@ -28,5 +28,6 @@ let package = Package(
         target("FuzzTrackers", ["Trackers", "AsyncQueues", "Events"]),
         target("FuzzCollectorEncoding", ["CollectorEncoding", "PropertyJSON", "JSONValues", "TrackingPlans", "Events"]),
         target("FuzzPropertyJSON", ["PropertyJSON", "HTTPDestinations", "JSONValues", "Events"]),
+        target("FuzzDeepLinkTracking", ["DeepLinkTracking"]),
     ]
 )

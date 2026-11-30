@@ -1,4 +1,5 @@
 import AutomaticControlTracking
+import DeepLinkTracking
 import DiscoveryFixtures
 import EventMacros
 import Events
@@ -74,6 +75,7 @@ struct DiscoveredEventTests {
             "ApplicationTerminated",
             "ApplicationUpdated",
             "ControlActivated",
+            "DeepLinkOpened",
             "ScreenViewed",
             "SessionEnded",
             "SessionStarted",
@@ -100,6 +102,7 @@ struct DiscoveredEventTests {
             ApplicationTerminated.schema,
             ApplicationUpdated.schema,
             ControlActivated.schema,
+            DeepLinkOpened.schema,
             ScreenViewed.schema,
             SessionEnded.schema,
             SessionStarted.schema,

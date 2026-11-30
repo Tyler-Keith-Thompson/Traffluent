@@ -14,8 +14,8 @@
 #   so the fallback can't run.
 #
 # Left out because a schema can't switch it: `@_DiscoverableEvent` on each of the library's own
-# events in Sessions, SwiftUITracking, AutomaticControlTracking and LifecycleTracking. An
-# attribute isn't an expression or a statement, so no switch goes around it.
+# events in Sessions, SwiftUITracking, AutomaticControlTracking, DeepLinkTracking and
+# LifecycleTracking. An attribute isn't an expression or a statement, so no switch goes around it.
 # DiscoveredEventTests.everyEvent names each of those events, so a missing record fails it; the
 # record's kind is EventMacrosPlugin's, planted there (EventMacrosPlugin.py's recordkindwrong).
 

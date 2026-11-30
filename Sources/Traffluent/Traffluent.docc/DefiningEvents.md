@@ -69,8 +69,8 @@ You never list your events. `@Event` places a small record of the event in the c
 linked into the program, the app's own and its packages', with each one's schema, ordered by name
 and then version. That includes the frameworks and dynamic libraries the app has loaded;
 "Limits" below says what isn't found. The library's own events are in it too, once their modules
-are linked: `SessionStarted` and `SessionEnded`, `ScreenViewed`, `ControlActivated` and the
-`Application` events of `trackLifecycle`.
+are linked: `SessionStarted` and `SessionEnded`, `ScreenViewed`, `ControlActivated`,
+`DeepLinkOpened` and the `Application` events of `trackLifecycle`.
 
 `SegmentStore()`, `DatabaseStore(database:)` and `TrackingPlan()` each take that list, so a new
 event is stored and described as soon as it is declared. To keep only some events on disk, list them:
@@ -113,7 +113,8 @@ compiler refuses.
 
 The library's own events are checked the same way, so their names are taken in a program that
 links their modules: `SessionStarted` and `SessionEnded` (`Sessions`), `ScreenViewed`
-(`SwiftUITracking`), `ControlActivated` (`AutomaticControlTracking`), and `ApplicationInstalled`,
+(`SwiftUITracking`), `ControlActivated` (`AutomaticControlTracking`), `DeepLinkOpened`
+(`DeepLinkTracking`), and `ApplicationInstalled`,
 `ApplicationUpdated`, `ApplicationOpened`, `ApplicationBackgrounded` and `ApplicationTerminated`
 (`LifecycleTracking`). An app's `@Event struct SessionStarted`, or any event that `name:` gives one
 of these names, fails to link beside that module; give it another name.

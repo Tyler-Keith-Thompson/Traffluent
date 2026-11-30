@@ -157,7 +157,7 @@ APPLE_ONLY_TESTS = ["AppKitTrackingTests", "AutomaticScreenTrackingTests", "GRDB
 # test host and .bazelrc's simulator settings, which the app type, --ios and --simulator ship. A
 # target in PERFORMANCE_TESTS too takes only its debug tests into the simulator; its Performance/
 # tests stay on the Mac and Linux.
-SIMULATOR_TESTS = ["SwiftUITrackingTests", "AutomaticScreenTrackingTests", "EventDiscoveryTests", "GoogleAnalyticsEncodingTests"]
+SIMULATOR_TESTS = ["SwiftUITrackingTests", "AutomaticScreenTrackingTests", "DeepLinkTrackingTests", "EventDiscoveryTests", "GoogleAnalyticsEncodingTests"]
 
 # Test targets that also run in the watchOS, tvOS or visionOS simulator, by name: tests of a library
 # module that holds code for that platform alone (`#if os(watchOS)`, `os(tvOS)`, `os(visionOS)`).
@@ -245,6 +245,11 @@ MODULES = [
     ("AppKitTracking", "Instrumentation", "TrackerProviding: a responder, window delegate or application delegate that holds a tracker; NSView.tracker, the tracker of the nearest one a view's actions reach; and NSControl.track(_:), which tracks an event through it each time the control sends its action, beside the action; macOS only, empty elsewhere.", ["Events", "Trackers"]),
     ("AutomaticScreenTracking", "Instrumentation", "trackScreensAutomatically(kinds:_:), on a UIWindowScene or an NSWindow: opt-in screen views, which track ScreenViewed through each screen's own tracker as its view controller appears, named after the controller or the SwiftUI view it hosts, renamed or skipped by a predicate given the DiscoveredScreen, and left to a manual trackScreen(_:) where the screen has one; without swizzling; Apple platforms but watchOS, empty elsewhere.", ["Events", "Trackers", "SwiftUITracking", "UIKitTracking", "AppKitTracking"]),
     ("AutomaticControlTracking", "Instrumentation", "trackControlsAutomatically(_:), on a UIWindowScene: opt-in control activations, which track ControlActivated through each control's own tracker when a touch activates a UIKit control, named after its accessibility identifier and never its text, renamed or skipped by a predicate given the DiscoveredControl, with its screen as ScreenKey; SwiftUI's controls left to trackOnTap(_:); without swizzling; ControlActivated on every platform, the discovery iOS, iPadOS, tvOS, visionOS and Mac Catalyst only.", ["Events", "EventMacros", "Trackers", "SwiftUITracking", "UIKitTracking", "swift-distributed-tracing/Instrumentation"]),
+    # A module of its own, not hooks spread over SwiftUITracking, UIKitTracking and AppKitTracking:
+    # all three would track DeepLinkOpened, and the one module they share, Events, can't declare a
+    # discovered event (EventMacros depends on it). Like AutomaticScreenTracking, it sits above the
+    # three and reads the tracker each one finds.
+    ("DeepLinkTracking", "Instrumentation", "trackDeepLinks(kinds:_:), a SwiftUI modifier, and the calls a UIKit scene delegate or an AppKit application delegate forwards its links to (UIScene's trackDeepLink(_:) and trackDeepLinks(_:), NSApplication's): opt-in deep link opens, which track DeepLinkOpened, the link's scheme, host and path and never its query, fragment, user, password or path parameters, and never a file URL (NotADeepLink), through the tracker the view's environment, the scene's traits or the application delegate holds, renamed or skipped by a closure given the URL; without swizzling; DeepLinkOpened on every platform, the hooks Apple platforms only.", ["Events", "EventMacros", "Trackers", "SwiftUITracking", "UIKitTracking", "AppKitTracking"]),
     ("LifecycleTracking", "Instrumentation", "trackLifecycle(kinds:version:versionStore:notificationCenter:), on a Tracker: opt-in application lifecycle events, ApplicationInstalled, ApplicationUpdated, ApplicationOpened, ApplicationBackgrounded and ApplicationTerminated, from UIApplication's, WKApplication's or NSApplication's notifications, installs and updates decided from the version a VersionStore keeps; on backgrounding, the tracker's records made durable and LifecycleBatchStrategy's batches flushed; each kind can be turned off; on Linux, opened as it starts and terminated as it finishes.", ["Events", "EventMacros", "Persistence", "Trackers", "afluent/Afluent", "swift-system/SystemPackage", "swift-log/Logging"]),
     ("Sessions", "Instrumentation", "Enricher.sessions(timeout:kinds:): opt-in sessions, an enricher that stamps every record's context with its SessionKey, a version 7 UUID (its start time, then random bits) the enricher keeps in memory only and a store keeps only beside each of its records, deleted with the record's bytes, and starts a new session when a record comes after the timeout's inactivity, measured between records' timestamps, tracking SessionEnded(duration:) and SessionStarted before it; each kind can be turned off while the key stays; and Sampler.sessions(where:rate:), which keeps or drops whole sessions.", ["Events", "EventMacros", "Trackers", "swift-distributed-tracing/Instrumentation"]),
     ("StandardContext", "Instrumentation", "Opt-in enrichers of the context every app sends: Enricher.application(), .device(), .operatingSystem(), .locale(), .network() and .vendorIdentifier(), each setting its typed key (ApplicationKey, DeviceKey, OperatingSystemKey, LocaleKey and NetworkKey, from Events, which a store keeps beside each record, and VendorIdentifierKey); static values read once, as the enricher is made; the network's connection from an NWPathMonitor the enricher owns; the OS's identifierForVendor, never stored or generated; device, network and vendor identifier absent off Apple platforms.", ["Events", "Trackers", "swift-distributed-tracing/Instrumentation"]),
@@ -339,6 +344,7 @@ RESOURCES = {
     "AppKitTracking": [("copy", "PrivacyInfo.xcprivacy")],
     "AutomaticScreenTracking": [("copy", "PrivacyInfo.xcprivacy")],
     "AutomaticControlTracking": [("copy", "PrivacyInfo.xcprivacy")],
+    "DeepLinkTracking": [("copy", "PrivacyInfo.xcprivacy")],
     "LifecycleTracking": [("copy", "PrivacyInfo.xcprivacy")],
     "Sessions": [("copy", "PrivacyInfo.xcprivacy")],
     "StandardContext": [("copy", "PrivacyInfo.xcprivacy")],
@@ -468,17 +474,17 @@ TEST_TARGETS = [
     ("TrackingPlanTestingTests", ["TrackingPlanTesting", "TrackingPlans", "Events"]),
     # A target of its own: its binary holds no two events of one name, which a store or plan built
     # from every discovered event would refuse, as the other targets' fixtures do.
-    ("EventDiscoveryTests", ["Events", "EventMacros", "DiscoveryFixtures", "linkersets/LinkerSets", "Persistence", "GRDBPersistence", "grdb.swift/GRDB", "TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking", "swift-system/SystemPackage"]),
+    ("EventDiscoveryTests", ["Events", "EventMacros", "DiscoveryFixtures", "linkersets/LinkerSets", "Persistence", "GRDBPersistence", "grdb.swift/GRDB", "TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking", "DeepLinkTracking", "swift-system/SystemPackage"]),
     # Holds two events of one name and version on purpose: a store or plan of every discovered
     # event refuses them, which no other target's binary can show.
     ("EventDiscoveryDuplicateTests", ["Events", "EventMacros", "Persistence", "GRDBPersistence", "grdb.swift/GRDB", "TrackingPlans", "swift-system/SystemPackage"]),
     # Holds two versions of one event name, as a relay reading older apps' batches does: the
     # stores of every discovered event keep the highest, which a binary without them can't show.
     ("EventDiscoveryVersionsTests", ["Events", "EventMacros", "Persistence", "GRDBPersistence", "grdb.swift/GRDB", "TrackingPlans", "swift-system/SystemPackage"]),
-    # Links the four modules that declare the library's own events and imports none of them, so
+    # Links the five modules that declare the library's own events and imports none of them, so
     # nothing in its binary references an event's object file: discovery must find each event
     # anyway, as in an app that links a module and never names its event.
-    ("UnreferencedEventDiscoveryTests", ["TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking"]),
+    ("UnreferencedEventDiscoveryTests", ["TrackingPlans", "Sessions", "LifecycleTracking", "SwiftUITracking", "AutomaticControlTracking", "DeepLinkTracking"]),
     ("TrackerTestingTests", ["TrackerTesting", "Trackers", "Events", "swift-property-based/PropertyBased", "swift-distributed-tracing/Instrumentation", TEST_SUPPORT]),
     ("EventMacrosPluginTests", ["EventMacrosPlugin", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros", "swift-syntax/SwiftSyntaxMacroExpansion", "swift-syntax/SwiftSyntaxMacrosGenericTestSupport"]),
     ("DestinationsTests", ["Destinations", "Events", "Trackers", "afluent/Afluent", "swift-clocks/Clocks", "swift-distributed-tracing/Instrumentation", "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling", TEST_SUPPORT]),
@@ -490,6 +496,7 @@ TEST_TARGETS = [
     ("SwiftUITrackingTests", ["SwiftUITracking", "UIKitTracking", "EventMacros", "Events", "Persistence", "swift-cbor/CBOR", "Trackers", "swift-distributed-tracing/Instrumentation"]),
     ("AppKitTrackingTests", ["AppKitTracking", "Events", "Trackers"]),
     ("AutomaticScreenTrackingTests", ["AutomaticScreenTracking", "AutomaticControlTracking", "SwiftUITracking", "UIKitTracking", "AppKitTracking", "Events", "Trackers", "swift-property-based/PropertyBased", TEST_SUPPORT]),
+    ("DeepLinkTrackingTests", ["DeepLinkTracking", "SwiftUITracking", "UIKitTracking", "AppKitTracking", "Events", "Persistence", "swift-cbor/CBOR", "Trackers", "swift-property-based/PropertyBased", TEST_SUPPORT]),
     ("AutomaticControlTrackingTests", ["AutomaticControlTracking", "Events", "Persistence", "swift-cbor/CBOR", "swift-property-based/PropertyBased"]),
     ("LifecycleTrackingTests", ["LifecycleTracking", "Events", "Persistence", "swift-cbor/CBOR", "Trackers", "Destinations", "afluent/Afluent", "swift-system/SystemPackage", "swift-property-based/PropertyBased"]),
     ("SessionsTests", ["Sessions", "Events", "Persistence", "swift-cbor/CBOR", "Trackers", "LifecycleTracking", "swift-clocks/Clocks", "swift-distributed-tracing/Instrumentation", "swift-property-based/PropertyBased", "swift-system/SystemPackage", TEST_SUPPORT]),
