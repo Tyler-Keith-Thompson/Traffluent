@@ -18,6 +18,10 @@ private struct DestinationsModuleExamplesTests {
         func receive(_ batch: [EventRecord]) async {
             // Send the batch, and return once it is somewhere it won't be lost.
         }
+
+        func finish() async {
+            // Called once, after the last batch: send anything still queued.
+        }
     }
 
     @Test("A destination of your own beside an in-memory one, with modifiers")

@@ -56,8 +56,8 @@ struct PostHogDestinationTests {
         ).called(.once)
     }
 
-    @Test("A batch is uploaded once, after its records are captured")
-    func flushAfterBatch() async throws {
+    @Test("Receiving a batch captures its records without asking the SDK to upload")
+    func noFlushPerBatch() async throws {
         let postHog = MockPostHogClient(policy: .relaxedVoid)
         given(postHog).isOptOut().willReturn(false)
         let timestamp = Date(timeIntervalSince1970: 1_790_000_000)
@@ -72,7 +72,37 @@ struct PostHogDestinationTests {
 
         verify(postHog)
             .capture(.any, distinctId: .any, properties: .any, timestamp: .any, options: .any).called(.exactly(expectedCaptureCount))
+            .flush().called(.never)
+    }
+
+    @Test("A finished delivery captures every batch and asks the SDK to upload once")
+    func flushOnceWhenFinished() async throws {
+        let postHog = MockPostHogClient(policy: .relaxedVoid)
+        given(postHog).isOptOut().willReturn(false)
+        let tracker = Tracker()
+        let sut = PostHogDestination(postHog: postHog, plan: try TrackingPlan(schemas: [CartViewed.schema]))
+        let delivery = tracker.records.batch(strategy: .count(2)).deliver(to: sut)
+        let expectedCaptureCount = 3
+
+        for itemCount in 1 ... 3 {
+            tracker.track(CartViewed(itemCount: itemCount))
+        }
+        await tracker.finish()
+        try await delivery.execute()
+
+        verify(postHog)
+            .capture(.any, distinctId: .any, properties: .any, timestamp: .any, options: .any).called(.exactly(expectedCaptureCount))
             .flush().called(.once)
+    }
+
+    @Test("Finishing the destination asks the SDK to upload what it queued")
+    func finishFlushes() async throws {
+        let postHog = MockPostHogClient(policy: .relaxedVoid)
+        let sut = PostHogDestination(postHog: postHog, plan: try TrackingPlan(schemas: [CartViewed.schema]))
+
+        await sut.finish()
+
+        verify(postHog).flush().called(.once)
     }
 
     @Test("An SDK set up opted out is opted in by the first batch, which consent has let through")
@@ -160,7 +190,6 @@ struct PostHogDestinationTests {
         verify(postHog)
             .capture(.value(expectedName), distinctId: .any, properties: .any, timestamp: .any, options: .any).called(.once)
             .capture(.value(unknownName), distinctId: .any, properties: .any, timestamp: .any, options: .any).called(.never)
-            .flush().called(.once)
     }
 }
 #endif

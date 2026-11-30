@@ -1,6 +1,7 @@
 import Destinations
 import Events
 import Foundation
+import Synchronization
 import Testing
 import Trackers
 
@@ -56,5 +57,34 @@ struct DroppingCallSiteTests {
 
         #expect(try #require(dropping.records.first).sourceLocation == nil)
         #expect(try #require(keeping.records.first).sourceLocation != nil)
+    }
+
+    @Test("A destination dropping call sites is finished once, after its batches, when the tracker finishes")
+    func finishForwarded() async throws {
+        /// Records how many batches it received, and when it is finished, how many it had then.
+        final class Finishes: Destination {
+            let receivedCount = Mutex(0)
+            let finishedAfter = Mutex<[Int]>([])
+
+            func receive(_ batch: [EventRecord]) async {
+                receivedCount.withLock { $0 += 1 }
+            }
+
+            func finish() async {
+                let received = receivedCount.withLock { $0 }
+                finishedAfter.withLock { $0.append(received) }
+            }
+        }
+        let base = Finishes()
+        let tracker = Tracker()
+        let sut = base.droppingCallSite()
+        let expected = [1]
+
+        tracker.track(Tapped(number: 1))
+        await tracker.finish()
+        try await tracker.records.batch(strategy: .count(5)).deliver(to: sut).execute()
+
+        let actual = base.finishedAfter.withLock { $0 }
+        #expect(actual == expected)
     }
 }

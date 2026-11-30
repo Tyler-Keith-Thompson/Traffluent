@@ -103,8 +103,8 @@ Each record goes to the SDK under its session as `distinctId` and `$session_id`,
 was tracked, with its properties read through the plan, its `Sensitive` values left out, and no
 person profile. The first batch opts the SDK in, since a batch reaches a destination only once
 consent lets it through; where the app denies the category, it calls `PostHogSDK.shared.optOut()`
-as well. After each batch the destination asks the SDK to upload, so the last batch of a finished
-tracker goes out at once.
+as well. The SDK uploads on its own timer; when the delivery finishes, the destination's
+`finish()` asks it to upload once more, so the last batch of a finished tracker goes out at once.
 
 `PostHogClient` names the four SDK calls the destination makes. It is `@Mockable`, so
 `Tests/PostHogSDKDestinationTests` checks each call against `MockPostHogClient`. The SDK appears

@@ -148,6 +148,65 @@ struct AcceptingTests {
         #expect(recorder.batches.isEmpty)
         #expect(store.acknowledged.withLock { $0 } == expected)
     }
+
+    @Test("An accepting destination is finished once, after the batches it accepts, when the tracker finishes")
+    func finishForwarded() async throws {
+        /// Records how many batches it received, and when it is finished, how many it had then.
+        final class Finishes: Destination {
+            let receivedCount = Mutex(0)
+            let finishedAfter = Mutex<[Int]>([])
+
+            func receive(_ batch: [EventRecord]) async {
+                receivedCount.withLock { $0 += 1 }
+            }
+
+            func finish() async {
+                let received = receivedCount.withLock { $0 }
+                finishedAfter.withLock { $0.append(received) }
+            }
+        }
+        let base = Finishes()
+        let tracker = Tracker()
+        let sut = base.accepting(.analytics)
+        let expected = [1]
+
+        tracker.track(Viewed(number: 1))
+        tracker.track(AdClicked(number: 2))
+        await tracker.finish()
+        try await tracker.records.batch(strategy: .count(5)).deliver(to: sut).execute()
+
+        let actual = base.finishedAfter.withLock { $0 }
+        #expect(actual == expected)
+    }
+
+    @Test("An accepting destination that accepted no record is still finished once")
+    func finishForwardedWhenNothingAccepted() async throws {
+        /// Records how many batches it received, and when it is finished, how many it had then.
+        final class Finishes: Destination {
+            let receivedCount = Mutex(0)
+            let finishedAfter = Mutex<[Int]>([])
+
+            func receive(_ batch: [EventRecord]) async {
+                receivedCount.withLock { $0 += 1 }
+            }
+
+            func finish() async {
+                let received = receivedCount.withLock { $0 }
+                finishedAfter.withLock { $0.append(received) }
+            }
+        }
+        let base = Finishes()
+        let tracker = Tracker()
+        let sut = base.accepting(.advertising)
+        let expected = [0]
+
+        tracker.track(Viewed(number: 1))
+        await tracker.finish()
+        try await tracker.records.batch(strategy: .count(5)).deliver(to: sut).execute()
+
+        let actual = base.finishedAfter.withLock { $0 }
+        #expect(actual == expected)
+    }
 }
 
 extension InMemoryDestination {

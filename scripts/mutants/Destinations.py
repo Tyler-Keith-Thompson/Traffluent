@@ -25,6 +25,13 @@
 # - Delivery's execute(priority:) and run(priority:) forwarding no priority: the task's priority
 #   is not observable to a destination.
 # - saturatingAdd's Int.min branch: a delivery's reports never hold a negative count.
+# - Finishing a destination when the delivery is cancelled (dropping `!Task.isCancelled` from the
+#   guard before `destination.finish()`) or fails (the deferred `buffer.close()` made
+#   `buffer.finish()`): a destination's task reaches that guard only from its idle wait, which
+#   the cancellation (the group's, on a failure) ends at once, so it finishes the destination only
+#   if the delivery's loop marks the sequence ended first. That race nearly always goes the other
+#   way, and no test can make it go this one; FinishTests' cancellation and failure tests pin the
+#   behaviour itself.
 
 TESTS = ["DestinationsTests"]
 
@@ -120,4 +127,10 @@ MUTANTS = [
     Mutant("unboundeddeliveriesbounded", M, ".unbounded", ".newest(InMemoryDestination.defaultCapacity)"),
     # The deliveries left open once every copy of the destination is gone.
     Mutant("deliveriesneverend", M, "deliveries.finish()", "", mode="stmt"),
+    # Destination.finish() (TRAF-184): called once per destination, after its last batch, only
+    # when the sequence ends uncancelled, and passed on by every modifier.
+    Mutant("finishnevercalled", U, "await destination.finish()", "", mode="stmt"),
+    Mutant("finishedeachbatch", U, "delivery.acknowledgement?.received()", "delivery.acknowledgement?.received(); await destination.finish()", mode="stmt"),
+    Mutant("finishedbeforewaitingbatches", U, "await destination.receive(delivery.batch)", "if state.withLock({ $0.sequenceEnded }) { await destination.finish() }; await destination.receive(delivery.batch)", mode="stmt"),
+    Mutant("finishnotforwarded", "TransformingDestination.swift", "await base.finish()", "", mode="stmt"),
 ]

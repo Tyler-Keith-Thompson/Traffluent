@@ -17,6 +17,10 @@ final class DestinationBuffer: Sendable {
         /// The batches the stream dropped that a store keeps records of, oldest first; at most
         /// `droppedLimit`.
         var dropped: Deque<DroppedBatch> = []
+        /// Whether the delivery's sequence ended without throwing, so the destination is finished
+        /// after its last batch unless cancelled; set before the stream ends, so the
+        /// destination's task sees it once it has.
+        var sequenceEnded = false
     }
 
     /// What a yield dropped: the batch, for its report, and any dropped batch the bound on
@@ -78,13 +82,22 @@ final class DestinationBuffer: Sendable {
         }
     }
 
-    /// Ends the waiting batches: ``run()`` returns once the destination has received them.
+    /// Ends the waiting batches, the delivery's sequence having ended: ``run()`` finishes the
+    /// destination once it has received them, then returns.
     func finish() {
+        state.withLock { $0.sequenceEnded = true }
+        buffer.finish()
+    }
+
+    /// Ends the waiting batches without finishing the destination, as the delivery failed or was
+    /// cancelled: ``run()`` returns once the destination has received them.
+    func close() {
         buffer.finish()
     }
 
     /// Hands the destination each waiting batch in turn, and the dropped ones whenever it has
-    /// caught up, until ``finish()`` and the last of them, or until cancelled.
+    /// caught up, until ``finish()`` or ``close()`` and the last of them, or until cancelled;
+    /// after ``finish()``, then finishes the destination.
     func run() async {
         for await delivery in deliveries {
             state.withLock { $0.waitingCount -= 1 }
@@ -96,9 +109,12 @@ final class DestinationBuffer: Sendable {
             guard await redeliverWhileCaughtUp() else { return }
         }
         // The stream ended. Every drop was counted with its yield, so the loop has already read
-        // them back; this only makes sure, as nothing else would.
-        guard !Task.isCancelled else { return }
-        _ = await redeliverWhileCaughtUp()
+        // them back; the read-back only makes sure, as nothing else would. Only a sequence that
+        // ended, uncancelled, finishes the destination: after a failure or a cancellation another
+        // delivery, or a retry of this one, may still hand it batches, which a finish would
+        // come before.
+        guard !Task.isCancelled, await redeliverWhileCaughtUp(), state.withLock({ $0.sequenceEnded }) else { return }
+        await destination.finish()
     }
 
     /// Reads back and hands the destination each dropped batch, one at a time, for as long as it

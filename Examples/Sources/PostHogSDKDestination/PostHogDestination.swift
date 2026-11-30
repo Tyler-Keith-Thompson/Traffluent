@@ -29,8 +29,9 @@ public import TrackingPlans
 /// `distinctId` and `$session_id`, at the time it was tracked, with its properties read through
 /// `plan`. A `Sensitive` value is never sent. Every event is anonymous: PostHog makes no person
 /// profile and adds no location from the request's address. A record whose event `plan` doesn't
-/// describe is left out and logged. Once the batch is captured, the SDK uploads it, so the last
-/// batch a finished tracker delivers is sent without waiting for the SDK's own timer.
+/// describe is left out and logged. The SDK uploads what it has captured on its own timer, and
+/// once more when the delivery finishes, so the last batch of a finished tracker is sent without
+/// waiting for that timer.
 public struct PostHogDestination: Destination {
     private let postHog: any PostHogClient
     private let reader: PropertyReader
@@ -54,7 +55,7 @@ public struct PostHogDestination: Destination {
         reader = PropertyReader(plan: plan)
     }
 
-    /// Captures each record of `batch`, then uploads them.
+    /// Captures each record of `batch`, which the SDK queues on disk for its next upload.
     ///
     /// - Parameter batch: Records of tracked events, oldest first.
     public func receive(_ batch: [EventRecord]) async {
@@ -82,6 +83,10 @@ public struct PostHogDestination: Destination {
                 timestamp: record.timestamp,
                 options: ["process_person_profile": false])
         }
+    }
+
+    /// Uploads everything the SDK has queued, once the delivery has handed over its last batch.
+    public func finish() async {
         postHog.flush()
     }
 }

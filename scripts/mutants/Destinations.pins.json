@@ -1,0 +1,81 @@
+{
+  "buffersneverfinish": {
+    "//Tests/DestinationsTests:DestinationsTests": [
+      "AcceptingTests/finishForwarded()",
+      "AcceptingTests/finishForwardedWhenNothingAccepted()",
+      "DroppingCallSiteTests/finishForwarded()",
+      "EnrichedTests/finishForwarded()",
+      "FinishPropertyTests/batchesThenFinish()",
+      "FinishTests/executeAgain()",
+      "FinishTests/finishWaitsForReceive()",
+      "FinishTests/finishedAfterLastBatch()",
+      "FinishTests/newDeliveryAfterCancel()",
+      "FinishTests/noRecords()",
+      "FinishTests/pendingRecordsBeforeFinish()",
+      "FinishTests/severalDestinations()",
+      "FinishTests/slowDestinationFinishedLast()",
+      "RedactingSensitiveValuesTests/finishForwarded()"
+    ]
+  },
+  "finishnevercalled": {
+    "//Tests/DestinationsTests:DestinationsTests": [
+      "AcceptingTests/finishForwarded()",
+      "AcceptingTests/finishForwardedWhenNothingAccepted()",
+      "DroppingCallSiteTests/finishForwarded()",
+      "EnrichedTests/finishForwarded()",
+      "FinishPropertyTests/batchesThenFinish()",
+      "FinishTests/executeAgain()",
+      "FinishTests/finishWaitsForReceive()",
+      "FinishTests/finishedAfterLastBatch()",
+      "FinishTests/newDeliveryAfterCancel()",
+      "FinishTests/noRecords()",
+      "FinishTests/pendingRecordsBeforeFinish()",
+      "FinishTests/severalDestinations()",
+      "FinishTests/slowDestinationFinishedLast()",
+      "RedactingSensitiveValuesTests/finishForwarded()"
+    ]
+  },
+  "finishedeachbatch": {
+    "//Tests/DestinationsTests:DestinationsTests": [
+      "AcceptingTests/finishForwarded()",
+      "AcceptingTests/finishForwardedWhenNothingAccepted()",
+      "DroppingCallSiteTests/finishForwarded()",
+      "EnrichedTests/finishForwarded()",
+      "FinishPropertyTests/batchesThenFinish()",
+      "FinishTests/cancelledAfterBatches()",
+      "FinishTests/executeAgain()",
+      "FinishTests/finishWaitsForReceive()",
+      "FinishTests/finishedAfterLastBatch()",
+      "FinishTests/newDeliveryAfterCancel()",
+      "FinishTests/pendingRecordsBeforeFinish()",
+      "FinishTests/severalDestinations()",
+      "FinishTests/slowDestinationFinishedLast()",
+      "RedactingSensitiveValuesTests/finishForwarded()"
+    ]
+  },
+  "finishedbeforewaitingbatches": {
+    "//Tests/DestinationsTests:DestinationsTests": [
+      "AcceptingTests/finishForwarded()",
+      "AcceptingTests/finishForwardedWhenNothingAccepted()",
+      "DroppingCallSiteTests/finishForwarded()",
+      "EnrichedTests/finishForwarded()",
+      "FinishPropertyTests/batchesThenFinish()",
+      "FinishTests/executeAgain()",
+      "FinishTests/finishedAfterLastBatch()",
+      "FinishTests/newDeliveryAfterCancel()",
+      "FinishTests/pendingRecordsBeforeFinish()",
+      "FinishTests/severalDestinations()",
+      "FinishTests/slowDestinationFinishedLast()",
+      "RedactingSensitiveValuesTests/finishForwarded()"
+    ]
+  },
+  "finishnotforwarded": {
+    "//Tests/DestinationsTests:DestinationsTests": [
+      "AcceptingTests/finishForwarded()",
+      "AcceptingTests/finishForwardedWhenNothingAccepted()",
+      "DroppingCallSiteTests/finishForwarded()",
+      "EnrichedTests/finishForwarded()",
+      "RedactingSensitiveValuesTests/finishForwarded()"
+    ]
+  }
+}

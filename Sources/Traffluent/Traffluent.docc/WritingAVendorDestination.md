@@ -29,8 +29,9 @@ a decision:
   arrives. Where the app denies a category, it opts the SDK out too.
 - **Upload.** `receive(_:)` should return once the batch is somewhere it won't be lost. An SDK that
   queues each event on disk as it's tracked is such a place, so the destination returns once the
-  batch is captured, and asks the SDK to upload it; the last batch of a finished tracker is then
-  sent without waiting for the SDK's own timer.
+  batch is captured and leaves the upload to the SDK's own timer. Its `finish()`, which the
+  delivery calls once after the last batch when the tracker finishes, asks the SDK to upload, so
+  that last batch goes out without waiting for the timer.
 
 The SDK stays in your app's package; Traffluent never depends on it.
 

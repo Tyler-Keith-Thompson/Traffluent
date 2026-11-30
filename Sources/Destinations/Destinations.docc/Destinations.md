@@ -5,7 +5,10 @@ Where tracked events go: the `Destination` protocol, the modifiers that narrow w
 ## Overview
 
 A ``Destination`` is a plain sink with one requirement, ``Destination/receive(_:)``, which is given
-a batch of records, oldest first. Delivering is a chain of operators over a tracker's records:
+a batch of records, oldest first. Once the tracker finishes, the delivery calls its
+``Destination/finish()`` once, after its last batch, for a destination that queues what it
+receives (a vendor SDK, say) to send what it still holds; by default it does nothing.
+Delivering is a chain of operators over a tracker's records:
 `batch()` gathers them into batches of 20, and every 30 seconds while any are pending, and
 `deliver(to:batchBufferLimit:)` makes a ``Delivery``, which hands each batch to every
 destination. It holds a lazy unit of work, ``Delivery/work``, that runs once you call `execute()`.
@@ -32,6 +35,10 @@ it uses: `LoggerDestination` in `LoggingDestinations`, `SpanEventDestination` in
 struct Uploader: Destination {
     func receive(_ batch: [EventRecord]) async {
         // Send the batch, and return once it is somewhere it won't be lost.
+    }
+
+    func finish() async {
+        // Called once, after the last batch: send anything still queued.
     }
 }
 

@@ -26,8 +26,9 @@ extension AsyncSequence where Self: Sendable, Element == [EventRecord] {
     /// values and context, which the delivery keeps meanwhile. The delivery keeps track of at
     /// most ten times `batchBufferLimit` dropped batches per destination; past that it forgets
     /// the oldest, whose records stay in the store for the next launch, and logs it. Once the
-    /// sequence ends, the work completes after every destination has received its last batch,
-    /// the ones read back included.
+    /// sequence ends, each destination receives its last batch, the ones read back included,
+    /// then its ``Destination/finish()`` is called, once; the work completes after every
+    /// destination's has returned. With no batch at all, each is still finished.
     ///
     /// Records a store keeps (those with an `EventRecord.deliveryTag`) are reported to it:
     /// before a batch goes to any destination, and again once every destination's `receive`
@@ -40,6 +41,8 @@ extension AsyncSequence where Self: Sendable, Element == [EventRecord] {
     /// Records the delivery has read but not delivered are lost to this run when it is cancelled
     /// or fails. Without a store they are gone; a store never had them acknowledged, so it
     /// delivers them on the next launch (unless its bound drops them first, which it reports).
+    /// A cancelled or failed delivery calls no destination's ``Destination/finish()``, since
+    /// another delivery may still hand it batches.
     ///
     /// Nothing runs until the work is executed, and each execution reads the sequence again, so
     /// a delivery that finished or failed can be executed again (a retry). Cancelling it drops
@@ -92,8 +95,10 @@ extension AsyncSequence where Self: Sendable, Element == [EventRecord] {
                 for buffer in buffers {
                     group.addTask { await buffer.run() }
                 }
+                // Closed rather than finished when the sequence throws, so no destination is
+                // finished; closing a finished buffer does nothing.
                 defer {
-                    for buffer in buffers { buffer.finish() }
+                    for buffer in buffers { buffer.close() }
                 }
                 for try await batch in self {
                     // A batching sequence ends a cancelled delivery by handing over what was
@@ -103,6 +108,9 @@ extension AsyncSequence where Self: Sendable, Element == [EventRecord] {
                     guard let outgoing = OutgoingBatch(of: batch, destinationCount: buffers.count) else { continue }
                     for buffer in buffers { buffer.yield(outgoing) }
                 }
+                // Also reached when the delivery is cancelled, as the loop breaks; each
+                // destination's task, cancelled with this one, then doesn't finish it.
+                for buffer in buffers { buffer.finish() }
             }
         }
         return Delivery(work: work, reports: reports)
