@@ -112,10 +112,10 @@ and no key of your own, so a value Segment must store, like the region above, go
 properties.
 
 A destination plugin becomes a `Destination`, which receives each batch of records after the
-tracker's consent, samplers and enrichers. For a vendor Traffluent sends to, use its
-`HTTPDestination` factory (<doc:ChoosingDestinations#Vendors>). For another one, write an encoder
-for its HTTP API (<doc:WritingAVendorDestination>). An app that keeps a vendor's SDK for more than
-events writes a destination that hands each record to the SDK.
+tracker's consent, samplers and enrichers. For a vendor with an SDK of its own, keep the SDK and
+write a `Destination` (module ``/Destinations``) that hands each record to it. Traffluent's
+`HTTPDestination` factories send to a vendor's HTTP API instead, and run on Linux as well
+(<doc:ChoosingDestinations#Vendors>).
 
 ### Consent
 

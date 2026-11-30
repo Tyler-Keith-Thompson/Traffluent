@@ -493,16 +493,27 @@ bad row in a dashboard.
   and destination plugins become enrichers and destinations. It shows the app sending through
   `SegmentSpecEncoding` to the same source during the move, so the warehouse and Segment's
   downstream destinations keep receiving rows of the same shape while call sites move over one by
-  one. Moving off a vendor SDK works the same way: its destination encoding (D1) replaces the SDK,
-  and an app that keeps the SDK for things other than events writes its own destination over it, as
-  "Writing a vendor destination" shows. Rejected: an analytics-swift-shaped API over Traffluent
-  (string names and property bags, N1, plus `Analytics.shared`, N2); destinations in this repo that
-  wrap a vendor SDK as their sink (N3, and D1 builds them on the vendor's HTTP API); an importer
+  one. A vendor with an SDK of its own is used through that SDK (D14): the app keeps the SDK and
+  writes a destination that hands each record to it. Rejected: an analytics-swift-shaped API over
+  Traffluent (string names and property bags, N1, plus `Analytics.shared`, N2); an importer
   that generates `@Event` types from a Segment Protocols tracking plan (D7 makes Swift the source,
-  and a one-time translation is the guide's job). An item asking for either kind of adapter is
-  turned down, pointing here.
+  and a one-time translation is the guide's job). An item asking for either is turned down,
+  pointing here.
+- D14. A vendor with a dedicated SDK is used through that SDK (the owner, 2026-11-30, on TRAF-179:
+  "vendors with dedicated SDKs should just use them we might only ship examples instead of full
+  integrations"). An adopter keeps the vendor's SDK and writes a `Destination` that hands each
+  record to it. Traffluent shows how in examples (`Examples/`, its own package, so no vendor SDK
+  reaches the published package and N3 holds) rather than shipping an integration module per
+  vendor. This overrides D1's "against the HTTP API, not the SDK" for new vendor destinations, and
+  D13's rejection of SDK-backed destinations. Still open: whether the HTTP encodings already shipped
+  for vendors that have SDKs (see Open questions) stay, move to examples, or go.
 
 ## Open questions
+- D14: do the shipped HTTP encodings for vendors with a dedicated Swift SDK (Amplitude, Mixpanel,
+  PostHog, Segment and RudderStack, TelemetryDeck, Aptabase, Heap, Snowplow, Matomo) stay as
+  first-party modules, become examples, or go? Most of those SDKs are Apple-only, while the
+  encodings also run on Linux and servers. Until the owner answers they stay, and no new vendor
+  encoding is added.
 - Is server-side Swift (Vapor services sending analytics) a target user, or only apps?
 - Are the template's minimum OS versions (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
   right for a library that apps adopt, or should they go lower?
