@@ -409,8 +409,8 @@ bad row in a dashboard.
   external schema file with codegen into Swift, which makes the Swift type a generated copy of
   something else; a hand-written binary coder protocol (the owner, TRAF-83: "Let's do that so we
   stop shipping our own custom codable"); and a runtime Mirror walk (slow, can't see optionality).
-- D8. Automatic instrumentation covers app lifecycle (TRAF-24), screen views (TRAF-22) and control
-  taps (TRAF-23), and is
+- D8. Automatic instrumentation covers app lifecycle (TRAF-24), screen views (TRAF-22), control
+  taps (TRAF-23) and deep links (D12), and is
   opt in: nothing is tracked until the app turns it on for a scene or window, and each kind can be
   turned off (owner, 2026-11-23, on TRAF-23: "In scope, opt in"). It never swizzles, never keeps
   process-wide state (N2) and uses no Apple private API, so a kind that can only be reached that way
@@ -471,9 +471,21 @@ bad row in a dashboard.
   durability rules); adding both (Windows' file layer is a second persistence implementation to
   own and fuzz). Until an adopter asks, an item adding either is turned down, pointing here.
 
+- D12. Deep links get automatic instrumentation; network requests don't (TRAF-173, decided by the
+  agent working it, 2026-11-29; the owner may change this). A deep link open joins D8 as one more
+  opt-in kind, under its rules: no swizzling, no process-wide state, public signals only. SwiftUI's
+  `onOpenURL` and `onContinueUserActivity` give those signals, and so do the scene or app delegate
+  callbacks a UIKit or AppKit app forwards. The event records the URL's scheme, host and path. The
+  query and fragment are left out, because they carry tokens and campaign IDs that N8 and consent
+  would have to vet one at a time. An app that wants a campaign parameter tracks it as a typed
+  property of its own. Network requests stay out. They are performance tracing, which N6 leaves to
+  APM tools, and the only automatic hook is a `URLProtocol` registered process-wide or a swizzled
+  `URLSession`, which D8 and N2 rule out. Rejected: both kinds (network timing is APM); neither
+  (opening a deep link is a product event that adopters write by hand in every app, and SwiftUI
+  exposes it publicly); a deep link event with the full URL (it leaks tokens past consent). An item
+  asking for automatic network request tracking is turned down, pointing here.
+
 ## Open questions
-- Do deep links and network requests also get automatic instrumentation (D8 covers screen views
-  and taps)?
 - Should there be adapters or a migration path from Segment's analytics-swift or vendor SDKs?
 - Is server-side Swift (Vapor services sending analytics) a target user, or only apps?
 - Are the template's minimum OS versions (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
