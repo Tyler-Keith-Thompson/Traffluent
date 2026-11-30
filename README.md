@@ -57,6 +57,7 @@ Tracker.current.track(ProductAddedToCart(productID: "canvas-tote", quantity: 1))
 - [Ask for consent and gate events by it](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/consentgating)
 - [Send to PostHog, Amplitude, Mixpanel, Segment, RudderStack, Customer.io, Google Analytics from a server, Snowplow, TelemetryDeck, Matomo, Heap, Aptabase, your own server, logs or traces](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/choosingdestinations)
 - [Write a destination for another analytics vendor](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/writingavendordestination)
+- [Move off analytics-swift one call site at a time](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/migratingfromanalyticsswift)
 - [Catch breaking event changes in CI](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/trackingplanworkflow)
 
 The [documentation](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent)

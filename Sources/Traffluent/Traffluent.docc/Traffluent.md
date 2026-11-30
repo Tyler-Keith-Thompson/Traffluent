@@ -144,6 +144,8 @@ struct CartView: View {
   <doc:ChoosingDestinations>.
 - Send to an analytics vendor not yet covered, from a module of your own:
   <doc:WritingAVendorDestination>.
+- Move an app off analytics-swift one call site at a time, while its Segment source keeps
+  receiving the events: <doc:MigratingFromAnalyticsSwift>.
 - Decide what belongs in an event and what stays out of it: <doc:WhatGoesWhere>,
   <doc:IdentifyingPeople> and <doc:PrivacyManifests>.
 
@@ -167,6 +169,7 @@ struct CartView: View {
 - <doc:DefiningEvents>
 - <doc:TrackingPlanWorkflow>
 - <doc:WritingAVendorDestination>
+- <doc:MigratingFromAnalyticsSwift>
 
 ### Choosing what to record
 
