@@ -524,14 +524,22 @@ bad row in a dashboard.
   middleware a few lines long). This keeps the HTTP encodings useful where vendor SDKs, which
   mostly run only on Apple platforms, don't (D14's open question).
 
+- D16. The minimum OS versions stay macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2 (TRAF-176,
+  decided by the agent working it, 2026-11-30; the owner may change this). They are the floor of
+  the standard library's `Mutex` and `Atomic` (Synchronization), which AGENTS.md makes the way to
+  guard shared state and which 19 library sources import. iOS 18 runs on every iPhone that iOS 17
+  does, so going lower gains few devices. The floor moves only when a newer OS gives an API the
+  library needs, and moving it is a decision here. Rejected: lowering to iOS 17 or 16 (a second
+  lock path, `OSAllocatedUnfairLock` or swift-atomics plus a hand-written lock, against the
+  standard library rule, for each platform); raising to the current releases (it drops adopters'
+  users with no API to gain).
+
 ## Open questions
 - D14: do the shipped HTTP encodings for vendors with a dedicated Swift SDK (Amplitude, Mixpanel,
   PostHog, Segment and RudderStack, TelemetryDeck, Aptabase, Heap, Snowplow, Matomo) stay as
   first-party modules, become examples, or go? Most of those SDKs are Apple-only, while the
   encodings also run on Linux and servers. Until the owner answers they stay, and no new vendor
   encoding is added.
-- Are the template's minimum OS versions (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
-  right for a library that apps adopt, or should they go lower?
 - Which vendors, if any, beyond D1 should get first-party destinations here (N4)? Answered on
   2026-11-26 (TRAF-101): Amplitude (TRAF-102), Mixpanel (TRAF-103), the Segment spec (Segment,
   RudderStack, Customer.io; TRAF-104), GA4 Measurement Protocol (TRAF-105, server-side only),
