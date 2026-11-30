@@ -50,6 +50,10 @@ bad row in a dashboard.
   The owner amended N4 on 2026-11-26 (TRAF-101): "We should add destinations for other popular analytics providers. File backlog tickets for a bunch of those. Let's make this as plug and play as possible." So
   destinations for popular analytics vendors now belong in this repo, under D1's rules for them;
   vendors beyond D1's list still belong in their own packages until the owner adds them.
+  The owner amended N4 again on 2026-11-30 (D14): vendor destinations are examples, not
+  first-party modules. The vendors with a dedicated Swift SDK move to `Examples/` (TRAF-181), and
+  the only vendor encoding left in the package is GA4's Measurement Protocol, which is server-side
+  and has no Swift SDK. No vendor is added as a first-party destination.
 - N5. An analytics backend, dashboard, query engine or data warehouse. Traffluent is the client
   side. Where events end up belongs to the destination's vendor. The one exception, by the
   owner's decision on 2026-11-22 (TRAF-31): a self-hosted collector in a separate package, which
@@ -505,9 +509,15 @@ bad row in a dashboard.
   record to it. Traffluent shows how in examples (`Examples/`, its own package, so no vendor SDK
   reaches the published package and N3 holds) rather than shipping an integration module per
   vendor. This overrides D1's "against the HTTP API, not the SDK" for new vendor destinations, and
-  D13's rejection of SDK-backed destinations. Still open: whether the HTTP encodings already shipped
-  for vendors that have SDKs (see Open questions) stay, move to examples, or go.
-
+  D13's rejection of SDK-backed destinations. Asked whether the HTTP encodings already shipped for
+  vendors with a Swift SDK stay, the owner answered "Move them out to examples" (TRAF-179, 2026-11-30):
+  PostHog, Amplitude, Mixpanel, the Segment spec, TelemetryDeck, Aptabase, Heap, Snowplow and Matomo
+  leave the package for `Examples/` (TRAF-181), and GA4's server-only encoding and the collector's
+  stay. The owner added: "Don't wrap the SDKs ... Thats why I said examples. Should be easy to
+  onboard a vendor SDK with Traffluent." So no module wraps a vendor SDK either. The examples show
+  the few lines a destination over an SDK takes (TRAF-180), and a `Destination` API that makes it
+  take more is friction to fix in Destinations. Rejected: keeping the encodings as first-party
+  modules; keeping them only for servers and Linux; removing them outright.
 - D15. Server-side Swift services are target users alongside apps (TRAF-175, decided by the agent
   working it, 2026-11-30; the owner may change this). What already ships supports a server: Linux
   is a supported platform, `HTTPDestination` and the HTTP encodings run there,
@@ -521,8 +531,8 @@ bad row in a dashboard.
   vendor). D4 holds on a server too, so Traffluent issues no user identity there either. Rejected:
   apps only (it would drop a platform and a destination that ship today); a first-party Vapor or
   Hummingbird integration module (a web framework dependency in the published package, for a
-  middleware a few lines long). This keeps the HTTP encodings useful where vendor SDKs, which
-  mostly run only on Apple platforms, don't (D14's open question).
+  middleware a few lines long). A server sends to a vendor through the vendor's server SDK or an
+  HTTP example from `Examples/` (D14), or through GA4's encoding.
 
 - D16. The minimum OS versions stay macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2 (TRAF-176,
   decided by the agent working it, 2026-11-30; the owner may change this). They are the floor of
@@ -535,13 +545,4 @@ bad row in a dashboard.
   users with no API to gain).
 
 ## Open questions
-- D14: do the shipped HTTP encodings for vendors with a dedicated Swift SDK (Amplitude, Mixpanel,
-  PostHog, Segment and RudderStack, TelemetryDeck, Aptabase, Heap, Snowplow, Matomo) stay as
-  first-party modules, become examples, or go? Most of those SDKs are Apple-only, while the
-  encodings also run on Linux and servers. Until the owner answers they stay, and no new vendor
-  encoding is added.
-- Which vendors, if any, beyond D1 should get first-party destinations here (N4)? Answered on
-  2026-11-26 (TRAF-101): Amplitude (TRAF-102), Mixpanel (TRAF-103), the Segment spec (Segment,
-  RudderStack, Customer.io; TRAF-104), GA4 Measurement Protocol (TRAF-105, server-side only),
-  Snowplow (TRAF-106), TelemetryDeck (TRAF-107), Matomo (TRAF-108), Heap (TRAF-109) and
-  Aptabase (TRAF-110). See D1.
+None.
