@@ -508,13 +508,28 @@ bad row in a dashboard.
   D13's rejection of SDK-backed destinations. Still open: whether the HTTP encodings already shipped
   for vendors that have SDKs (see Open questions) stay, move to examples, or go.
 
+- D15. Server-side Swift services are target users alongside apps (TRAF-175, decided by the agent
+  working it, 2026-11-30; the owner may change this). What already ships supports a server: Linux
+  is a supported platform, `HTTPDestination` and the HTTP encodings run there,
+  `GoogleAnalyticsEncoding` is server-side only (D1), and `Examples/` has a Hummingbird server that
+  tracks its own requests (`RequestServed`, `RequestTrackingMiddleware`). A service uses the same
+  `Tracker`, typed events, consent, persistence and delivery as an app, and reaches it through
+  `withTracker` or `Tracker.bootstrap`. Nothing in the library may need UIKit, SwiftUI or an app lifecycle unless it
+  is behind `#if canImport` (N7). What a server doesn't get is automatic instrumentation of its
+  framework: Traffluent ships no Vapor or Hummingbird module, and middleware like the example's is
+  the adopter's own (N4's rule, its own package, applies to a framework adapter as it does to a
+  vendor). D4 holds on a server too, so Traffluent issues no user identity there either. Rejected:
+  apps only (it would drop a platform and a destination that ship today); a first-party Vapor or
+  Hummingbird integration module (a web framework dependency in the published package, for a
+  middleware a few lines long). This keeps the HTTP encodings useful where vendor SDKs, which
+  mostly run only on Apple platforms, don't (D14's open question).
+
 ## Open questions
 - D14: do the shipped HTTP encodings for vendors with a dedicated Swift SDK (Amplitude, Mixpanel,
   PostHog, Segment and RudderStack, TelemetryDeck, Aptabase, Heap, Snowplow, Matomo) stay as
   first-party modules, become examples, or go? Most of those SDKs are Apple-only, while the
   encodings also run on Linux and servers. Until the owner answers they stay, and no new vendor
   encoding is added.
-- Is server-side Swift (Vapor services sending analytics) a target user, or only apps?
 - Are the template's minimum OS versions (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
   right for a library that apps adopt, or should they go lower?
 - Which vendors, if any, beyond D1 should get first-party destinations here (N4)? Answered on
