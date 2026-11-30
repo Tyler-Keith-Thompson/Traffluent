@@ -21,8 +21,9 @@ bad row in a dashboard.
   versioning, and identity as pseudonymous session IDs only (D4).
 - Automatic instrumentation: app lifecycle, sessions, screen views, control taps and similar events
   that need no hand-written call sites. Opt in, and each kind can be turned off (D8).
-- Support on Apple platforms and Linux (not WebAssembly: D6). Platform-only behaviour (UIKit or
-  SwiftUI hooks, background tasks) goes behind `#if canImport` so the rest still builds.
+- Support on Apple platforms and Linux (not WebAssembly: D6; not Android or Windows yet: D11).
+  Platform-only behaviour (UIKit or SwiftUI hooks, background tasks) goes behind `#if canImport`
+  so the rest still builds.
 - Swift 6 strict concurrency from the start: no singletons and no global mutable state, but for
   the one settable-once default tracker N2 allows.
 - Tooling to define or generate typed events from a schema, if the owner settles that it belongs
@@ -454,9 +455,23 @@ bad row in a dashboard.
   library hands out traps on a second reader (TRAF-97, TRAF-99). An item that adds a trap or a
   `checked:` spelling is turned down, pointing here.
 
+- D11. Android and Windows are not supported platforms yet (TRAF-172, decided by the agent working
+  it, 2026-11-29; the owner may change this). The supported set stays Apple platforms and Linux,
+  which CI builds and tests. A platform is supported only when the test suite runs on it, and
+  neither has a runner here: Android needs an emulator or device for the Swift Android SDK, and
+  Windows a Windows CI job with no Bazel path in the template. Android comes first when one is
+  asked for: Persistence's `FileSystem` already reaches Bionic through POSIX (`fsync`, `rename`,
+  directory `fsync`), and HTTPDestinations' `URLSession` comes from FoundationNetworking, so the
+  work is a probe (build with the Android SDK, run the Persistence and HTTPDestinations tests on an
+  emulator) before any CI. Windows needs more: no POSIX `fsync` on a directory, a `rename` that
+  can't replace an open file, and `Errno` in `SegmentStoreError` that doesn't map Win32 errors, so
+  it waits for Android and an adopter who asks. The `#elseif canImport(Android)` import in
+  `FileSystem.swift` stays, as it costs nothing and is where the probe starts. Rejected: adding
+  Android now (no adopter has asked, and a platform with no test run is one CI can't hold to the
+  durability rules); adding both (Windows' file layer is a second persistence implementation to
+  own and fuzz). Until an adopter asks, an item adding either is turned down, pointing here.
+
 ## Open questions
-- Should Android or Windows (Swift SDKs exist) join Apple platforms and Linux? Each needs its
-  own persistence and networking.
 - Do deep links and network requests also get automatic instrumentation (D8 covers screen views
   and taps)?
 - Should there be adapters or a migration path from Segment's analytics-swift or vendor SDKs?
