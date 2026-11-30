@@ -485,8 +485,24 @@ bad row in a dashboard.
   exposes it publicly); a deep link event with the full URL (it leaks tokens past consent). An item
   asking for automatic network request tracking is turned down, pointing here.
 
+- D13. Migrating from analytics-swift gets a guide, not an adapter (TRAF-174, decided by the agent
+  working it, 2026-11-29; the owner may change this). A DocC article maps analytics-swift's calls
+  and plugins onto Traffluent's: `track` with a name and properties becomes an `@Event` type,
+  `screen` becomes screen tracking, `identify` becomes an identifier the app adds, stores and gates
+  with consent itself (D4, "Identifying people"), and enrichment
+  and destination plugins become enrichers and destinations. It shows the app sending through
+  `SegmentSpecEncoding` to the same source during the move, so the warehouse and Segment's
+  downstream destinations keep receiving rows of the same shape while call sites move over one by
+  one. Moving off a vendor SDK works the same way: its destination encoding (D1) replaces the SDK,
+  and an app that keeps the SDK for things other than events writes its own destination over it, as
+  "Writing a vendor destination" shows. Rejected: an analytics-swift-shaped API over Traffluent
+  (string names and property bags, N1, plus `Analytics.shared`, N2); destinations in this repo that
+  wrap a vendor SDK as their sink (N3, and D1 builds them on the vendor's HTTP API); an importer
+  that generates `@Event` types from a Segment Protocols tracking plan (D7 makes Swift the source,
+  and a one-time translation is the guide's job). An item asking for either kind of adapter is
+  turned down, pointing here.
+
 ## Open questions
-- Should there be adapters or a migration path from Segment's analytics-swift or vendor SDKs?
 - Is server-side Swift (Vapor services sending analytics) a target user, or only apps?
 - Are the template's minimum OS versions (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
   right for a library that apps adopt, or should they go lower?
