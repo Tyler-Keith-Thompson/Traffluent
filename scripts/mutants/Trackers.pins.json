@@ -1,0 +1,136 @@
+{
+  "unchangeddecisionyields": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()"
+    ]
+  },
+  "changesreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()"
+    ]
+  },
+  "decisionnotobserved": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/endsWithConsent()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()"
+    ]
+  },
+  "readerstartsundecided": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()"
+    ]
+  },
+  "decisionsincludeundecided": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/decisionsStartWithDecided()"
+    ]
+  },
+  "decisionsreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsStartWithDecided()"
+    ]
+  },
+  "readerafterfinishstays": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/streamAfterTrackersFinished()"
+    ]
+  },
+  "readerafterfinishnotended": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/streamAfterTrackersFinished()"
+    ]
+  },
+  "terminationnotforgotten": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/cancelledReaderForgotten()",
+      "ConsentDecisionTests/releasedStreamForgotten()"
+    ]
+  },
+  "readersendwithfirsttracker": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/endsWithLastTracker()"
+    ]
+  },
+  "leavekeepsintake": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/decisionsStartWithDecided()",
+      "ConsentDecisionTests/emptyDecisionYieldsNothing()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/finishedStreamsForgotten()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/releasedStreamForgotten()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsUndecided()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()"
+    ]
+  },
+  "finishnotremembered": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/streamAfterTrackersFinished()"
+    ]
+  },
+  "joinkeepsfinished": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/trackerJoiningAfterFinish()"
+    ]
+  },
+  "leavedoesntendreaders": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/decisionsStartWithDecided()",
+      "ConsentDecisionTests/emptyDecisionYieldsNothing()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/finishedStreamsForgotten()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/releasedStreamForgotten()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsUndecided()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()"
+    ]
+  },
+  "deinitdoesntendreaders": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/endsWithConsent()"
+    ]
+  },
+  "readersseeothercategories": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()"
+    ]
+  },
+  "streamcountzero": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/cancelledReaderForgotten()",
+      "ConsentDecisionTests/releasedStreamForgotten()"
+    ]
+  }
+}

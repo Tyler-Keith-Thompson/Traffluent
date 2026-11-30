@@ -97,16 +97,21 @@ let config = PostHogConfig(projectToken: projectToken, host: "https://eu.i.posth
 config.optOut = true  // nothing is collected before the user decides
 PostHogSDK.shared.setup(config)
 
-let postHog = PostHogDestination(plan: try TrackingPlan())
+let postHog = PostHogDestination(plan: try TrackingPlan(), consent: consent, category: .analytics)
+Task { await postHog.followConsent() }
 let delivery = tracker.records.batch().deliver(to: postHog.accepting(.analytics))
 ```
 
 Each record goes to the SDK under its session as `distinctId` and `$session_id`, at the time it
 was tracked, with its properties read through the plan, its `Sensitive` values left out, and no
-person profile. The first batch opts the SDK in, since a batch reaches a destination only once
-consent lets it through; where the app denies the category, it calls `PostHogSDK.shared.optOut()`
-as well. The SDK uploads on its own timer; when the delivery finishes, the destination's
-`finish()` asks it to upload once more, so the last batch of a finished tracker goes out at once.
+person profile. The destination opts the SDK in or out for the category's status when it is made
+and as each batch arrives, and `followConsent()` reads the consent's `statuses(of:)` and opts the
+SDK out when the user withdraws consent and in again when they grant it. It follows the tracker
+running when it starts and ends when that tracker finishes, so start it again for each new tracker.
+Make one destination per SDK instance, narrowed with `accepting(_:)` to the category it follows:
+the SDK has one opt-in, so two destinations with different categories would undo each other. The
+SDK uploads on its own timer; when the delivery finishes, the destination's `finish()` asks it to
+upload once more, so the last batch of a finished tracker goes out at once.
 
 `PostHogClient` names the four SDK calls the destination makes. It is `@Mockable`, so
 `Tests/PostHogSDKDestinationTests` checks each call against `MockPostHogClient`. The SDK appears

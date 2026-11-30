@@ -33,10 +33,11 @@ Z = "Int+SaturatingAdd.swift"
 # the hold drops) are in Persistence.py, whose suites have stores.
 #
 # Also equivalent, so left out:
-# - Dropping `leave()`'s removal of the tracker's intake: a decision then yields to an intake
-#   already finished, which drops it.
 # - Dropping flush's wait for the worker once the intake is finished: it matters only to a flush
 #   racing a finish on another task, which no test can order without a hook in the intake.
+# - Splitting ConsentGate.observe's snapshot of the current statuses and its registration of the
+#   reader into two lock sections: it matters only to a decision made by another task between the
+#   two, which no test can order without a hook in the gate.
 # - Dropping the log of an event tracked after finish: tests don't pin logs. Nor the worker's
 #   debug log of a rejection.
 # - Tracker.current's unbound drops warning at every call, or never: only the log's level differs,
@@ -185,6 +186,24 @@ MUTANTS = [
     Mutant("dropsnewest", G, "state.held.removeFirst()", "state.held.removeLast()"),
     Mutant("zeroholdkeeps", G, "heldRecordLimit > 0", "heldRecordLimit >= 0"),
     Mutant("reportsneverend", G, "dropReports.finish()", "", mode="stmt"),
+    # Following decisions (TRAF-185): Consent.statuses(of:) and decisions().
+    Mutant("unchangeddecisionyields", G, "state.statuses[$0, default: .undecided] != status", "true"),
+    Mutant("changesreversed", G, "$0.name < $1.name", "$0.name > $1.name"),
+    Mutant("decisionnotobserved", G, "observer.yield(changes)", "", mode="stmt"),
+    Mutant("readerstartsundecided", G, "statuses[category, default: .undecided]", ".undecided", nth=1),
+    Mutant("decisionsincludeundecided", G, "$0.value != .undecided", "true"),
+    Mutant("decisionsreversed", G, "$0.key.name < $1.key.name", "$0.key.name > $1.key.name"),
+    Mutant("readerafterfinishstays", G, "!state.trackersFinished", "true"),
+    Mutant("readerafterfinishnotended", G, "observer.finish()", "", mode="stmt", nth=1),
+    Mutant("terminationnotforgotten", G, "self?.stopObserving(id)", "", mode="stmt"),
+    Mutant("readersendwithfirsttracker", G, "state.intakes.isEmpty", "true"),
+    Mutant("leavekeepsintake", G, "_ = state.intakes.removeValue(forKey: id)", "", mode="stmt"),
+    Mutant("finishnotremembered", G, "state.trackersFinished = true", "", mode="stmt"),
+    Mutant("joinkeepsfinished", G, "state.trackersFinished = false", "", mode="stmt"),
+    Mutant("leavedoesntendreaders", G, "observer.finish()", "", mode="stmt", nth=2),
+    Mutant("deinitdoesntendreaders", G, "observer.finish()", "", mode="stmt", nth=0),
+    Mutant("readersseeothercategories", G, "decision.category == category", "true"),
+    Mutant("streamcountzero", G, "$0.observers.count", "0"),
     Mutant("countdoubled", D, "count += 1", "count += 2", mode="stmt"),
     Mutant("lowerboundfirst", D, "min($0.lowerBound, record.timestamp)", "$0.lowerBound"),
     Mutant("upperboundlatest", D, "max($0.upperBound, record.timestamp)", "record.timestamp"),

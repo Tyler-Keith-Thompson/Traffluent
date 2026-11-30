@@ -96,7 +96,7 @@ let targets: [Target] = [
     // A destination that hands each record to a vendor's own SDK, PostHog's: the vendor SDK
     // appears in this package alone, never in the library's.
     .target(name: "PostHogSDKDestination", dependencies: [
-        library("Destinations"), library("Events"), library("JSONValues"), library("PropertyJSON"), library("TrackingPlans"),
+        library("Destinations"), library("Events"), library("JSONValues"), library("PropertyJSON"), library("Trackers"), library("TrackingPlans"),
         logging, mockable, postHog,
     ], swiftSettings: [.define("MOCKING", .when(configuration: .debug))]),
 

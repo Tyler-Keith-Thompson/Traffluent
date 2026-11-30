@@ -48,3 +48,32 @@ denied.
 
 A destination receives every category the consent lets through, unless `accepting(_:)` narrows it
 to the categories it serves, as the second destination above takes only advertising.
+
+### Following decisions
+
+Code that has to act on a decision itself, such as a destination over a vendor's SDK that opts the
+SDK in and out, reads the decisions as the app makes them. `consent.statuses(of:)` yields a
+category's status now, then each change to it:
+
+```swift
+let consent = Consent([.analytics: .granted])
+let tracker = Tracker(consent: consent)
+let analytics = consent.statuses(of: .analytics)  // granted, then each change
+let following = Task {
+    var read: [ConsentStatus] = []
+    for await status in analytics {
+        read.append(status)
+    }
+    return read
+}
+consent.deny(.analytics)                           // the task reads denied
+```
+
+`consent.decisions()` does the same for every category, yielding a `ConsentDecision` for each
+category a decision changes. A decision that changes nothing, such as denying a category already
+denied, yields nothing. Each call makes a stream of its own, so any number of tasks can follow one
+consent. The streams end once every tracker given the consent has finished, which ends the task
+above with `[.granted, .denied]`.
+
+A status is yielded as the app decides, before the tracker's worker has released or dropped what
+it held, so records let through before a denial can still reach destinations after it.

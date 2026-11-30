@@ -35,4 +35,24 @@ private struct ConsentGatingExamplesTests {
 
         #expect(consent.heldRecordCount == 0)
     }
+
+    @Test("Following decisions")
+    func followingDecisions() async {
+        let consent = Consent([.analytics: .granted])
+        let tracker = Tracker(consent: consent)
+        let analytics = consent.statuses(of: .analytics)  // granted, then each change
+        let following = Task {
+            var read: [ConsentStatus] = []
+            for await status in analytics {
+                read.append(status)
+            }
+            return read
+        }
+        consent.deny(.analytics)                           // the task reads denied
+        await tracker.finish()
+        let actual = await following.value
+        let expected: [ConsentStatus] = [.granted, .denied]
+
+        #expect(actual == expected)
+    }
 }

@@ -4,7 +4,8 @@ internal import Events
 internal import Synchronization
 
 /// What a ``Consent`` shares between its copies and the trackers given it: each category's
-/// status, the intakes decisions go to, the records held while undecided, and the drop reports.
+/// status, the intakes decisions go to, the readers of its decisions, the records held while
+/// undecided, and the drop reports.
 ///
 /// A decision only records the status and queues it on each tracker's intake; each tracker's
 /// worker releases or drops its own held records once it reaches the decision.
@@ -29,6 +30,53 @@ final class ConsentGate: Sendable {
         /// Records a store recovered, held outside the bound: the store keeps them, so memory
         /// running short is no reason to drop them.
         var stored: [Held] = []
+        /// Each reader of ``Consent/statuses(of:)`` and ``Consent/decisions()``, by registration,
+        /// until its stream ends.
+        var observers: [Int: Observer] = [:]
+        var nextObserver = 0
+        /// Whether every tracker given this consent has finished, with none joined since: a
+        /// reader's stream then ends after the current statuses.
+        var trackersFinished = false
+    }
+
+    /// A reader of the decisions: one category's statuses, or every category's decisions.
+    fileprivate enum Observer: Sendable {
+        case category(ConsentCategory, AsyncStream<ConsentStatus>.Continuation)
+        case all(AsyncStream<ConsentDecision>.Continuation)
+
+        /// Yields each of `decisions` this reader reads, in order.
+        func yield(_ decisions: [ConsentDecision]) {
+            switch self {
+            case .category(let category, let continuation):
+                for decision in decisions where decision.category == category {
+                    continuation.yield(decision.status)
+                }
+            case .all(let continuation):
+                for decision in decisions {
+                    continuation.yield(decision)
+                }
+            }
+        }
+
+        /// Calls `handler` once the reader's stream ends: finished, cancelled or let go.
+        func onTermination(_ handler: @escaping @Sendable () -> Void) {
+            switch self {
+            case .category(_, let continuation):
+                continuation.onTermination = { _ in handler() }
+            case .all(let continuation):
+                continuation.onTermination = { _ in handler() }
+            }
+        }
+
+        /// Ends the reader's stream after what it has yielded.
+        func finish() {
+            switch self {
+            case .category(_, let continuation):
+                continuation.finish()
+            case .all(let continuation):
+                continuation.finish()
+            }
+        }
     }
 
     // A Mutex rather than an actor: a decision, a tracker joining and each worker take it
@@ -45,6 +93,13 @@ final class ConsentGate: Sendable {
 
     deinit {
         dropReports.finish()
+        let observers = state.withLock { state in
+            defer { state.observers = [:] }
+            return state.observers.values
+        }
+        for observer in observers {
+            observer.finish()
+        }
     }
 
     func status(of category: ConsentCategory) -> ConsentStatus {
@@ -55,19 +110,90 @@ final class ConsentGate: Sendable {
         state.withLock { $0.held.count + $0.stored.count }
     }
 
-    /// Sets each of `categories` to `status`, and queues the decision on every tracker's intake.
+    /// Sets each of `categories` to `status`, queues the decision on every tracker's intake, and
+    /// yields each category it changes to every reader of that category.
     func decide(_ categories: [ConsentCategory], _ status: ConsentStatus) {
         let decided = Set(categories)
         state.withLock { state in
+            // Sorted by name, so a reader of every category sees one decision's changes in an
+            // order that doesn't hang on a set's.
+            let changes = decided
+                .filter { state.statuses[$0, default: .undecided] != status }
+                .sorted { $0.name < $1.name }
+                .map { ConsentDecision(category: $0, status: status) }
             for category in decided {
                 state.statuses[category] = status
             }
-            // Under the lock, so every intake gets the decisions in one order, and a tracker
-            // joining gets either the status or the decision, never neither.
+            // Under the lock, so every intake and reader gets the decisions in one order, and a
+            // tracker joining or a reader starting gets either the status or the decision, never
+            // neither.
             for intake in state.intakes.values {
                 intake.yield(.decide(decided, status))
             }
+            for observer in state.observers.values {
+                observer.yield(changes)
+            }
         }
+    }
+
+    /// A stream of `category`'s status now, then each change to it.
+    func statuses(of category: ConsentCategory) -> AsyncStream<ConsentStatus> {
+        // Unbounded, as decisions() is: only the user's decisions fill it, a handful a run, and a
+        // bounded buffer would drop a change a reader must see in order. An AsyncStream per reader
+        // rather than Afluent's CurrentValueSubject: above all, a subject can't take the
+        // current-status snapshot and register the reader under the Mutex that orders the
+        // trackers' intakes, and that one lock section is what keeps a decision made as a reader
+        // starts from being lost or yielded twice to it. Its iteration also throws, and its type
+        // would put Afluent in this module's public API.
+        let (stream, continuation) = AsyncStream.makeStream(of: ConsentStatus.self)
+        observe(.category(category, continuation)) { statuses in
+            [ConsentDecision(category: category, status: statuses[category, default: .undecided])]
+        }
+        return stream
+    }
+
+    /// A stream of every decided category's status now, by name, then each change to any.
+    func decisions() -> AsyncStream<ConsentDecision> {
+        let (stream, continuation) = AsyncStream.makeStream(of: ConsentDecision.self)
+        observe(.all(continuation)) { statuses in
+            statuses
+                .filter { $0.value != .undecided }
+                .sorted { $0.key.name < $1.key.name }
+                .map { ConsentDecision(category: $0.key, status: $0.value) }
+        }
+        return stream
+    }
+
+    /// How many readers' streams are open.
+    var observerCount: Int {
+        state.withLock { $0.observers.count }
+    }
+
+    /// Yields `current`'s decisions to `observer`, then registers it for each later change until
+    /// its stream ends; once every tracker has finished, ends its stream instead.
+    private func observe(_ observer: Observer, startingWith current: ([ConsentCategory: ConsentStatus]) -> [ConsentDecision]) {
+        let ended = state.withLock { state in
+            observer.yield(current(state.statuses))
+            guard !state.trackersFinished else { return true }
+            let id = state.nextObserver
+            state.nextObserver += 1
+            state.observers[id] = observer
+            // Weak: the gate holds the stream's continuation, so a strong capture would keep the
+            // gate alive as long as the reader.
+            observer.onTermination { [weak self] in
+                self?.stopObserving(id)
+            }
+            return false
+        }
+        // Outside the lock: finishing a stream runs its termination handler, which takes it.
+        if ended {
+            observer.finish()
+        }
+    }
+
+    /// Forgets the reader registered as `id`, whose stream ended.
+    private func stopObserving(_ id: Int) {
+        state.withLock { _ = $0.observers.removeValue(forKey: id) }
     }
 
     /// Makes `intake` receive every decision from now on.
@@ -78,6 +204,7 @@ final class ConsentGate: Sendable {
             let id = state.nextMember
             state.nextMember += 1
             state.intakes[id] = intake
+            state.trackersFinished = false
             return Membership(gate: self, id: id, statuses: state.statuses)
         }
     }
@@ -104,9 +231,19 @@ extension ConsentGate {
 
         /// Stops receiving decisions and lets go of this tracker's held records: one a store
         /// keeps stays there for a later launch; one held in memory only is dropped and
-        /// reported.
+        /// reported. The last tracker to leave ends every reader's stream of the decisions.
         func leave() {
-            gate.state.withLock { _ = $0.intakes.removeValue(forKey: id) }
+            let ended = gate.state.withLock { state -> [Observer] in
+                _ = state.intakes.removeValue(forKey: id)
+                guard state.intakes.isEmpty else { return [] }
+                state.trackersFinished = true
+                defer { state.observers = [:] }
+                return Array(state.observers.values)
+            }
+            // Outside the lock: finishing a stream runs its termination handler, which takes it.
+            for observer in ended {
+                observer.finish()
+            }
             var dropped = DroppedRecords()
             let released = gate.take(from: id) { _ in true }
             for record in released where record.deliveryTag == nil {

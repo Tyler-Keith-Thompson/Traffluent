@@ -24,9 +24,10 @@ a decision:
 - **Identity.** Pass the record's `pseudonymousIdentity` (its session, or the record when it has
   none) as the SDK's user or device identifier, so the SDK doesn't attribute events to an
   identifier of its own that outlives the session (<doc:IdentifyingPeople>).
-- **Consent.** Set the SDK up opted out. A batch reaches a destination only once its events'
-  consent categories are granted, so the destination opts the SDK in when the first batch
-  arrives. Where the app denies a category, it opts the SDK out too.
+- **Consent.** Set the SDK up opted out, and give the destination the tracker's `Consent` and the
+  category it serves. It opts the SDK in or out for that category's status when it is made, then
+  follows `consent.statuses(of:)` in a task of its own, opting the SDK out when the user
+  withdraws consent and in again when they grant it (<doc:ConsentGating#Following-decisions>).
 - **Upload.** `receive(_:)` should return once the batch is somewhere it won't be lost. An SDK that
   queues each event on disk as it's tracked is such a place, so the destination returns once the
   batch is captured and leaves the upload to the SDK's own timer. Its `finish()`, which the

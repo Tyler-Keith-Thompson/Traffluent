@@ -515,8 +515,10 @@ public struct Tracker: Sendable {
     ///
     /// With a consent, the records it holds for this tracker can't be delivered any more: those
     /// held in memory only are dropped and reported on ``Consent/dropReports``; those a store
-    /// keeps stay there for a later launch. A tracker whose every copy is released finishes the
-    /// same way, without anyone waiting.
+    /// keeps stay there for a later launch. When this is the last tracker given the consent still
+    /// running, the consent's ``Consent/statuses(of:)`` and ``Consent/decisions()`` streams end
+    /// before this returns. A tracker whose every copy is released finishes the same way, without
+    /// anyone waiting.
     ///
     /// A view's tracker that was never set stands for the tracker bootstrapped when this is called,
     /// so finishing it ends the bootstrapped tracker.

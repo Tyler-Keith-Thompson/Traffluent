@@ -40,6 +40,9 @@ public import Events
 /// it records the status, which ``status(of:)`` returns from then on, and queues the decision
 /// for each tracker given the consent, whose own worker releases or drops what it held. Each
 /// tracker reports its own drops.
+///
+/// Code that must act on a decision itself, such as a destination over a vendor's SDK that opts
+/// the SDK in and out, reads ``statuses(of:)`` or ``decisions()``.
 public struct Consent: Sendable {
     /// The most records a consent holds unless it is given another bound: 1,000.
     public static let defaultHeldRecordLimit = 1_000
@@ -94,6 +97,57 @@ public struct Consent: Sendable {
     /// - Returns: Its status.
     public func status(of category: ConsentCategory) -> ConsentStatus {
         gate.status(of: category)
+    }
+
+    /// A stream of `category`'s status now, then each change to it as it is decided, in order.
+    ///
+    /// A decision that leaves the status as it was, such as denying a denied category, yields
+    /// nothing. The stream ends once every tracker given the consent has finished, or once the
+    /// consent is gone; a stream made after that yields the status now, then ends, until a
+    /// tracker given the consent later makes new streams follow decisions again (a stream that
+    /// has ended stays ended). Read it in one task; each call makes a stream of its own, so as
+    /// many tasks as want one can read the statuses at once.
+    ///
+    /// ```swift
+    /// for await status in consent.statuses(of: .analytics) {
+    ///     switch status {
+    ///     case .granted: sdk.optIn()
+    ///     case .denied: sdk.optOut()
+    ///     case .undecided: break
+    ///     }
+    /// }
+    /// ```
+    ///
+    /// A status is yielded as the decision is made, which is before the trackers' workers release
+    /// or drop what they held: records let through before a denial may still reach destinations
+    /// after it.
+    ///
+    /// - Parameter category: The category to follow.
+    /// - Returns: The category's statuses, starting with the current one.
+    public func statuses(of category: ConsentCategory) -> AsyncStream<ConsentStatus> {
+        gate.statuses(of: category)
+    }
+
+    /// A stream of every decided category's status now, sorted by category name, then each change
+    /// to any category as it is decided, in order.
+    ///
+    /// A decision of several categories yields one ``ConsentDecision`` for each category whose
+    /// status it changes, sorted by name; one that changes nothing yields nothing. Categories that
+    /// are undecided at the start aren't yielded. The stream ends as ``statuses(of:)``'s does, and
+    /// each call makes a stream of its own.
+    ///
+    /// - Returns: The decisions, starting with those in force.
+    public func decisions() -> AsyncStream<ConsentDecision> {
+        gate.decisions()
+    }
+
+    /// How many streams of ``statuses(of:)`` and ``decisions()`` are open: a stream stops counting
+    /// once it ends, or its reader is cancelled or lets it go.
+    // Only tests read this. Removing a cancelled or released reader's stream from the gate has no
+    // other effect anyone can observe (a stream nobody reads yields nowhere), so without it a leak
+    // of every abandoned stream's continuation would go unnoticed.
+    package var decisionStreamCount: Int {
+        gate.observerCount
     }
 
     /// How many records are held, waiting for their category to be decided: those held in memory

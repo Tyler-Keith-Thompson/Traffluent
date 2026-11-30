@@ -73,6 +73,7 @@ The umbrella guide on this area is
 
 - ``Consent``
 - ``ConsentStatus``
+- ``ConsentDecision``
 - ``ConsentDropReport``
 - ``NegativeHeldRecordLimit``
 

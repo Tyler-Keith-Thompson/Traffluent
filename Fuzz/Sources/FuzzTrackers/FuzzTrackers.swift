@@ -6,6 +6,12 @@
 // records are the model's, in order, and once the consent is gone no report is left over. Each
 // event is its number, tracked that many seconds after 1970, and the hold's bound is small, so
 // overflows and ties are common.
+//
+// Readers of the consent's decisions follow along: one per category and one of every category
+// from the start, read to their end once both trackers have finished, must have read the model's
+// statuses (the one at the start, then each change, never a decision that changes nothing), and a
+// reader started mid-run reads the model's status first, or only that once both trackers have
+// finished.
 
 import AsyncQueues
 import Foundation
@@ -38,6 +44,15 @@ struct Model {
     var held: [(number: Int, category: ConsentCategory, tracker: Int)] = []
     var delivered: [[Int]] = [[], []]
     var finished: [Bool] = [false, false]
+    /// What a reader of each category, started with the consent, should read.
+    var categoryReads: [[ConsentStatus]] = categories.map { _ in [.undecided] }
+    /// What a reader of every category, started with the consent, should read.
+    var allReads: [ConsentDecision] = []
+
+    /// Whether every tracker has finished, which ends every reader of the decisions.
+    var readersEnded: Bool {
+        finished.allSatisfy { $0 }
+    }
 
     /// Tracks `number` on `tracker`, returning the reports it makes.
     mutating func track(_ number: Int, _ category: ConsentCategory, on tracker: Int) -> [ConsentDropReport] {
@@ -60,6 +75,10 @@ struct Model {
 
     /// Decides `category`, returning the reports it makes: one per tracker that held any of it.
     mutating func decide(_ category: ConsentCategory, _ status: ConsentStatus) -> [ConsentDropReport] {
+        if !readersEnded, statuses[category, default: .undecided] != status, let index = categories.firstIndex(of: category) {
+            categoryReads[index].append(status)
+            allReads.append(ConsentDecision(category: category, status: status))
+        }
         statuses[category] = status
         var reports: [ConsentDropReport] = []
         for tracker in finished.indices where !finished[tracker] {
@@ -150,6 +169,25 @@ func sameReports(_ actual: [ConsentDropReport], _ expected: [ConsentDropReport])
     return remaining.isEmpty
 }
 
+/// Every element of `stream`, read until it ends.
+func elements<Element: Sendable>(of stream: AsyncStream<Element>) -> [Element] {
+    blocking {
+        var elements: [Element] = []
+        for await element in stream {
+            elements.append(element)
+        }
+        return elements
+    }
+}
+
+/// The first element of `stream`, waiting for it.
+func first<Element: Sendable>(of stream: AsyncStream<Element>) -> Element? {
+    blocking {
+        var iterator = stream.makeAsyncIterator()
+        return await iterator.next()
+    }
+}
+
 /// Runs `input`'s operations and checks them against the model; returns the consent's reports.
 func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDropReport> {
     let consent: Consent
@@ -163,9 +201,11 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
     let reports = consent.dropReports
     let clock = Shared(0)
     let trackers = (0 ..< 2).map { _ in Tracker(consent: consent, now: { Date(timeIntervalSince1970: Double(clock.value.withLock { $0 })) }) }
+    let categoryReaders = categories.map { consent.statuses(of: $0) }
+    let allReader = consent.decisions()
     var number = 0
     while !input.isEmpty {
-        let operation = input.int(below: 4)
+        let operation = input.int(below: 5)
         let category = categories[input.int(below: categories.count)]
         let tracker = input.int(below: trackers.count)
         let expected: [ConsentDropReport]
@@ -187,6 +227,18 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
                 consent.deny(category)
             }
             expected = model.decide(category, status)
+        case 3:
+            let status = model.statuses[category, default: .undecided]
+            let reader = consent.statuses(of: category)
+            if model.readersEnded {
+                let actual = elements(of: reader)
+                check(actual == [status], "a reader started after the trackers finished read \(actual), model \([status])")
+            } else {
+                // Let go after its first status, which ends it.
+                let actual = first(of: reader)
+                check(actual == status, "a reader started mid-run read \(String(describing: actual)) first, model \(status)")
+            }
+            expected = []
         default:
             // A finished tracker finishing again changes nothing in the model or the gate.
             guard !model.finished[tracker] else { continue }
@@ -215,6 +267,12 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
         let actual = numbers(of: trackers[tracker])
         check(actual == model.delivered[tracker], "tracker \(tracker) delivered \(actual), model \(model.delivered[tracker])")
     }
+    for (index, reader) in categoryReaders.enumerated() {
+        let actual = elements(of: reader)
+        check(actual == model.categoryReads[index], "the reader of \(categories[index]) read \(actual), model \(model.categoryReads[index])")
+    }
+    let actualDecisions = elements(of: allReader)
+    check(actualDecisions == model.allReads, "the reader of every category read \(actualDecisions), model \(model.allReads)")
     return reports
 }
 

@@ -19,10 +19,10 @@ public protocol PostHogClient: Sendable {
     func capture(_ event: String, distinctId: String, properties: [String: Any], timestamp: Date, options: [String: Any])
     /// Uploads every queued event now.
     func flush()
-    /// Whether the SDK ignores captures.
-    func isOptOut() -> Bool
     /// Makes the SDK take captures again.
     func optIn()
+    /// Makes the SDK ignore captures until it is opted in.
+    func optOut()
 }
 
 // The SDK's shared instance, the one an app sets up with `PostHogSDK.shared.setup(_:)`. Reached on
@@ -38,12 +38,12 @@ struct _PostHogClient: PostHogClient {
         PostHogSDK.shared.flush()
     }
 
-    func isOptOut() -> Bool {
-        PostHogSDK.shared.isOptOut()
-    }
-
     func optIn() {
         PostHogSDK.shared.optIn()
+    }
+
+    func optOut() {
+        PostHogSDK.shared.optOut()
     }
 }
 #endif
