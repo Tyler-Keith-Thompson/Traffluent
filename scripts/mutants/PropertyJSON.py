@@ -6,7 +6,7 @@
 # here saying why it is equivalent.
 #
 # The reader came from CollectorEncoding, whose tests still pin most of its cases through the
-# collector's format, so they are among TESTS beside the module's own and PostHog's.
+# collector's format, so they are among TESTS beside the module's own and Google Analytics's.
 #
 # Known equivalent mutants (left out, as they would survive by design):
 # - The byte-string, other-tag and undefined arms of `anyValue()`: no standard type's `Encodable`
@@ -24,11 +24,11 @@
 #
 # Left out because a mutant switch can't hold them: the guards that bind the map's entries and
 # each key's name (`case .map(let entries)`, `case .textString(let name)`), whose bindings the
-# code after them needs. NotAMap's tests in CollectorEncodingTests and PostHogEncodingTests pin the
+# code after them needs. NotAMap's tests in CollectorEncodingTests pin the
 # first. And the month lengths' `case` patterns in CivilDate.daysInMonth; the thirty-day months are
 # pinned by the 04-31, 06-31, 09-31 and 11-31 cases of CollectorTimestampDecodingTests.
 
-TESTS = ["PropertyJSONTests", "CollectorEncodingTests", "PostHogEncodingTests", "DestinationTestingTests"]
+TESTS = ["PropertyJSONTests", "CollectorEncodingTests", "GoogleAnalyticsEncodingTests", "DestinationTestingTests"]
 
 S = "EventSchema+PropertyTypes.swift"
 R = "EventRecord+Properties.swift"
@@ -108,8 +108,6 @@ MUTANTS = [
     # Envelope.
     Mutant("envelopeunsorted", ENVELOPE, "$0.key.utf8.lexicographicallyPrecedes(arrayMember.utf8)", "true"),
     Mutant("envelopebytesprefixonly", ENVELOPE, "prefix.utf8.count + suffix.utf8.count", "prefix.utf8.count"),
-    # Re-planted from PostHog's spec, where these lived before the envelope, identity and skipped
-    # records moved here.
     Mutant("envelopeafterunfiltered", ENVELOPE, "arrayMember.utf8.lexicographicallyPrecedes($0.key.utf8)", "true"),
     Mutant("textcontenttype", ENVELOPE, '"application/json"', '"text/plain"'),
     Mutant("freshfallback", IDENTITY, "return .record(id)", "return .record(type(of: id).init())", mode="stmt"),

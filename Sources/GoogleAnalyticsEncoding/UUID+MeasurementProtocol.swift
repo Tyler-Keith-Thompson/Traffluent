@@ -21,8 +21,8 @@ extension UUID {
     /// The first 48 bits of a version 7 UUID, its time in Unix milliseconds, as the Measurement
     /// Protocol's `session_id`; `nil` for a UUID of any other version or variant, whose first bits
     /// are no time.
-    // The same reading as AmplitudeEncoding's, duplicated rather than shared: a few lines cost less
-    // than a public API in PropertyJSON that one more vendor would need.
+    // The same reading as the Amplitude example's (Examples/Sources/AmplitudeEncoding), duplicated
+    // rather than shared: a few lines cost less than a public API in PropertyJSON for it.
     var version7Milliseconds: Int64? {
         let bytes = uuid
         // RFC 9562: the version is the high nibble of byte 6, and the variant the top two bits of

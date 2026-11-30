@@ -15,10 +15,10 @@ Each part of analytics-swift an app uses has a counterpart here, or a step the a
 | `Analytics.shared` | A `Tracker` the app builds, reached through `withTracker` or `Tracker.bootstrap` (<doc:TrackingEvents>) |
 | `analytics.flush()` | `tracker.flush()` |
 | An enrichment plugin | An `Enricher` on the tracker (<doc:SessionsAndStandardContext>) |
-| A destination plugin | A `Destination`: a vendor's `HTTPDestination` factory, or one of your own (<doc:ChoosingDestinations>, <doc:WritingAVendorDestination>) |
+| A destination plugin | A `Destination` of your own over the vendor's SDK, or an `HTTPDestination` for the vendor's HTTP API (<doc:ChoosingDestinations>, <doc:WritingAVendorDestination>) |
 | The consent plugin | A `Consent` on the tracker, and `accepting(_:)` on destinations (<doc:ConsentGating>) |
 | `analytics.enabled = false` | `consent.deny(.analytics)` |
-| The Segment destination | `HTTPDestination.segment(writeKey:region:plan:)` (module ``/SegmentSpecEncoding``) |
+| The Segment destination | `HTTPDestination.segment(writeKey:region:plan:)`, from the [Segment example](https://github.com/Tyler-Keith-Thompson/Traffluent/tree/main/Examples/Sources/SegmentSpecEncoding) copied into the app |
 
 ### Events
 
@@ -81,11 +81,13 @@ memory and replaced each session. An app that identifies its users adds that ide
 with an enricher of its own: it decides where the identifier is stored, clears it at sign-out and
 asks the user's consent for it (<doc:IdentifyingPeople>).
 
-The Segment destination sends none of that. It sends anonymous track calls only, with the record's
-session as `anonymousId`: no `identify` call, no `userId` and no traits, whatever identifier the
-app adds. Segment counts each session as a user, and nothing links these calls to the
-`anonymousId` or `userId` analytics-swift sent. Send the identifier to your own backend, through a
-destination of your own, if the app needs it.
+The Segment destination, which the
+[Segment example](https://github.com/Tyler-Keith-Thompson/Traffluent/tree/main/Examples/Sources/SegmentSpecEncoding)
+holds, sends none of that. It sends anonymous track calls only, with the record's session as
+`anonymousId`: no `identify` call, no `userId` and no traits, whatever identifier the app adds.
+Segment counts each session as a user, and nothing links these calls to the `anonymousId` or
+`userId` analytics-swift sent. Send the identifier to your own backend, through a destination of
+your own, if the app needs it.
 
 ### Plugins
 
@@ -115,9 +117,9 @@ A destination plugin becomes a `Destination`, which receives each batch of recor
 tracker's consent, samplers and enrichers. For a vendor with an SDK of its own, keep the SDK and
 write a `Destination` (module ``/Destinations``) that hands each record to it, as the
 [PostHog example](https://github.com/Tyler-Keith-Thompson/Traffluent/blob/main/Examples/Sources/PostHogSDKDestination/PostHogDestination.swift)
-does with posthog-ios (<doc:WritingAVendorDestination#A-vendor-with-an-SDK>). Traffluent's
-`HTTPDestination` factories send to a vendor's HTTP API instead, and run on Linux as well
-(<doc:ChoosingDestinations#Vendors>).
+does with posthog-ios (<doc:WritingAVendorDestination#A-vendor-with-an-SDK>). An `HTTPDestination`
+with an encoder of the vendor's HTTP API sends without the SDK, on Linux as well; Traffluent's
+`Examples` package holds such encoders to copy (<doc:ChoosingDestinations#Vendors>).
 
 ### Consent
 
@@ -139,7 +141,12 @@ calls carry no `context.consent`: the app decides what reaches Segment (<doc:Con
 
 Send Traffluent's events to the source analytics-swift writes to, and move call sites over one at
 a time. Each call site that moves stops calling analytics-swift and tracks its event instead, so
-the source keeps receiving the event, once, throughout:
+the source keeps receiving the event, once, throughout. The
+[Segment example](https://github.com/Tyler-Keith-Thompson/Traffluent/tree/main/Examples/Sources/SegmentSpecEncoding)
+sends to the source's HTTP API: copy its module into the app, and make the destination with the
+source's write key. An app that keeps analytics-swift for good can instead
+hand each record to it through a destination of its own
+(<doc:WritingAVendorDestination#A-vendor-with-an-SDK>). Here, through the example:
 
 ```swift
 import SegmentSpecEncoding
@@ -171,5 +178,5 @@ and `anonymousId` its session. `context` holds `app`, `device` (`model` and `typ
 `userId`, `sentAt`, `context.library` or `device.id` is sent, and no `Sensitive` value. A moved
 event keeps its name and properties, and the source's downstream destinations still receive it,
 with a different identity and context from analytics-swift's. Check what each downstream
-destination reads before moving its events. <doc:ChoosingDestinations#Segment-RudderStack-and-Customerio>
-says what else the endpoint receives and how a lost request is reported.
+destination reads before moving its events. The example's
+[README](https://github.com/Tyler-Keith-Thompson/Traffluent/tree/main/Examples/Sources/SegmentSpecEncoding) says what else the endpoint receives and how a lost request is reported.

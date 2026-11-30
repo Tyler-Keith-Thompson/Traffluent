@@ -7,7 +7,7 @@
 #
 # A mutant here weakens a check, so a destination that breaks the rule passes: the kit's own tests
 # (DestinationTestingTests) run it against destinations with a planted flaw each, which the check
-# must catch, and PostHog's run it against a conforming one, which it must pass.
+# must catch, and Google Analytics's run it against a conforming one, which it must pass.
 #
 # Known equivalent mutants (left out, as they would survive by design):
 # - The issue texts: tests pin that an issue is recorded, not its words.
@@ -32,8 +32,7 @@
 # request, and an empty script answering with no response. Either makes a check's destination
 # retry until the suite's time limit. ScriptedTransportTests pin both.
 
-# SnowplowEncodingTests holds the one limit that sends a large record alone.
-TESTS = ["DestinationTestingTests", "PostHogEncodingTests", "SnowplowEncodingTests"]
+TESTS = ["DestinationTestingTests", "GoogleAnalyticsEncodingTests"]
 
 T = "ScriptedTransport.swift"
 C = "DestinationConformance.swift"

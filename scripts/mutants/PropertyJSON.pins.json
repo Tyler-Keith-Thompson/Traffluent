@@ -1,0 +1,871 @@
+{
+  "optionalignored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/optionalTypes()",
+      "EventRecordPropertiesTests/unparsedOptional()"
+    ]
+  },
+  "alwayswrites": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()"
+    ]
+  },
+  "neverwrites": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/optionalSensitive()",
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "readernotredacting": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()",
+      "EventRecordPropertiesTests/optionalSensitive()",
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "PropertyReaderTests/handWorked()",
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "encodingfailurepropagates": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/encodingThrows()"
+    ]
+  },
+  "redactedpropertynull": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()",
+      "EventRecordPropertiesTests/optionalSensitive()",
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "PropertyReaderTests/handWorked()",
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "missingoptionalnotnull": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/unparsedOptional()"
+    ]
+  },
+  "unparsedoptionalnotoptional": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/unparsedOptional()"
+    ]
+  },
+  "presentoptionalnulled": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()",
+      "EventRecordPropertiesTests/optionalSensitive()",
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "EventRecordPropertiesTests/unparsedOptional()"
+    ]
+  },
+  "redactedoptionalnull": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()",
+      "EventRecordPropertiesTests/optionalSensitive()"
+    ]
+  },
+  "sensitivenotredacted": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "PropertyReaderTests/handWorked()",
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "redactedelementdropped": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/sensitiveLeftOut()"
+    ]
+  },
+  "datesince1970": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "PropertyReaderTests/dateBeforeReform()",
+      "PropertyReaderTests/dateBeyondMilliseconds(seconds:throwing:)"
+    ]
+  },
+  "tagdatesince2001": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()"
+    ]
+  },
+  "nesteddateunread": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()",
+      "EventRecordPropertiesTests/optionalSensitive()",
+      "PropertyReaderTests/dateBeforeReform()",
+      "PropertyReaderTests/dateBeyondMilliseconds(seconds:throwing:)"
+    ]
+  },
+  "dateasnumber": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()",
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "PropertyReaderTests/dateBeforeReform()",
+      "PropertyReaderTests/dateBeyondMilliseconds(seconds:throwing:)"
+    ]
+  },
+  "unqualifieddateonly": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorPropertyEncodingTests/dates()"
+    ]
+  },
+  "refinedopaque": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorPropertyEncodingTests/dates()"
+    ]
+  },
+  "sensitiveopaque": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/nestedDate()",
+      "EventRecordPropertiesTests/optionalSensitive()",
+      "EventRecordPropertiesTests/sensitiveLeftOut()",
+      "PropertyReaderTests/handWorked()",
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "floatwidened": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorPropertyEncodingTests/scalars()"
+    ]
+  },
+  "negativeoffbyone": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorBatchDecoderPropertyTests/roundTrip()",
+      "CollectorBatchDecoderTests/numbersRoundTrip()",
+      "CollectorBatchEncoderPropertyTests/readsBack()",
+      "CollectorPropertyEncodingTests/scalars()"
+    ]
+  },
+  "largeunsignedclamped": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorPropertyEncodingTests/scalars()"
+    ]
+  },
+  "nonfiniteaccepted": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/unrepresentable()"
+    ]
+  },
+  "unrepresentabledateblank": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PropertyReaderTests/dateBeyondMilliseconds(seconds:throwing:)",
+      "PropertyReaderTests/nestedDateBeyondMilliseconds()"
+    ]
+  },
+  "readerignoresreveal": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "readerignoresrequest": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PropertyReaderTests/handWorked()",
+      "PropertyReaderTests/readerModel()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)"
+    ]
+  },
+  "readerignoresversion": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PropertyReaderTests/emptyPlan()",
+      "PropertyReaderTests/handWorked()",
+      "PropertyReaderTests/sensitiveRule(including:reveals:)",
+      "PropertyReaderTests/unknownVersion()"
+    ]
+  },
+  "defaultcalendar": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PropertyReaderTests/dateBeforeReform()",
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/reform(seconds:expected:)",
+      "TimestampTests/timestampLowerBoundary()",
+      "TimestampTests/timestampUpperBoundary()",
+      "TimestampTests/yearOne()"
+    ]
+  },
+  "timestampnotthrowing": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/nestedDate()",
+      "PropertyReaderTests/dateBeforeReform()",
+      "PropertyReaderTests/dateBeyondMilliseconds(seconds:throwing:)",
+      "PropertyReaderTests/nestedDateBeyondMilliseconds()",
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/formatsAgree()",
+      "TimestampTests/handWorked()",
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/reform(seconds:expected:)",
+      "TimestampTests/roundsDown()",
+      "TimestampTests/timestampLowerBoundary()",
+      "TimestampTests/timestampNotFinite(interval:)",
+      "TimestampTests/timestampUpperBoundary()",
+      "TimestampTests/yearOne()"
+    ]
+  },
+  "remaindernotfloored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/formatsAgree()",
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/timestampLowerBoundary()"
+    ]
+  },
+  "eratruncated": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/timestampLowerBoundary()"
+    ]
+  },
+  "nocenturyrule": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()"
+    ]
+  },
+  "februaryinyear": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()"
+    ]
+  },
+  "nominussign": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/timestampLowerBoundary()"
+    ]
+  },
+  "yearunpadded": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PropertyReaderTests/dateBeforeReform()",
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/yearOne()"
+    ]
+  },
+  "millisecondsrounded": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/formatsAgree()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/roundsDown()"
+    ]
+  },
+  "millisecondstruncated": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/formatsAgree()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/roundsDown()"
+    ]
+  },
+  "millisecondsasseconds": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/missing(property:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()",
+      "EventRecordPropertiesTests/handWorked()",
+      "EventRecordPropertiesTests/nestedDate()",
+      "PropertyReaderTests/dateBeforeReform()",
+      "PropertyReaderTests/dateBeyondMilliseconds(seconds:throwing:)",
+      "PropertyReaderTests/nestedDateBeyondMilliseconds()",
+      "TimestampTests/beyondFourDigits(seconds:expected:)",
+      "TimestampTests/formatsAgree()",
+      "TimestampTests/handWorked()",
+      "TimestampTests/leapDays(seconds:expected:)",
+      "TimestampTests/lowerBoundary()",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsing(timestamp:expected:)",
+      "TimestampTests/prolepticGregorian()",
+      "TimestampTests/reform(seconds:expected:)",
+      "TimestampTests/roundsDown()",
+      "TimestampTests/timestampLowerBoundary()",
+      "TimestampTests/timestampUpperBoundary()",
+      "TimestampTests/upperBoundary()",
+      "TimestampTests/yearOne()"
+    ]
+  },
+  "identityalwaysrecord": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PseudonymousIdentityTests/identityModel()",
+      "PseudonymousIdentityTests/recoveredIdentity()",
+      "PseudonymousIdentityTests/session()"
+    ]
+  },
+  "deduplicationuppercase": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PseudonymousIdentityTests/deduplicationID()",
+      "PseudonymousIdentityTests/identityModel()"
+    ]
+  },
+  "limitallowszerocount": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/invalid(count:bytes:recordBytes:)"
+    ]
+  },
+  "limitallowszerobytes": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/invalid(count:bytes:recordBytes:)"
+    ]
+  },
+  "limitallowszerorecordbytes": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/invalid(count:bytes:recordBytes:)"
+    ]
+  },
+  "largealonenever": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/largeRecordAlone()"
+    ]
+  },
+  "largealonealways": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/unlimited()",
+      "BatchSplittingTests/envelopeLeavesNoRoom()",
+      "BatchSplittingTests/envelopeOverLimit()",
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/largeRecordLeftOutByDefault()"
+    ]
+  },
+  "envelopeunsorted": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/envelopeMatchesMinified()",
+      "BatchLimitTests/envelopeReplacesArrayMember()",
+      "BatchSplittingTests/greedyModel()"
+    ]
+  },
+  "envelopebytesprefixonly": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/arrayEnvelope()",
+      "BatchLimitTests/envelopeMatchesMinified()",
+      "BatchSplittingTests/byteBoundary()",
+      "BatchSplittingTests/envelopeLeavesNoRoom()",
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/largeRecordLeftOutByDefault()",
+      "BatchSplittingTests/multiByteAndEscapes()"
+    ]
+  },
+  "envelopeafterunfiltered": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/envelopeMatchesMinified()",
+      "BatchLimitTests/envelopeReplacesArrayMember()"
+    ]
+  },
+  "textcontenttype": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchLimitTests/envelopeMatchesMinified()"
+    ]
+  },
+  "freshfallback": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "PseudonymousIdentityTests/identityModel()",
+      "PseudonymousIdentityTests/noSession()"
+    ]
+  },
+  "skipversionignored": {
+    "//Tests/GoogleAnalyticsEncodingTests:GoogleAnalyticsEncodingTests": [
+      "GoogleAnalyticsSkippedRecordTests/everyRecordSkipped()",
+      "GoogleAnalyticsSkippedRecordTests/timestampWindow(offset:skipped:)",
+      "GoogleAnalyticsSkippedRecordTests/unknownVersion()",
+      "GoogleAnalyticsSkippedRecordTests/unrepresentableTimestamp(seconds:)"
+    ]
+  },
+  "splitcountoffbyone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/handWorked()",
+      "BatchDeadlineTests/noMaximumAge()",
+      "BatchDeadlineTests/nonFiniteTimestampNotCarried()",
+      "BatchSplittingTests/countBoundary()",
+      "BatchSplittingTests/greedyModel()"
+    ]
+  },
+  "splitbytesoffbyone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/byteBoundary()",
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/multiByteAndEscapes()"
+    ]
+  },
+  "splitnocomma": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/greedyModel()"
+    ]
+  },
+  "splitignoresrequestlimit": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/envelopeLeavesNoRoom()",
+      "BatchSplittingTests/envelopeOverLimit()",
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/largeRecordLeftOutByDefault()"
+    ]
+  },
+  "splitignoresrecordlimit": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/handWorked()",
+      "BatchSplittingTests/multiByteRecordLimit(text:byteCount:)",
+      "BatchSplittingTests/recordByteBoundary()"
+    ]
+  },
+  "splitignoresenvelope": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/envelopeLeavesNoRoom()",
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/largeRecordLeftOutByDefault()"
+    ]
+  },
+  "splitoversizedatlimit": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/recordByteBoundary()"
+    ]
+  },
+  "splitlastrequestdropped": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/fractionalMaximumAge()",
+      "BatchDeadlineTests/handWorked()",
+      "BatchDeadlineTests/noMaximumAge()",
+      "BatchDeadlineTests/nonFiniteTimestamp(timestamp:position:)",
+      "BatchDeadlineTests/nonFiniteTimestampNotCarried()",
+      "BatchDeadlineTests/zeroMaximumAge()",
+      "BatchSplittingTests/byteBoundary()",
+      "BatchSplittingTests/countBoundary()",
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/handWorked()",
+      "BatchSplittingTests/largeRecordAlone()",
+      "BatchSplittingTests/multiByteAndEscapes()",
+      "BatchSplittingTests/oneRecord()",
+      "BatchSplittingTests/recordByteBoundary()"
+    ]
+  },
+  "splitfailurenotreported": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchSplittingTests/greedyModel()",
+      "BatchSplittingTests/handWorked()"
+    ]
+  },
+  "splitagenotpassed": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/fractionalMaximumAge()",
+      "BatchDeadlineTests/handWorked()",
+      "BatchDeadlineTests/nonFiniteTimestamp(timestamp:position:)",
+      "BatchDeadlineTests/nonFiniteTimestampNotCarried()",
+      "BatchDeadlineTests/zeroMaximumAge()"
+    ]
+  },
+  "splitdeadlinefirstrecord": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/handWorked()"
+    ]
+  },
+  "splitdeadlinelatestrecord": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/handWorked()"
+    ]
+  },
+  "splitdeadlinecarried": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/handWorked()",
+      "BatchDeadlineTests/nonFiniteTimestampNotCarried()"
+    ]
+  },
+  "splitdeadlinewithoutage": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/fractionalMaximumAge()",
+      "BatchDeadlineTests/handWorked()",
+      "BatchDeadlineTests/nonFiniteTimestampNotCarried()"
+    ]
+  },
+  "splitzeroagethrows": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/zeroMaximumAge()"
+    ]
+  },
+  "splitnegativeageaccepted": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/negativeMaximumAge()"
+    ]
+  },
+  "splitagewholeseconds": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/fractionalMaximumAge()"
+    ]
+  },
+  "splitnodeadlinespellinghasone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/noMaximumAge()"
+    ]
+  },
+  "splitnonfinitetimestampignored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/nonFiniteTimestamp(timestamp:position:)"
+    ]
+  },
+  "splitdeadlinedropped": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "BatchDeadlineTests/earliestModel()",
+      "BatchDeadlineTests/fractionalMaximumAge()",
+      "BatchDeadlineTests/handWorked()",
+      "BatchDeadlineTests/nonFiniteTimestamp(timestamp:position:)",
+      "BatchDeadlineTests/nonFiniteTimestampNotCarried()",
+      "BatchDeadlineTests/zeroMaximumAge()"
+    ]
+  },
+  "flattencollisionreplaces": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "FlattenedTests/collision()"
+    ]
+  },
+  "flattenseparatorignored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "FlattenedTests/noCollisionWithOtherSeparator()",
+      "FlattenedTests/separator()"
+    ]
+  },
+  "flattenarrayfromone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "FlattenedTests/handWorked()",
+      "FlattenedTests/pathModel()",
+      "FlattenedTests/separator()"
+    ]
+  },
+  "contextnolocale": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "StandardContextTests/handWorked()"
+    ]
+  },
+  "contextlocaleunderscore": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "StandardContextTests/handWorked()"
+    ]
+  },
+  "contextnilapplicationnull": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "StandardContextTests/applicationWithoutValues()"
+    ]
+  },
+  "contextpadasphone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "StandardContextTests/formFactors(formFactor:expected:)"
+    ]
+  },
+  "contextofflineasother": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "StandardContextTests/networks(network:expected:)"
+    ]
+  },
+  "writerpropertydropped": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/missing(property:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()"
+    ]
+  },
+  "writerpropertyunnamed": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/mismatch(property:value:)"
+    ]
+  },
+  "writeroptionalunwrapped": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorBatchDecoderPropertyTests/roundTrip()",
+      "CollectorBatchDecoderTests/datesRoundTrip()"
+    ]
+  },
+  "writerelementuntyped": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorBatchDecoderPropertyTests/roundTrip()",
+      "CollectorBatchDecoderTests/datesRoundTrip()",
+      "CollectorBatchDecoderTests/numbersRoundTrip()"
+    ]
+  },
+  "writerdateastext": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()"
+    ]
+  },
+  "writerfloatuntyped": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/presentOptional()"
+    ]
+  },
+  "writernegativeoffbyone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()"
+    ]
+  },
+  "writerlargeasdouble": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorBatchDecoderTests/numbersRoundTrip()"
+    ]
+  },
+  "writerobjectempty": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorBatchDecoderTests/numbersRoundTrip()"
+    ]
+  },
+  "floatuntyped": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorBatchDecoderTests/numbersRoundTrip()"
+    ]
+  },
+  "decodingconcealed": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/missing(property:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()"
+    ]
+  },
+  "decodingmissingunnamed": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/missing(property:)"
+    ]
+  },
+  "decodingmismatchunnamed": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/untyped()"
+    ]
+  },
+  "parsenegativeignored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "parsenegativezero": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "parseleadingzero": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "parseshortyear": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parselengthloose": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parseseparatorsunchecked": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parsedigitsignored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/missing(property:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()",
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "parsemonthunchecked": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parsedaythirtyone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "parsedayzero": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parsehour24": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parseminute60": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parsesecond60": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "parsemillisecondsignored": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "leapeveryyear": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "leapcenturies": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/malformed(timestamp:)"
+    ]
+  },
+  "leapnofourhundred": {
+    "//Tests/CollectorEncodingTests:CollectorEncodingTests": [
+      "CollectorTimestampDecodingTests/readsBack(timestamp:)"
+    ]
+  },
+  "civilmarchyear": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()",
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "civileratruncated": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "civilmonthfrommarch": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()",
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "civilnocenturyrule": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()",
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "parsenearestonly": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "parsenearestdropped": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "parselowabove": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()"
+    ]
+  },
+  "parsehighbelow": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "parsewidthonems": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()"
+    ]
+  },
+  "parsebisectreversed": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "parsebisectnone": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  },
+  "parsereferencefrom1970": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "EventPropertiesDecodingTests/handWorked()",
+      "EventPropertiesDecodingTests/mismatch(property:value:)",
+      "EventPropertiesDecodingTests/missing(property:)",
+      "EventPropertiesDecodingTests/presentOptional()",
+      "EventPropertiesDecodingTests/untyped()",
+      "TimestampTests/nearestAbove()",
+      "TimestampTests/parsesBack()",
+      "TimestampTests/parsesEveryMillisecond()",
+      "TimestampTests/parsing(timestamp:expected:)"
+    ]
+  },
+  "parselastunchecked": {
+    "//Tests/PropertyJSONTests:PropertyJSONTests": [
+      "TimestampTests/parsesEveryMillisecond()"
+    ]
+  }
+}

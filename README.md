@@ -55,11 +55,12 @@ Tracker.current.track(ProductAddedToCart(productID: "canvas-tote", quantity: 1))
 - [Track from SwiftUI, UIKit and AppKit](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/trackingfromviews)
 - [Keep events when the app goes offline or quits](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/persistingrecords)
 - [Ask for consent and gate events by it](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/consentgating)
-- [Send to PostHog, Amplitude, Mixpanel, Segment, RudderStack, Customer.io, Google Analytics from a server, Snowplow, TelemetryDeck, Matomo, Heap, Aptabase, your own server, logs or traces](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/choosingdestinations)
+- [Send to your own server, TraffluentCollector, Google Analytics from a server, an analytics vendor's SDK, logs or traces](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/choosingdestinations)
 - [Write a destination for another analytics vendor](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/writingavendordestination)
 - [Move off analytics-swift one call site at a time](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/migratingfromanalyticsswift)
 - [Catch breaking event changes in CI](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/trackingplanworkflow)
 
 The [documentation](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent)
 lists every guide and module, and [`Examples/`](Examples) holds a store app for each platform, a
-command-line tool and a server. Traffluent is licensed under Apache 2.0 (`LICENSE`).
+command-line tool, a server, a destination over a vendor's SDK, and encodings of nine vendors' HTTP
+APIs to copy. Traffluent is licensed under Apache 2.0 (`LICENSE`).

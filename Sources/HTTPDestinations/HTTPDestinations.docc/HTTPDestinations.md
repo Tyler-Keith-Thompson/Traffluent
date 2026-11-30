@@ -44,24 +44,15 @@ encoder sets for a vendor that misdates or ignores old events: the destination c
 The tracing instrument injects the trace context of each request's first record into its header
 fields, and `Content-Type` is always the encoder's.
 
-Reach for this module to send to a server whose format you write yourself. For TraffluentCollector's
-format, give the destination a `CollectorBatchEncoder` (module `CollectorEncoding`); for PostHog,
-make it with `HTTPDestination.postHog(projectToken:host:plan:)` (module `PostHogEncoding`); for
-Amplitude, with `HTTPDestination.amplitude(apiKey:region:plan:)` (module `AmplitudeEncoding`); for
-Mixpanel, with `HTTPDestination.mixpanel(projectToken:region:plan:)` (module `MixpanelEncoding`);
-for Segment, RudderStack or Customer.io Data Pipelines, with
-`HTTPDestination.segment(writeKey:region:plan:)`, `rudderStack(writeKey:dataPlane:plan:)` or
-`customerIO(apiKey:region:plan:)` (module `SegmentSpecEncoding`); for Google Analytics 4, from a
-server, with `HTTPDestination.googleAnalytics(measurementID:apiSecret:region:plan:)` (module
-`GoogleAnalyticsEncoding`); for Snowplow, with
-`HTTPDestination.snowplow(collector:vendor:appID:plan:)` (module `SnowplowEncoding`); for
-TelemetryDeck, with `HTTPDestination.telemetryDeck(appID:namespace:testMode:plan:)` (module
-`TelemetryDeckEncoding`); for Matomo, with
-`HTTPDestination.matomo(url:siteID:dimensions:category:plan:)` (module `MatomoEncoding`); for
-Heap, with `HTTPDestination.heap(appID:region:plan:)` (module `HeapEncoding`); for Aptabase, with
-`HTTPDestination.aptabase(appKey:host:isDebug:plan:)` (module `AptabaseEncoding`). To read events
-inside the app or in a test, use
-`InMemoryDestination` (module `Destinations`) instead.
+Reach for this module to send to a server whose format you write yourself, or to a vendor's HTTP
+API. For TraffluentCollector's format, give the destination a `CollectorBatchEncoder` (module
+`CollectorEncoding`); for Google Analytics 4, from a server, make it with
+`HTTPDestination.googleAnalytics(measurementID:apiSecret:region:plan:)` (module
+`GoogleAnalyticsEncoding`). A vendor with a Swift SDK is used through that SDK instead, and
+Traffluent's `Examples` package holds encodings of other vendors' HTTP APIs to copy (the guide
+[Choosing Destinations](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/choosingdestinations#Vendors)
+lists them). To read events inside the app or in a test, use `InMemoryDestination` (module
+`Destinations`) instead.
 
 ```swift
 import HTTPDestinations

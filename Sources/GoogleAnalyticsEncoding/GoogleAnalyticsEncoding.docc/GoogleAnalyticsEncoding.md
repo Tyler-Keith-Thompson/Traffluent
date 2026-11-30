@@ -274,8 +274,8 @@ request still failing by then isn't sent again: the destination drops the whole 
 younger records too, and reports it on `dropReports` as
 `HTTPDropReport.deadlineExceeded(deadline:recordIDs:)`, with every one of its records' identifiers.
 
-To send to PostHog, Amplitude, Mixpanel or Segment, use `PostHogEncoding`, `AmplitudeEncoding`,
-`MixpanelEncoding` or `SegmentSpecEncoding` instead.
+To send to another vendor, use its Swift SDK through a destination of your own, or an encoding of
+its HTTP API; the guide below lists examples of both.
 
 The guide [Choosing Destinations](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/choosingdestinations)
 covers what Google Analytics receives, and why, in more detail.

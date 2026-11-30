@@ -22,10 +22,11 @@ public import TrackingPlans
 ///
 /// ```swift
 /// @Test(arguments: ConformanceCheck.allCases)
-/// func postHogConformance(check: ConformanceCheck) async throws {
-///     let host = try #require(URL(string: "https://posthog.example.com"))
-///     let conformance = DestinationConformance(limit: PostHogBatchEncoder.batchLimit) { setup in
-///         try HTTPDestination.postHog(projectToken: "phc_test", host: host, plan: setup.plan, transport: setup.transport, backoff: setup.backoff)
+/// func googleAnalyticsConformance(check: ConformanceCheck) async throws {
+///     let conformance = DestinationConformance(limit: GoogleAnalyticsBatchEncoder.batchLimit) { setup in
+///         try HTTPDestination.googleAnalytics(
+///             measurementID: "G-TEST000000", apiSecret: "testapisecret", region: .global,
+///             plan: setup.plan, transport: setup.transport, backoff: setup.backoff, now: { setup.timestamp })
 ///     }
 ///     try await conformance.expect(check)
 /// }

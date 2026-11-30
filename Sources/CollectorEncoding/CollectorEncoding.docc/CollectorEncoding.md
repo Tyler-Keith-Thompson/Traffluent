@@ -28,8 +28,8 @@ its `dropReports`. When no record of a batch can be written, the destination sen
 ``CollectorBatchEncoder/batch(of:)`` returns the same body and skipped records without a
 destination.
 
-To send to a server of your own format, write a `BatchEncoder` of your own. To send to PostHog,
-use `PostHogBatchEncoder` (module `PostHogEncoding`).
+To send to a server of your own format, or to a vendor's HTTP API, write a `BatchEncoder` of your
+own.
 
 ```swift
 import CollectorEncoding

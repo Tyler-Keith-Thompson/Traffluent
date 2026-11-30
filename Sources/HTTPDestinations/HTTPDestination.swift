@@ -100,9 +100,7 @@ public struct HTTPDestination<Transport: HTTPTransport, Encoding: BatchEncoder>:
     // would lengthen every spelling of the type for one call per batch beside a network request.
     private let instrument: any Instrument
     private let transport: Transport
-    // Package, not private: a vendor module's tests read what its encoder kept of the answers it
-    // took note of (MatomoEncoding's notice count) through the destination its factory made.
-    package let encoder: Encoding
+    private let encoder: Encoding
     // A closure making each request's strategy, built where the clock's type is known, rather than
     // a third generic parameter for the clock, for the same reason as `instrument`; and rather
     // than an `any Clock<Duration>`, which Afluent's strategy can't take, and Swift won't open

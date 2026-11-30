@@ -51,9 +51,9 @@ bad row in a dashboard.
   destinations for popular analytics vendors now belong in this repo, under D1's rules for them;
   vendors beyond D1's list still belong in their own packages until the owner adds them.
   The owner amended N4 again on 2026-11-30 (D14): vendor destinations are examples, not
-  first-party modules. The vendors with a dedicated Swift SDK move to `Examples/` (TRAF-181), and
-  the only vendor encoding left in the package is GA4's Measurement Protocol, which is server-side
-  and has no Swift SDK. No vendor is added as a first-party destination.
+  first-party modules. The encodings of vendors with a dedicated Swift SDK are in `Examples/`
+  (TRAF-181), and the only vendor encoding in the package is GA4's Measurement Protocol, which is
+  server-side and has no Swift SDK. No vendor is added as a first-party destination.
 - N5. An analytics backend, dashboard, query engine or data warehouse. Traffluent is the client
   side. Where events end up belongs to the destination's vendor. The one exception, by the
   owner's decision on 2026-11-22 (TRAF-31): a self-hosted collector in a separate package, which
@@ -93,7 +93,8 @@ bad row in a dashboard.
 - Container or test-double gaps → DependencyInjection's board. Seeded-random gaps → SwiftPRNG's
   board.
 - Destinations for vendors not in D1's list (N4) → their own packages, not this backlog, until the
-  owner adds them. Those in D1's list belong here (TRAF-101).
+  owner adds them. An example of a destination over a vendor's SDK, or of a vendor's HTTP encoding,
+  belongs in `Examples/` (D14).
 
 ## Kinds, labels and Ready
 - bug: wrong behaviour in shipped code, especially events lost, sent twice or sent without
@@ -104,11 +105,16 @@ bad row in a dashboard.
 - No labels are defined yet.
 
 ## Decisions
-- D1. The first-party destination is `HTTPDestination` with `CollectorEncoding`, which sends
-  batches to the self-hosted TraffluentCollector (N5). PostHog is a second first-party
-  destination, `PostHogEncoding` over the same `HTTPDestination`, written against PostHog's HTTP
-  capture API and not its SDK; it is open source and self-hostable, so neither is a lock-in, and
-  plain HTTP runs on Linux too. The owner amended D1 on 2026-11-25 (TRAF-63): it had named only
+- D1. The first-party destinations are `HTTPDestination` with `CollectorEncoding`, which sends
+  batches to the self-hosted TraffluentCollector (N5), and, from a server only, `HTTPDestination`
+  with `GoogleAnalyticsEncoding`, GA4's Measurement Protocol (below). No other vendor has a
+  first-party destination: a vendor with a Swift SDK is used through that SDK (D14), and the HTTP
+  encodings written for PostHog, Amplitude, Mixpanel, the Segment spec, Snowplow, TelemetryDeck,
+  Matomo, Heap and Aptabase are example code in `Examples/` (TRAF-181), which the records below
+  still describe. The owner amended D1 on 2026-11-30 (D14, TRAF-181) to this. Before it, PostHog
+  was a second first-party destination, `PostHogEncoding` over the same `HTTPDestination`, written
+  against PostHog's HTTP capture API and not its SDK; it is open source and self-hostable, so
+  neither is a lock-in, and plain HTTP runs on Linux too. The owner amended D1 on 2026-11-25 (TRAF-63): it had named only
   PostHog, picked at setup, while what shipped first was the collector path. Rejected: Segment
   (another pipeline, so it would duplicate this one), Firebase or Amplitude (vendor SDKs, Apple- or
   vendor-bound), and OpenTelemetry as the only destination (built for traces, not product
@@ -495,7 +501,8 @@ bad row in a dashboard.
   `screen` becomes screen tracking, `identify` becomes an identifier the app adds, stores and gates
   with consent itself (D4, "Identifying people"), and enrichment
   and destination plugins become enrichers and destinations. It shows the app sending through
-  `SegmentSpecEncoding` to the same source during the move, so the warehouse and Segment's
+  the Segment example's encoding (`Examples/Sources/SegmentSpecEncoding`, D14) to the same source
+  during the move, so the warehouse and Segment's
   downstream destinations keep receiving rows of the same shape while call sites move over one by
   one. A vendor with an SDK of its own is used through that SDK (D14): the app keeps the SDK and
   writes a destination that hands each record to it. Rejected: an analytics-swift-shaped API over
@@ -520,7 +527,7 @@ bad row in a dashboard.
   modules; keeping them only for servers and Linux; removing them outright.
 - D15. Server-side Swift services are target users alongside apps (TRAF-175, decided by the agent
   working it, 2026-11-30; the owner may change this). What already ships supports a server: Linux
-  is a supported platform, `HTTPDestination` and the HTTP encodings run there,
+  is a supported platform, `HTTPDestination`, GA4's encoding and the HTTP encoding examples run there,
   `GoogleAnalyticsEncoding` is server-side only (D1), and `Examples/` has a Hummingbird server that
   tracks its own requests (`RequestServed`, `RequestTrackingMiddleware`). A service uses the same
   `Tracker`, typed events, consent, persistence and delivery as an app, and reaches it through

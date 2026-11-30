@@ -532,6 +532,17 @@ struct DestinationConformanceTests {
         }
     }
 
+    @Test("oversizedRecordSkipped passes a destination that sends a record past the request limit alone, as it measures the oversized record against the record limit")
+    func oversizedSentAlone() async throws {
+        let endpoint = try #require(URL(string: "https://vendor.example.com/ingest"))
+        let limit = try BatchLimit(maximumRecordCount: 10, maximumByteCount: 512, maximumRecordByteCount: 2_048, sendsLargeRecordsAlone: true)
+        let sut = DestinationConformance(limit: limit) { setup in
+            HTTPDestination(endpoint: endpoint, instrument: NoOpInstrument(), transport: setup.transport, encoder: ToyEncoder(reader: PropertyReader(plan: setup.plan), limit: limit, flaw: .none, revealing: false), backoff: setup.backoff)
+        }
+
+        try await sut.expect(.oversizedRecordSkipped)
+    }
+
     @Test("oversizedRecordSkipped makes no destination and records nothing for a limit with no byte cap under 64 MiB")
     func oversizedWithoutCap() async throws {
         // A factory that throws, so a check that made a destination would throw.

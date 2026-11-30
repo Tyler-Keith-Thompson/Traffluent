@@ -1,0 +1,149 @@
+{
+  "rejectionfallbackskipped": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/everyClientErrorListed()",
+      "DestinationConformanceTests/everyRejectionListed()"
+    ]
+  },
+  "rejectionfallbackunreported": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/everyClientErrorListed()"
+    ]
+  },
+  "encoderrejectionsnotskipped": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/encoderTransientStatus(check:)",
+      "DestinationConformanceTests/everyClientErrorListed()",
+      "DestinationConformanceTests/everyRejectionListed()"
+    ]
+  },
+  "fixtureignored": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/fixtures()"
+    ]
+  },
+  "missingfixturepasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/fixtures()"
+    ]
+  },
+  "fixturenonewline": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/fixtures()"
+    ]
+  },
+  "defaultsensitivepasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/sendsSensitiveValues()"
+    ]
+  },
+  "optedinsensitivepasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/ignoresRevealedSensitiveValues()"
+    ]
+  },
+  "redactedoptedinpasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/revealsRedactedValuesWhenOptedIn()"
+    ]
+  },
+  "grantednotrequired": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/consentWithoutTransport()"
+    ]
+  },
+  "oversizedunreportedpasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/dropsOversizedRecordsUnreported()"
+    ]
+  },
+  "oversizedignoresalone": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/oversizedSentAlone()"
+    ]
+  },
+  "oversizedsentpasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/sendsOversizedRecords()"
+    ]
+  },
+  "oversizedundersized": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/conforming(check:)",
+      "DestinationConformanceTests/givenTimestamp(check:)",
+      "DestinationConformanceTests/recordsStampedAtSetupTimestamp(check:)",
+      "DestinationConformanceTests/sendsOversizedRecords()"
+    ]
+  },
+  "oversizedalwaysunchecked": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/dropsOversizedRecordsUnreported()",
+      "DestinationConformanceTests/neverSplits()",
+      "DestinationConformanceTests/sendsOversizedRecords()"
+    ]
+  },
+  "traceheaderpasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/sendsTraceHeader()"
+    ]
+  },
+  "traceinjectionpasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/writesTraceIntoBody()"
+    ]
+  },
+  "tracenothingsentpasses": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/traceWithoutTransport()"
+    ]
+  },
+  "retriednotfailing": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/conforming(check:)",
+      "DestinationConformanceTests/encoderTransientStatus(check:)",
+      "DestinationConformanceTests/givenTimestamp(check:)",
+      "DestinationConformanceTests/recordsStampedAtSetupTimestamp(check:)"
+    ]
+  },
+  "rejectednotrejecting": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/conforming(check:)",
+      "DestinationConformanceTests/encoderTransientStatus(check:)",
+      "DestinationConformanceTests/everyRejectionListed()",
+      "DestinationConformanceTests/givenTimestamp(check:)",
+      "DestinationConformanceTests/recordsStampedAtSetupTimestamp(check:)"
+    ]
+  },
+  "consentrecordsnow": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/givenTimestamp(check:)",
+      "DestinationConformanceTests/recordsStampedAtSetupTimestamp(check:)"
+    ]
+  },
+  "checkstimestampdefault": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/givenTimestamp(check:)"
+    ]
+  },
+  "setuptimestampother": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/givenTimestamp(check:)",
+      "DestinationConformanceTests/recordsStampedAtSetupTimestamp(check:)"
+    ]
+  },
+  "scriptedbodydropped": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "ScriptedTransportTests/responseBodies()"
+    ]
+  },
+  "unreadablecountunchecked": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/retriesUnreadableSuccess()"
+    ]
+  },
+  "unreadablereportsunchecked": {
+    "//Tests/DestinationTestingTests:DestinationTestingTests": [
+      "DestinationConformanceTests/rejectsUnreadableSuccess()"
+    ]
+  }
+}

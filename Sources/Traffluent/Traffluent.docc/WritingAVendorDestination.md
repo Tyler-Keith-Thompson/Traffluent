@@ -50,7 +50,10 @@ module adds three things:
 - tests that run `DestinationTesting`'s conformance checks and compare its requests with recorded
   fixtures.
 
-``/PostHogEncoding`` is built this way and is a full example to copy.
+Traffluent's `Examples` package holds nine encodings built this way, each a full example to copy:
+the [PostHog one](https://github.com/Tyler-Keith-Thompson/Traffluent/tree/main/Examples/Sources/PostHogEncoding)
+among them, and the others <doc:ChoosingDestinations#Vendors> lists. ``/GoogleAnalyticsEncoding``,
+which ships with Traffluent, is built the same way.
 
 ### The module
 
@@ -284,8 +287,8 @@ extension HTTPDestination where Encoding == AcmeBatchEncoder {
 }
 ```
 
-Offer an overload without `transport:` that passes `URLSessionTransport()`, as PostHog's does, so
-an app needn't name one.
+Offer an overload without `transport:` that passes `URLSessionTransport()`, as Google Analytics's
+does, so an app needn't name one.
 
 ### The conformance checks
 

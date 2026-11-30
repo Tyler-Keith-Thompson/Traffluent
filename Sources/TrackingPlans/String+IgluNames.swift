@@ -1,8 +1,8 @@
 // Iglu's rules for the parts of a schema's URI, from iglu-core's SchemaKey and Iglu Central's
 // self-describing meta-schema (iglu:com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0, read
-// on 2026-11-27): a vendor matches `^[a-zA-Z0-9-_.]+$` and a name `^[a-zA-Z0-9-_]+$`. Shared with
-// SnowplowEncoding, whose encoder writes the URIs this module's export names its files after, so
-// the two never disagree on which names Iglu takes or how a version maps to a SchemaVer.
+// on 2026-11-27): a vendor matches `^[a-zA-Z0-9-_.]+$` and a name `^[a-zA-Z0-9-_]+$`. The Snowplow
+// example in Examples/ keeps a copy of the rules its encoder needs, so the URIs it writes name the
+// files this module's export writes.
 
 extension String {
     /// Whether the string is an Iglu vendor: one or more ASCII letters, digits, `-` or `_`, in
@@ -11,7 +11,7 @@ extension String {
     /// Iglu takes a vendor of any of those characters, a leading, trailing or doubled `.` included,
     /// but reverse domain notation never has an empty label, so one is a slip rather than a
     /// vendor. One label alone is taken, as Iglu takes it.
-    package var isIgluVendor: Bool {
+    var isIgluVendor: Bool {
         // The empty string is one empty label, so it is refused with the rest.
         split(separator: ".", omittingEmptySubsequences: false).allSatisfy { label in
             !label.isEmpty && label.utf8.allSatisfy(\.isIgluNameByte)
@@ -19,13 +19,13 @@ extension String {
     }
 
     /// Whether the string is an Iglu schema name: one or more ASCII letters, digits, `-` or `_`.
-    package var isIgluName: Bool {
+    var isIgluName: Bool {
         !isEmpty && utf8.allSatisfy(\.isIgluNameByte)
     }
 
     /// Whether Iglu can name the schema of version `version` of the event this string names: the
     /// name is an Iglu name and the version is 1 or more, as a SchemaVer's MODEL is.
-    package func hasIgluSchemaKey(version: Int) -> Bool {
+    func hasIgluSchemaKey(version: Int) -> Bool {
         isIgluName && version >= 1
     }
 
@@ -38,12 +38,12 @@ extension String {
     /// export writes for Iglu Server as `N-0-1`, `N-0-2` and so on, each superseding the earlier
     /// ones, so the pipeline validates events against the newest. A static repository doesn't
     /// supersede, so the export refuses an addition for one.
-    package func igluSchemaURI(vendor: String, version: Int) -> String {
+    func igluSchemaURI(vendor: String, version: Int) -> String {
         "iglu:\(vendor)/\(self)/jsonschema/\(String.igluSchemaVersion(model: version, addition: 0))"
     }
 
     /// A SchemaVer of `model` and `addition`, with no revision: `<model>-0-<addition>`.
-    package static func igluSchemaVersion(model: Int, addition: Int) -> String {
+    static func igluSchemaVersion(model: Int, addition: Int) -> String {
         "\(model)-0-\(addition)"
     }
 }

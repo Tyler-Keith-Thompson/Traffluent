@@ -147,10 +147,13 @@ example-watchos:
 # The Swift image CI's SwiftPM job runs in (.github/workflows/CI.yml).
 LINUX_SWIFT_IMAGE := "swift:6.4"
 
-[doc('Build the command-line and server examples on Linux, in Docker, and run the command-line one')]
+# The vendor encodings Examples/ builds on Linux too, as a server would use them.
+EXAMPLE_ENCODINGS := "PostHogEncoding AmplitudeEncoding MixpanelEncoding SegmentSpecEncoding SnowplowEncoding TelemetryDeckEncoding MatomoEncoding HeapEncoding AptabaseEncoding"
+
+[doc('Build the command-line and server examples and the vendor encodings on Linux, in Docker, and run the command-line one')]
 example-linux:
     docker run --rm -v {{PROJECT_ROOT}}:/package -w /package/Examples {{LINUX_SWIFT_IMAGE}} bash -c \
-        'swift build --product CommandLineExample --scratch-path .build/linux && swift build --product ServerExample --scratch-path .build/linux && .build/linux/debug/CommandLineExample'
+        'swift build --product CommandLineExample --scratch-path .build/linux && swift build --product ServerExample --scratch-path .build/linux && for target in {{EXAMPLE_ENCODINGS}}; do swift build --target "$target" --scratch-path .build/linux || exit 1; done && .build/linux/debug/CommandLineExample'
 
 [doc('Build the server example (Hummingbird); just serve-example runs it on 127.0.0.1:8080')]
 example-server:

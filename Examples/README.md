@@ -1,7 +1,8 @@
 # Examples
 
 A small store app built on Traffluent, with the server it sends its events to and a command-line
-run of the same analytics. It is a SwiftPM package of its own that depends on the library by path
+run of the same analytics, and destinations for analytics vendors to copy: one over a vendor's
+SDK, and encodings of nine vendors' HTTP APIs. It is a SwiftPM package of its own that depends on the library by path
 (`..`). The shopper browses products, adds them to a cart, taps a promotion, checks out, signs up,
 and chooses what the store may collect.
 
@@ -57,6 +58,7 @@ records on disk and retries until the server answers.
 | `Sources/CommandLineExample` | A scripted shopping trip through `StoreAnalytics` on any platform, Linux included, printing each batch's body in place of sending it |
 | `Sources/StoreTrackingPlan` | The `TrackingPlanCommand` that `export-tracking-plan` and `check-tracking-plan` run |
 | `Sources/PostHogSDKDestination` | A destination that hands each record to PostHog's own SDK (below) |
+| `Sources/<Vendor>Encoding` | An `HTTPDestination` for a vendor's HTTP API, and its README (below) |
 | `TrackingPlan` | The tracking plan as the plugin writes it, with each event's example |
 | `Apps/ExampleApp` | The Apple app's source and its Bazel applications for iPhone and iPad, Mac, visionOS and watchOS |
 | `scripts/catalyst_app.py` | The same app built for Mac Catalyst |
@@ -74,7 +76,7 @@ the recipes name them:
 | `just example-catalyst` | The iOS app for Mac Catalyst, which rules_apple has no rule for (`scripts/catalyst_app.py`) |
 | `just example-visionos` | The visionOS app, for the simulator |
 | `just example-watchos` | The watchOS app, for the simulator |
-| `just example-linux` | The command-line and server examples on Linux, in Docker, then runs the command-line one |
+| `just example-linux` | The command-line and server examples and the vendor encodings on Linux, in Docker, then runs the command-line one |
 | `just example-server` | The server; `just serve-example` runs it on 127.0.0.1:8080 |
 | `just example-ios-test` | Runs `Tests/StoreViewsSimulatorTests` in the iOS simulator, inside the library's test host (`tools/test_host`), which gives windows a scene |
 | `just examples` | Every example above, then `just examples-test` |
@@ -110,3 +112,44 @@ as well. The SDK uploads on its own timer; when the delivery finishes, the desti
 `Tests/PostHogSDKDestinationTests` checks each call against `MockPostHogClient`. The SDK appears
 only in this package's `Package.swift`, never in the library's. It builds only on Apple
 platforms, so the target compiles to an empty module on Linux.
+
+## Sending through a vendor's HTTP API
+
+For a vendor with no Swift SDK for your platforms, or for a server on Linux, an `HTTPDestination`
+sends through the vendor's HTTP API with an encoder of its format. Each `Sources/<Vendor>Encoding`
+module is one, written as the library's
+[Writing a Vendor Destination](https://tyler-keith-thompson.github.io/Traffluent/documentation/traffluent/writingavendordestination)
+guide describes: a throwing factory on `HTTPDestination` that checks the keys and URLs you pass and
+fills in the endpoint, the encoder and the vendor's limits; the `BatchEncoder`, built from the
+library's `PropertyJSON`; and tests that run `DestinationTesting`'s conformance checks and compare
+each request with recorded fixtures byte for byte. Copy the module, its tests and their fixtures
+into your app or server, and own them from there: the vendor's API changes on the vendor's
+schedule, not Traffluent's.
+
+| Module | Vendor | Factory |
+|---|---|---|
+| `PostHogEncoding` | PostHog, Cloud or self-hosted | `HTTPDestination.postHog(projectToken:host:plan:)` |
+| `AmplitudeEncoding` | Amplitude | `HTTPDestination.amplitude(apiKey:region:plan:)` |
+| `MixpanelEncoding` | Mixpanel | `HTTPDestination.mixpanel(projectToken:region:plan:)` |
+| `SegmentSpecEncoding` | Segment, RudderStack and Customer.io Data Pipelines | `HTTPDestination.segment(writeKey:region:plan:)`, `.rudderStack(writeKey:dataPlane:plan:)`, `.customerIO(apiKey:region:plan:)` |
+| `SnowplowEncoding` | Snowplow | `HTTPDestination.snowplow(collector:vendor:appID:plan:)` |
+| `TelemetryDeckEncoding` | TelemetryDeck | `HTTPDestination.telemetryDeck(appID:namespace:testMode:plan:)` |
+| `MatomoEncoding` | Matomo | `HTTPDestination.matomo(url:siteID:dimensions:category:plan:)` |
+| `HeapEncoding` | Heap | `HTTPDestination.heap(appID:region:plan:)` |
+| `AptabaseEncoding` | Aptabase | `HTTPDestination.aptabase(appKey:host:isDebug:plan:)` |
+
+Each keeps the library's rules: a record goes out under its session (`Enricher.sessions()`), or
+its own identifier when it has none, and under no identifier of the vendor's or the app's; its
+identifier goes out too, so a vendor that deduplicates keeps one copy of a record sent twice; its
+properties are read through your `TrackingPlan`; and a `Sensitive` value is never sent. A record
+the vendor would refuse is left out and reported on the destination's `dropReports` rather than
+failing its batch. Several vendors answer 200 to a request they then drop, such as one with a
+wrong key or region, so check the vendor's live view after setting a destination up. Each
+module's README says what the vendor receives, what the factory refuses, and which losses the
+vendor doesn't report.
+
+Each module takes only the library's products, and swift-crypto for TelemetryDeck's hashed user;
+none links a vendor's SDK, and each builds on Linux. Some tests import `Events` with `@testable`,
+for a record that reveals its `Sensitive` values, as a tracker's do, with a fixed identifier: only
+the library makes one, and SwiftPM builds a dependency testable in debug.
+
