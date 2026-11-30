@@ -56,6 +56,7 @@ records on disk and retries until the server answers.
 | `Sources/ServerExample` | The server, on 127.0.0.1:8080 |
 | `Sources/CommandLineExample` | A scripted shopping trip through `StoreAnalytics` on any platform, Linux included, printing each batch's body in place of sending it |
 | `Sources/StoreTrackingPlan` | The `TrackingPlanCommand` that `export-tracking-plan` and `check-tracking-plan` run |
+| `Sources/PostHogSDKDestination` | A destination that hands each record to PostHog's own SDK (below) |
 | `TrackingPlan` | The tracking plan as the plugin writes it, with each event's example |
 | `Apps/ExampleApp` | The Apple app's source and its Bazel applications for iPhone and iPad, Mac, visionOS and watchOS |
 | `scripts/catalyst_app.py` | The same app built for Mac Catalyst |
@@ -82,3 +83,30 @@ the recipes name them:
 Change an event and `just example-tracking-plan` fails until you write the plan again with
 `swift package --allow-writing-to-package-directory export-tracking-plan` from `Examples/` and
 commit it with the change.
+
+## Sending through a vendor's SDK
+
+`Sources/PostHogSDKDestination` shows how to use a vendor's own SDK with Traffluent, here PostHog's
+posthog-ios. `PostHogDestination` is a `Destination` of a few dozen lines that hands each record
+to the SDK as one `capture` call:
+
+```swift
+let config = PostHogConfig(projectToken: projectToken, host: "https://eu.i.posthog.com")
+config.optOut = true  // nothing is collected before the user decides
+PostHogSDK.shared.setup(config)
+
+let postHog = PostHogDestination(plan: try TrackingPlan())
+let delivery = tracker.records.batch().deliver(to: postHog.accepting(.analytics))
+```
+
+Each record goes to the SDK under its session as `distinctId` and `$session_id`, at the time it
+was tracked, with its properties read through the plan, its `Sensitive` values left out, and no
+person profile. The first batch opts the SDK in, since a batch reaches a destination only once
+consent lets it through; where the app denies the category, it calls `PostHogSDK.shared.optOut()`
+as well. After each batch the destination asks the SDK to upload, so the last batch of a finished
+tracker goes out at once.
+
+`PostHogClient` names the four SDK calls the destination makes. It is `@Mockable`, so
+`Tests/PostHogSDKDestinationTests` checks each call against `MockPostHogClient`. The SDK appears
+only in this package's `Package.swift`, never in the library's. It builds only on Apple
+platforms, so the target compiles to an empty module on Linux.

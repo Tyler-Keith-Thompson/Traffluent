@@ -113,7 +113,9 @@ properties.
 
 A destination plugin becomes a `Destination`, which receives each batch of records after the
 tracker's consent, samplers and enrichers. For a vendor with an SDK of its own, keep the SDK and
-write a `Destination` (module ``/Destinations``) that hands each record to it. Traffluent's
+write a `Destination` (module ``/Destinations``) that hands each record to it, as the
+[PostHog example](https://github.com/Tyler-Keith-Thompson/Traffluent/blob/main/Examples/Sources/PostHogSDKDestination/PostHogDestination.swift)
+does with posthog-ios (<doc:WritingAVendorDestination#A-vendor-with-an-SDK>). Traffluent's
 `HTTPDestination` factories send to a vendor's HTTP API instead, and run on Linux as well
 (<doc:ChoosingDestinations#Vendors>).
 

@@ -142,8 +142,8 @@ struct CartView: View {
 - Send to logs, traces, your own server, PostHog, Amplitude, Mixpanel, Segment, RudderStack,
   Customer.io, Google Analytics from a server or memory, with values for one destination alone:
   <doc:ChoosingDestinations>.
-- Send to an analytics vendor not yet covered, from a module of your own:
-  <doc:WritingAVendorDestination>.
+- Send to an analytics vendor through its own SDK, or through its HTTP API from a module of your
+  own: <doc:WritingAVendorDestination>.
 - Move an app off analytics-swift one call site at a time, while its Segment source keeps
   receiving the events: <doc:MigratingFromAnalyticsSwift>.
 - Decide what belongs in an event and what stays out of it: <doc:WhatGoesWhere>,

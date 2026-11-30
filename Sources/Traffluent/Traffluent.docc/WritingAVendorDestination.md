@@ -1,12 +1,46 @@
 # Writing a Vendor Destination
 
-Send events to an analytics vendor Traffluent doesn't cover yet, from a module of your own, with the same rules as the destinations it ships.
+Send events to an analytics vendor: through the vendor's own SDK when it has one, and through its HTTP API from a module of your own when it doesn't.
 
 ## Overview
 
-A vendor destination is an `HTTPDestination` with an encoder that writes the vendor's ingestion
-format. `HTTPDestination` already does the batching, retries, drop reports and trace context, so the
-vendor module adds three things:
+A vendor destination is a `Destination` that sends each record to one vendor. How it sends depends
+on the vendor: through the vendor's own SDK when it has one for your platforms, and through the
+vendor's HTTP API when it doesn't.
+
+## A vendor with an SDK
+
+When the vendor ships a Swift SDK for your platforms, use that SDK. Keep it in your app, set it up
+as its documentation says, and write a `Destination` that hands each record to it: one call of the
+SDK's own track or capture method per record, under the record's name, with its properties read
+through your `TrackingPlan` (`PropertyReader`, module `PropertyJSON`). Traffluent still does the
+typing, consent, sampling, enrichment and storage before the records reach the SDK, and the SDK
+does the upload.
+
+The [PostHog example](https://github.com/Tyler-Keith-Thompson/Traffluent/blob/main/Examples/Sources/PostHogSDKDestination/PostHogDestination.swift)
+is such a destination over posthog-ios, in a few dozen lines. It shows the three things that take
+a decision:
+
+- **Identity.** Pass the record's `pseudonymousIdentity` (its session, or the record when it has
+  none) as the SDK's user or device identifier, so the SDK doesn't attribute events to an
+  identifier of its own that outlives the session (<doc:IdentifyingPeople>).
+- **Consent.** Set the SDK up opted out. A batch reaches a destination only once its events'
+  consent categories are granted, so the destination opts the SDK in when the first batch
+  arrives. Where the app denies a category, it opts the SDK out too.
+- **Upload.** `receive(_:)` should return once the batch is somewhere it won't be lost. An SDK that
+  queues each event on disk as it's tracked is such a place, so the destination returns once the
+  batch is captured, and asks the SDK to upload it; the last batch of a finished tracker is then
+  sent without waiting for the SDK's own timer.
+
+The SDK stays in your app's package; Traffluent never depends on it.
+
+## A vendor without one
+
+For a vendor with no Swift SDK, or none for your platforms, or for a server on Linux, write the
+destination against the vendor's public HTTP API, so nothing of the vendor's is linked. Such a
+destination is an `HTTPDestination` with an encoder that writes the vendor's ingestion format.
+`HTTPDestination` already does the batching, retries, drop reports and trace context, so the vendor
+module adds three things:
 
 - an encoder, a `BatchEncoder` that writes each record as the vendor's JSON and splits a batch to
   the vendor's limits;
@@ -15,8 +49,7 @@ vendor module adds three things:
 - tests that run `DestinationTesting`'s conformance checks and compare its requests with recorded
   fixtures.
 
-Write the encoder against the vendor's public HTTP API, not its SDK, so the app links nothing of
-the vendor's. ``/PostHogEncoding`` is built this way and is a full example to copy.
+``/PostHogEncoding`` is built this way and is a full example to copy.
 
 ### The module
 
