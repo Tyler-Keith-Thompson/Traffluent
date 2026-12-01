@@ -5,6 +5,9 @@ import Synchronization
 ///
 /// A struct over a shared box, so Afluent's jitter, which takes a generator by value, still draws
 /// from the one the destination was given.
+// Afluent has no way to make jitter values for several operators that draw from one generator, and
+// won't add one: a caller that wants that keeps a box of its own, as this is. Each request's
+// ExponentialBackoffStrategy gets its own `.full(using:)` over this one generator.
 struct SharedRandomNumberGenerator: RandomNumberGenerator, Sendable {
     private let box: Box
 
