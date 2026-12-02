@@ -21,6 +21,9 @@ every event like ``Tracker/noOp`` and logs a warning for the first one at each c
 ``Tracker/enriched(by:)`` gives a copy that adds to the context of the events tracked through it
 alone, for code a task-local context doesn't reach. To enrich only what one destination receives, apply
 `enriched(by:)` to that destination instead (module `Destinations`).
+``Tracker/deduplicated(within:by:)`` gives a copy that keeps each event tracked through it once per
+value of a context key, such as once per session, and ``Tracker/sessions()`` yields each new
+session as the worker reaches it, for code that must act once per session.
 
 A sampler's rate is a ``/Events/SampleRate``, and each record it keeps carries that rate as its
 ``/Events/SampleRateKey``; both are in the `Events` module, as a store keeps the rate beside its

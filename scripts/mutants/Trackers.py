@@ -28,6 +28,8 @@ P = "Sampler.swift"
 A = "SamplingStage.swift"
 O = "SamplingDropReport.swift"
 Z = "Int+SaturatingAdd.swift"
+SO = "SessionObservers.swift"
+DD = "Deduplication.swift"
 
 # Consent mutants that only a store can catch (a recovered record's gating, a store forgetting what
 # the hold drops) are in Persistence.py, whose suites have stores.
@@ -53,6 +55,13 @@ Z = "Int+SaturatingAdd.swift"
 # - `Tracker.viewDefault` made from an empty environment rather than the process's: the test
 #   processes aren't previews, so the two agree; `viewDefault(environment:)` is tested directly.
 #
+# Following sessions and deduplication (TRAF-190), left out:
+# - The resolved tracker's sessionStreamCount for a never-set view tracker given 0: the count is a
+#   test-only accessor, and the bootstrapped tracker's streams have ended by the time an exit test
+#   can read it.
+# - Moving the session detection after the deduplication or the samplers: it takes two edits at
+#   once. TrackerSessionsTests' deduplicatedSessionCounts and sampledOutSessionCounts pin the order.
+#
 # Sampling mutants left out as equivalent:
 # - Dropping the group decision's cache of the latest group (`latest = Decided(...)`): every record
 #   then decides its group again, from the same node, to the same answer; only the time differs.
@@ -66,18 +75,20 @@ LOCATION = "SourceLocation(file: file, fileID: fileID, function: function, line:
 # then the unbound no-op.
 CURRENT = "bound ?? bootstrapped.withLock { $0 } ?? .unbound"
 # The enriched copy enriched(by:) returns, swapped whole as LOCATION is.
-COPY = "Tracker(backing: backing, now: now, scopedEnrichers: scopedEnrichers + [enricher])"
+COPY = "Tracker(backing: backing, now: now, scopedEnrichers: scopedEnrichers + [enricher], deduplications: deduplications)"
+# The deduplicated copy deduplicated(within:by:) returns (TRAF-190), swapped whole as COPY is.
+DEDUPLICATED = "Tracker(backing: backing, now: now, scopedEnrichers: scopedEnrichers, deduplications: deduplications + [Deduplication(within: key, by: identity)])"
 # Tracker.viewDefault(environment:)'s answer, and the preview check inside it.
 VIEW_DEFAULT = 'environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" ? .noOp : unset'
 PREVIEW = 'environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"'
 # The tracker a never-set view tracker resolves to, and its track's call to it.
-RESOLVED = "Tracker(backing: target.backing, now: target.now, scopedEnrichers: Self.enrichers(target.scopedEnrichers, then: scopedEnrichers))"
+RESOLVED = "Tracker(backing: target.backing, now: target.now, scopedEnrichers: Self.stages(target.scopedEnrichers, then: scopedEnrichers), deduplications: Self.stages(target.deduplications, then: deduplications))"
 # The fallback with nothing bootstrapped; its second copy is the bootstrapped `unset` tracker's.
-UNBOUND_FALLBACK = "return Tracker(backing: .unbound, now: now, scopedEnrichers: scopedEnrichers)"
+UNBOUND_FALLBACK = "return Tracker(backing: .unbound, now: now, scopedEnrichers: scopedEnrichers, deduplications: deduplications)"
 # What withTracker binds for an `unset` tracker given inside another binding.
-BINDING = "Tracker(backing: bound.backing, now: bound.now, scopedEnrichers: Self.enrichers(bound.scopedEnrichers, then: scopedEnrichers))"
+BINDING = "Tracker(backing: bound.backing, now: bound.now, scopedEnrichers: Self.stages(bound.scopedEnrichers, then: scopedEnrichers), deduplications: Self.stages(bound.deduplications, then: deduplications))"
 UNSET_TRACK = "resolved.track(event, file: file, fileID: fileID, function: function, line: line, column: column)"
-WORKER = "Worker(sink: RecordSink(subscription: subscription, store: store), store: store, enrichers: enrichers, membership: membership, rejections: rejections, samplers: samplers, samplingSeed: samplingSeed, samplingDrops: samplingDrops)"
+WORKER = "Worker(sink: RecordSink(subscription: subscription, store: store), store: store, enrichers: enrichers, membership: membership, rejections: rejections, samplers: samplers, samplingSeed: samplingSeed, samplingDrops: samplingDrops, sessions: sessions)"
 
 MUTANTS = [
     # isNoOp. The first `return false` is an intake's, the second a never-set view tracker's.
@@ -133,11 +144,20 @@ MUTANTS = [
     # Tracker.enriched(by:): the copy's enrichers, carried with each record to the worker.
     Mutant("scopedskipped", K, "enrich(record, scopedEnrichers, from: 0, into: &enriched)", "enrich(record, scopedEnrichers, from: scopedEnrichers.count, into: &enriched)", mode="stmt"),
     # The last `scopedEnrichers`: the one track's entry carries.
-    Mutant("scopednotcarried", T, "scopedEnrichers", "[]", nth=16),
+    Mutant("scopednotcarried", T, "scopedEnrichers", "[]", nth=18),
+    # Tracker.deduplicated(within:by:) (TRAF-190): the copy's rules, carried with each record to
+    # the worker. The last `deduplications`: the one track's entry carries.
+    Mutant("deduplicationsnotcarried", T, "deduplications", "[]", nth=21),
     Mutant("scopedreplaced", T, COPY, COPY.replace("scopedEnrichers + [enricher]", "[enricher]")),
     Mutant("scopedreversed", T, COPY, COPY.replace("scopedEnrichers + [enricher]", "[enricher] + scopedEnrichers")),
     Mutant("scopedignored", T, COPY, COPY.replace("scopedEnrichers + [enricher]", "scopedEnrichers")),
     Mutant("copylosesnow", T, COPY, COPY.replace("now: now,", "now: { Date.distantPast },")),
+    Mutant("enrichedlosesdeduplications", T, COPY, COPY.replace("deduplications: deduplications)", "deduplications: [])")),
+    Mutant("deduplicatedreplaces", T, DEDUPLICATED, DEDUPLICATED.replace("deduplications + [Deduplication(within: key, by: identity)]", "[Deduplication(within: key, by: identity)]")),
+    Mutant("deduplicatedignored", T, DEDUPLICATED, DEDUPLICATED.replace("deduplications + [Deduplication(within: key, by: identity)]", "deduplications")),
+    Mutant("deduplicatedreversed", T, DEDUPLICATED, DEDUPLICATED.replace("deduplications + [Deduplication(within: key, by: identity)]", "[Deduplication(within: key, by: identity)] + deduplications")),
+    Mutant("deduplicatedlosesenrichers", T, DEDUPLICATED, DEDUPLICATED.replace("scopedEnrichers: scopedEnrichers,", "scopedEnrichers: [],")),
+    Mutant("deduplicatedlosesnow", T, DEDUPLICATED, DEDUPLICATED.replace("now: now,", "now: { Date.distantPast },")),
     # The first is track's; the second, the recovered records' helper.
     Mutant("recordsredacted", K, "record.revealsSensitiveValues = true", "record.revealsSensitiveValues = false", mode="stmt", nth=0),
     Mutant("workerdecisionignored", K, "statuses[category] = status", "", mode="stmt"),
@@ -282,10 +302,14 @@ MUTANTS = [
     Mutant("unsetignoresbootstrap", T, "Self.bootstrapped.withLock({ $0 })", "nil as Tracker?"),
     Mutant("unsetresolvesitself", T, UNBOUND_FALLBACK, UNBOUND_FALLBACK.replace(".unbound", ".unset"), mode="stmt", nth=1),
     Mutant("unsetdropsintake", T, RESOLVED, RESOLVED.replace("backing: target.backing", "backing: .unbound")),
-    Mutant("unsetenrichersreversed", T, RESOLVED, RESOLVED.replace("Self.enrichers(target.scopedEnrichers, then: scopedEnrichers)", "Self.enrichers(scopedEnrichers, then: target.scopedEnrichers)")),
-    Mutant("unsetlosestargetenrichers", T, RESOLVED, RESOLVED.replace("Self.enrichers(target.scopedEnrichers, then: scopedEnrichers)", "scopedEnrichers")),
-    Mutant("unsetlosesownenrichers", T, RESOLVED, RESOLVED.replace("Self.enrichers(target.scopedEnrichers, then: scopedEnrichers)", "target.scopedEnrichers")),
+    Mutant("unsetenrichersreversed", T, RESOLVED, RESOLVED.replace("Self.stages(target.scopedEnrichers, then: scopedEnrichers)", "Self.stages(scopedEnrichers, then: target.scopedEnrichers)")),
+    Mutant("unsetlosestargetenrichers", T, RESOLVED, RESOLVED.replace("Self.stages(target.scopedEnrichers, then: scopedEnrichers)", "scopedEnrichers")),
+    Mutant("unsetlosesownenrichers", T, RESOLVED, RESOLVED.replace("Self.stages(target.scopedEnrichers, then: scopedEnrichers)", "target.scopedEnrichers")),
     Mutant("unsetlosesnow", T, RESOLVED, RESOLVED.replace("now: target.now,", "now: { Date.distantPast },")),
+    Mutant("unsetdeduplicationsreversed", T, RESOLVED, RESOLVED.replace("Self.stages(target.deduplications, then: deduplications)", "Self.stages(deduplications, then: target.deduplications)")),
+    Mutant("unsetlosestargetdeduplications", T, RESOLVED, RESOLVED.replace("Self.stages(target.deduplications, then: deduplications)", "deduplications")),
+    Mutant("unsetlosesowndeduplications", T, RESOLVED, RESOLVED.replace("Self.stages(target.deduplications, then: deduplications)", "target.deduplications")),
+    Mutant("unsetsessionsempty", T, "resolved.sessions()", "Tracker.noOp.sessions()"),
     # Its members, each the resolved tracker's.
     Mutant("unsetnottracked", T, UNSET_TRACK, "", mode="stmt"),
     Mutant("unsetlosescallsite", T, UNSET_TRACK, "resolved.track(event)", mode="stmt"),
@@ -302,5 +326,44 @@ MUTANTS = [
     # the enrichers reversed. Shadowing the binding is syncunsetshadows and asyncunsetshadows: a
     # statement mutant of binding(over:)'s guard would scope its unwrapped `bound` to a branch.
     Mutant("bindingkeepsunset", T, BINDING, BINDING.replace("backing: bound.backing", "backing: backing")),
-    Mutant("bindingreversed", T, BINDING, BINDING.replace("Self.enrichers(bound.scopedEnrichers, then: scopedEnrichers)", "Self.enrichers(scopedEnrichers, then: bound.scopedEnrichers)")),
+    Mutant("bindingreversed", T, BINDING, BINDING.replace("Self.stages(bound.scopedEnrichers, then: scopedEnrichers)", "Self.stages(scopedEnrichers, then: bound.scopedEnrichers)")),
+    Mutant("bindingdeduplicationsreversed", T, BINDING, BINDING.replace("Self.stages(bound.deduplications, then: deduplications)", "Self.stages(deduplications, then: bound.deduplications)")),
+    Mutant("bindinglosesbounddeduplications", T, BINDING, BINDING.replace("Self.stages(bound.deduplications, then: deduplications)", "deduplications")),
+    # Following sessions (TRAF-190): Tracker.sessions() and the worker's detection of a new session.
+    Mutant("noopsessionsneverend", T, "            continuation.finish()\n            return stream", "            return stream", mode="stmt"),
+    Mutant("sessionstreamcountzero", T, "intake.sessions.observerCount", "0"),
+    Mutant("intakesessionsdetached", I, "self.sessions = sessions", "self.sessions = SessionObservers()", mode="stmt"),
+    Mutant("sessionsnotreached", K, "reach(enriched, from: &session)", "", mode="stmt"),
+    Mutant("everyrecordnewsession", K, "key != session", "true"),
+    Mutant("sessionnotremembered", K, "session = key", "", mode="stmt"),
+    Mutant("sessionsneverend", K, "sessions.finish()", "", mode="stmt"),
+    Mutant("readerstartsempty", SO, "continuation.yield(current)", "", mode="stmt"),
+    Mutant("readerafterendstays", SO, "!state.ended", "true"),
+    Mutant("readersshareid", SO, "state.nextObserver += 1", "", mode="stmt"),
+    Mutant("readernotregistered", SO, "state.observers[id] = continuation", "", mode="stmt"),
+    Mutant("sessionreadernotforgotten", SO, "self?.stopObserving(id)", "", mode="stmt"),
+    Mutant("sessionnotyielded", SO, "observer.yield(session)", "", mode="stmt"),
+    Mutant("currentnotkept", SO, "state.current = session", "", mode="stmt"),
+    Mutant("endnotremembered", SO, "state.ended = true", "", mode="stmt"),
+    Mutant("readersnotended", SO, "observer.finish()", "", mode="stmt"),
+    Mutant("latereadernotended", SO, "            continuation.finish()", "", mode="stmt"),
+    Mutant("sessionreadercountzero", SO, "$0.observers.count", "0"),
+    # Deduplication (TRAF-190): the worker's stage, after every enricher, on the tracked record alone.
+    # The second rule's drop of a record the first dropped; then the drop itself, in the branch
+    # the first mutant leaves unmutated.
+    Mutant("laterrulesseedropped", K, "            records.removeLast()\n            return", "            records.removeLast()", mode="stmt"),
+    Mutant("duplicatekept", K, "            records.removeLast()", "", mode="stmt", nth=1),
+    Mutant("dedupaddedrecord", K, "records.last", "records.first"),
+    # A record whose category is denied is not judged; a held (undecided) one is.
+    Mutant("deniedjudged", K, "        guard statuses[tracked.consentCategory] != .denied else { return }", "", mode="stmt"),
+    Mutant("heldnotjudged", K, "statuses[tracked.consentCategory] != .denied", "statuses[tracked.consentCategory] == .granted"),
+    # The first `return true` is the no-key guard's; the second, after it is mutated, the nil
+    # identity's.
+    Mutant("nokeydropped", DD, "return true", "return false", mode="stmt", nth=0),
+    Mutant("nilidentitydropped", DD, "return true", "return false", mode="stmt", nth=1),
+    Mutant("groupnevernew", DD, "state.group != group", "false"),
+    Mutant("groupidentitieskept", DD, "state.identities = []", "", mode="stmt"),
+    Mutant("groupnotremembered", DD, "state.group = group", "", mode="stmt"),
+    Mutant("everyidentitynew", DD, "state.identities.insert(identity).inserted", "true"),
+    Mutant("memorypercall", DD, "seen.insert(identity, in: group)", "SeenIdentities<Key.Value, Identity>().insert(identity, in: group)"),
 ]

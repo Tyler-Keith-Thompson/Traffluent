@@ -3,7 +3,7 @@
 load("//tools:docc.bzl", "docc_archive", "docc_symbol_graph")
 load("//tools:swift_rules.bzl", "swift_library")
 
-# Tracker: records each tracked event, with its timestamp, source location and context as Enrichers extend it, for a delivery to read; bound to a task with withTracker and read with Tracker.current; Consent, which holds, delivers or drops each event by its ConsentCategory's status; and Samplers, which keep a seeded fraction of events, or of the groups a context key makes, stamping each kept record with its SampleRateKey (module Events).
+# Tracker: records each tracked event, with its timestamp, source location and context as Enrichers extend it, for a delivery to read; bound to a task with withTracker and read with Tracker.current; sessions(), a stream of each new session's identifier as the worker reaches it; deduplicated(within:by:), a copy keeping each event tracked through it once per value of a context key, such as once per session; Consent, which holds, delivers or drops each event by its ConsentCategory's status, its decisions followed through statuses(of:) and decisions(); and Samplers, which keep a seeded fraction of events, or of the groups a context key makes, stamping each kept record with its SampleRateKey (module Events).
 swift_library(
     name = "Trackers",
     srcs = glob(["**/*.swift"]),

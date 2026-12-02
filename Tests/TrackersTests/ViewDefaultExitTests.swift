@@ -174,6 +174,37 @@ struct ViewDefaultExitTests {
         }
     }
 
+    @Test("A never-set view tracker's deduplicated copy deduplicates through the bootstrapped tracker, after the bootstrapped copy's rule, and its sessions are the bootstrapped tracker's")
+    func deduplicatedCopyAndSessions() async {
+        await #expect(processExitsWith: .success) {
+            let session = UUID(uuid: (0, 0, 0, 0, 0, 0, 0x70, 0, 0x80, 0, 0, 0, 0, 0, 0, 1))
+            let sut = Tracker.viewDefault(environment: [:]).deduplicated(within: Events.SessionKey.self) { _ in 0 }
+            let tracker = Tracker(enrichers: [Enricher { $0[Events.SessionKey.self] = session }])
+            // The copy's 1 is kept; its 2 passes the bootstrapped copy's rule, which remembers it,
+            // then the copy's own drops it; so the bootstrapped copy then drops its own 2.
+            let expected = [1, 3]
+            let expectedSessions = [session]
+            try Tracker.bootstrap(tracker.deduplicated(within: Events.SessionKey.self) { ($0.event as? Tapped)?.number })
+            let sessions = sut.sessions()
+
+            sut.track(Tapped(number: 1))
+            sut.track(Tapped(number: 2))
+            Tracker.current.track(Tapped(number: 2))
+            Tracker.current.track(Tapped(number: 3))
+            await tracker.finish()
+
+            var actual: [Int] = []
+            for await record in tracker.records {
+                actual.append((record.event as? Tapped)?.number ?? -1)
+            }
+            var actualSessions: [UUID] = []
+            for await session in sessions {
+                actualSessions.append(session)
+            }
+            guard actual == expected, actualSessions == expectedSessions, sut.sessionStreamCount == 0 else { exit(EXIT_FAILURE) }
+        }
+    }
+
     @Test("An explicit Tracker.noOp, and a preview's never-set view tracker, drop every event though a tracker is bootstrapped")
     func noOpAndPreviewDrop() async {
         await #expect(processExitsWith: .success) {

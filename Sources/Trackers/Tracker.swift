@@ -1,7 +1,7 @@
 public import AsyncQueues
 public import Events
 public import Foundation
-internal import Instrumentation
+public import Instrumentation
 import Logging
 public import Persistence
 internal import Synchronization
@@ -32,9 +32,10 @@ internal import Synchronization
 /// ``track(_:file:fileID:function:line:column:)`` does nothing but accept the event, from any
 /// thread: it reads the clock, captures the call site and the task's `ServiceContext`, and queues
 /// them. A worker the tracker owns, which never runs on the main actor, does everything else, in
-/// the order events were tracked: the constraints' check, the enrichers, the samplers, the consent,
-/// a store's writes, and publishing to ``records``. No API runs that work on a caller's thread. ``flush()`` waits for the worker to
-/// catch up; ``finish()`` does too, then ends the records.
+/// the order events were tracked: the constraints' check, the enrichers, telling ``sessions()``
+/// of a new session, a copy's ``deduplicated(within:by:)`` rule, the samplers, the consent, a
+/// store's writes, and publishing to ``records``. No API runs that work on a caller's thread.
+/// ``flush()`` waits for the worker to catch up; ``finish()`` does too, then ends the records.
 ///
 /// Tracked events wait in memory, without a bound, until the worker reaches them. The queue
 /// can't be bounded without losing something it mustn't: it also carries consent decisions and
@@ -72,6 +73,9 @@ public struct Tracker: Sendable {
     // The enrichers this copy adds (`enriched(by:)`), carried with each record it tracks for the
     // worker to run: `track` only captures them, so no enricher runs on the caller.
     private let scopedEnrichers: [Enricher]
+    // The deduplications this copy applies (`deduplicated(within:by:)`), carried with each record
+    // as the enrichers are, for the worker to apply after every enricher.
+    private let deduplications: [Deduplication]
 
     /// A tracker recording every event it tracks, or, given `consent`, every event it consents to,
     /// and, given `samplers`, the fraction of them they keep.
@@ -141,10 +145,11 @@ public struct Tracker: Sendable {
         self.init(backing: .intake(Intake(store: store, consent: consent, enrichers: enrichers, samplers: samplers, samplingSeed: samplingSeed)), now: now)
     }
 
-    private init(backing: Backing, now: @escaping @Sendable () -> Date, scopedEnrichers: [Enricher] = []) {
+    private init(backing: Backing, now: @escaping @Sendable () -> Date, scopedEnrichers: [Enricher] = [], deduplications: [Deduplication] = []) {
         self.backing = backing
         self.now = now
         self.scopedEnrichers = scopedEnrichers
+        self.deduplications = deduplications
     }
 
     /// A copy of this tracker whose events' contexts `enricher` also changes, for the code it is
@@ -168,7 +173,59 @@ public struct Tracker: Sendable {
     /// - Parameter enricher: What each event tracked through the copy adds to its context.
     /// - Returns: A tracker that shares this one's records and enriches its events with `enricher`.
     public func enriched(by enricher: Enricher) -> Tracker {
-        Tracker(backing: backing, now: now, scopedEnrichers: scopedEnrichers + [enricher])
+        Tracker(backing: backing, now: now, scopedEnrichers: scopedEnrichers + [enricher], deduplications: deduplications)
+    }
+
+    /// A copy of this tracker that keeps each event tracked through it only the first time its
+    /// identity appears within one value of `key`, such as once per session.
+    ///
+    /// For an integration that reports something once per session however often the app asks it
+    /// to, such as a feature flag's exposure:
+    ///
+    /// ```swift
+    /// let exposures = tracker.deduplicated(within: SessionKey.self) { record in
+    ///     (record.event as? FlagExposed)?.flag
+    /// }
+    /// exposures.track(FlagExposed(flag: "new-checkout"))
+    /// exposures.track(FlagExposed(flag: "new-checkout"))  // dropped: seen in this session
+    /// ```
+    ///
+    /// The tracker's worker decides, never the tracking caller: it calls `identity` after every
+    /// enricher, the copy's and the tracker's, and before the samplers and the consent, so the
+    /// record is judged within the value of `key` it actually gets, such as the session a timeout
+    /// just started. A record is kept, and its identity not remembered, when its context has no
+    /// value of `key` or `identity` returns `nil` for it, so a rule written for one event type
+    /// keeps every other event tracked through the copy. Only the record tracked through the copy
+    /// is judged; those an enricher adds beside it, such as `SessionStarted`, are kept. A dropped
+    /// duplicate is what the copy is for, so it is neither reported nor logged.
+    ///
+    /// Given a consent, a record whose category is denied when it is tracked is never collected,
+    /// so it isn't judged either: the same event tracked after a grant is kept. A record held while
+    /// its category is undecided is remembered, as it may still be delivered, and stays
+    /// remembered if the consent later drops it, for a denial or for the held-record limit.
+    ///
+    /// The copy remembers the identities of the latest value of `key` alone, forgetting them when
+    /// a record comes with another value, so a value seen again after another starts afresh: of
+    /// records in sessions A, B, then A again, the second A's are judged anew. Records whose
+    /// values interleave, such as a server's tracker relaying many clients' sessions, reset the
+    /// memory at each change, so the copy drops few duplicates there. Its copies, and copies of
+    /// those made by ``enriched(by:)`` or `deduplicated(within:by:)`, share that memory; another
+    /// call makes a copy with its own. Deduplicating a copy again applies the new rule after the
+    /// copy's: a record is kept only if each keeps it. A ``noOp`` tracker's copy drops every event
+    /// too.
+    ///
+    /// - Parameters:
+    ///   - key: The context key whose value groups the records, such as `SessionKey`.
+    ///   - identity: What makes two records duplicates: equal identities within one value of
+    ///     `key`, or `nil` for a record not to judge. It runs on the tracker's worker, so keep it
+    ///     fast.
+    /// - Returns: A tracker that shares this one's records and drops the duplicates of what is
+    ///   tracked through it.
+    public func deduplicated<Key: ServiceContextKey, Identity: Hashable & Sendable>(
+        within key: Key.Type,
+        by identity: @escaping @Sendable (EventRecord) -> Identity?
+    ) -> Tracker where Key.Value: Equatable {
+        Tracker(backing: backing, now: now, scopedEnrichers: scopedEnrichers, deduplications: deduplications + [Deduplication(within: key, by: identity)])
     }
 
     /// A tracker that drops every event, logging each one at debug level. Its ``records`` are
@@ -269,23 +326,23 @@ public struct Tracker: Sendable {
     /// one, with this copy's enrichers run after the bootstrapped tracker's copy's own.
     private var resolved: Tracker {
         guard let target = Self.bootstrapped.withLock({ $0 }) else {
-            return Tracker(backing: .unbound, now: now, scopedEnrichers: scopedEnrichers)
+            return Tracker(backing: .unbound, now: now, scopedEnrichers: scopedEnrichers, deduplications: deduplications)
         }
         switch target.backing {
         case .intake, .none:
-            return Tracker(backing: target.backing, now: target.now, scopedEnrichers: Self.enrichers(target.scopedEnrichers, then: scopedEnrichers))
+            return Tracker(backing: target.backing, now: target.now, scopedEnrichers: Self.stages(target.scopedEnrichers, then: scopedEnrichers), deduplications: Self.stages(target.deduplications, then: deduplications))
         case .unbound, .unset:
             // A view's default bootstrapped as the process's stands for nothing but itself, so it
             // drops as `current` does with nothing bootstrapped, rather than look itself up again.
-            return Tracker(backing: .unbound, now: now, scopedEnrichers: scopedEnrichers)
+            return Tracker(backing: .unbound, now: now, scopedEnrichers: scopedEnrichers, deduplications: deduplications)
         }
     }
 
-    /// `first`, then `second`: the enrichers of the tracker an `unset` copy stands for, then the
-    /// copy's own.
+    /// `first`, then `second`: the enrichers or deduplications of the tracker an `unset` copy
+    /// stands for, then the copy's own.
     // Runs on every event tracked through an `unset` tracker, so it hands back one side as it is
     // when the other is empty, as one nearly always is, rather than allocate an array per event.
-    private static func enrichers(_ first: [Enricher], then second: [Enricher]) -> [Enricher] {
+    private static func stages<Stage>(_ first: [Stage], then second: [Stage]) -> [Stage] {
         if first.isEmpty { return second }
         if second.isEmpty { return first }
         return first + second
@@ -299,7 +356,7 @@ public struct Tracker: Sendable {
     /// - Returns: The tracker to bind.
     func binding(over bound: Tracker?) -> Tracker {
         guard case .unset = backing, let bound else { return self }
-        return Tracker(backing: bound.backing, now: bound.now, scopedEnrichers: Self.enrichers(bound.scopedEnrichers, then: scopedEnrichers))
+        return Tracker(backing: bound.backing, now: bound.now, scopedEnrichers: Self.stages(bound.scopedEnrichers, then: scopedEnrichers), deduplications: Self.stages(bound.deduplications, then: deduplications))
     }
 
     private static let logger = Logger(label: "Trackers.Tracker")
@@ -399,12 +456,74 @@ public struct Tracker: Sendable {
         }
     }
 
+    /// A stream of the identifier of the session the tracker's worker is in, if it has reached
+    /// one, then of each new session as the worker reaches its first record.
+    ///
+    /// For code that tracks through the tracker and must act once per session, such as an
+    /// integration that reports something once a session, without an enricher of its own: an
+    /// enricher given to a copy (``enriched(by:)``) runs before the tracker's own, so it never
+    /// sees the session they set.
+    ///
+    /// ```swift
+    /// for await session in tracker.sessions() {
+    ///     reporter.startSession(session)
+    /// }
+    /// ```
+    ///
+    /// The worker takes a record's session from its `SessionKey`, which `Enricher.sessions()`
+    /// (module `Sessions`) sets, as may another enricher or the caller's context, after every
+    /// enricher and before the samplers and the consent, so
+    /// a session counts once a record joins it, even one the samplers or a copy's
+    /// ``deduplicated(within:by:)`` then drop. A session is new when its key differs from the last
+    /// tracked record's that had one. Records a store recovered from earlier runs carry earlier
+    /// sessions, so they don't count. A tracker whose records carry no `SessionKey` never yields.
+    ///
+    /// A session is yielded as the worker reaches it, so code following the stream learns of it
+    /// before the session's records reach a destination, and after `track` returns: an event
+    /// tracked just before may still start one. The stream ends once the tracker has finished,
+    /// with ``finish()`` or as its last copy is released; a stream made after that yields the last
+    /// session, if any, then ends. Read it in one task; each call makes a stream of its own, so as
+    /// many tasks as want one can follow the sessions at once, none waiting for another. A
+    /// ``noOp`` tracker's stream ends at once. A view's tracker that was never set gives the
+    /// sessions of the tracker bootstrapped when this is called.
+    ///
+    /// - Returns: The session identifiers, starting with the current one.
+    public func sessions() -> AsyncStream<UUID> {
+        switch backing {
+        case .intake(let intake):
+            return intake.sessions.stream()
+        case .none, .unbound:
+            let (stream, continuation) = AsyncStream.makeStream(of: UUID.self)
+            continuation.finish()
+            return stream
+        case .unset:
+            return resolved.sessions()
+        }
+    }
+
+    /// How many streams of ``sessions()`` are open: a stream stops counting once it ends, or its
+    /// reader is cancelled or lets it go. 0 for a ``noOp`` tracker.
+    // Only tests read this. Removing a cancelled or released reader's stream has no other effect
+    // anyone can observe (a stream nobody reads yields nowhere), so without it a leak of every
+    // abandoned stream's continuation would go unnoticed.
+    package var sessionStreamCount: Int {
+        switch backing {
+        case .intake(let intake):
+            intake.sessions.observerCount
+        case .none, .unbound:
+            0
+        case .unset:
+            resolved.sessionStreamCount
+        }
+    }
+
     /// Records `event`, with the current wall-clock time, the caller's source location and the
     /// task's `ServiceContext` as the enrichers extend it.
     ///
     /// Returns at once, from any thread, having only queued the event: the tracker's worker
     /// makes its record, with a new identifier (`EventRecord.id`), checks its constraints, rejecting it on ``rejectionReports`` if it breaks one, runs the
-    /// enrichers, on the context captured here, then the samplers, dropping it on
+    /// enrichers, on the context captured here, then a copy's deduplication, dropping a duplicate,
+    /// then the samplers, dropping it on
     /// ``samplingDropReports`` if one leaves it out, then gates the record by its consent,
     /// writes it to its store and publishes it to ``records``. An event tracked after
     /// ``finish()`` is dropped and logged at debug level. A ``noOp`` tracker drops the event and
@@ -436,7 +555,8 @@ public struct Tracker: Sendable {
                 timestamp: now(),
                 sourceLocation: SourceLocation(file: file, fileID: fileID, function: function, line: line, column: column),
                 context: ServiceContext.current ?? .topLevel,
-                enrichers: scopedEnrichers
+                enrichers: scopedEnrichers,
+                deduplications: deduplications
             )
             guard intake.enqueue(entry) else {
                 // The one piece of work `track` does on its caller besides queuing: only on this
@@ -469,7 +589,8 @@ public struct Tracker: Sendable {
     }
 
     /// Whether this tracker drops every event wherever it is used: ``noOp``, ``current`` with no
-    /// tracker bound or bootstrapped, or a copy of either made by ``enriched(by:)``.
+    /// tracker bound or bootstrapped, or a copy of either made by ``enriched(by:)`` or
+    /// ``deduplicated(within:by:)``.
     ///
     /// ``viewDefault`` outside a preview isn't, even with nothing bootstrapped or with ``noOp``
     /// bootstrapped: it tracks through the tracker bootstrapped by the time it is used, and without

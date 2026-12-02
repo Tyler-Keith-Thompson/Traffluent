@@ -12,29 +12,58 @@
 // statuses (the one at the start, then each change, never a decision that changes nothing), and a
 // reader started mid-run reads the model's status first, or only that once both trackers have
 // finished.
+//
+// Each track also has a session (or none) in its context and goes through the tracker itself, its
+// copy deduplicated within the session by a flag (0 for no identity), or a copy of that copy, which
+// shares its memory. The model keeps a flag's first event within each run of one session, judging
+// neither an event with no session or flag nor one whose category is denied (never collected).
+// Readers of each tracker's sessions, started with it, read to their end every session that
+// differs from the last one an event had; a reader started mid-run reads the current session
+// first, or only that once the tracker has finished.
 
 import AsyncQueues
 import Foundation
 import FuzzSupport
+import Instrumentation
 import Synchronization
 import Trackers
 import Events
 
 struct Viewed: Event {
     var number: Int
+    var flag: Int
 }
 
 struct AdClicked: Event {
     static let consentCategory = ConsentCategory.advertising
     var number: Int
+    var flag: Int
 }
 
 struct ChatOpened: Event {
     static let consentCategory = ConsentCategory.functional
     var number: Int
+    var flag: Int
 }
 
 let categories: [ConsentCategory] = [.analytics, .advertising, .functional]
+
+/// The sessions a track's context may hold, by index; 0 stands for none (its identifier unused).
+let sessionIdentifiers: [UUID] = (0 ... 3).map { index in
+    UUID(uuid: (0, 0, 0, 0, 0, 0, 0x70, 0, 0x80, 0, 0, 0, 0, 0, 0, UInt8(index)))
+}
+
+/// The deduplicated copies' identity: an event's flag, or nil for flag 0.
+@Sendable func identity(of record: EventRecord) -> Int? {
+    let flag: Int
+    switch record.event {
+    case let event as Viewed: flag = event.flag
+    case let event as AdClicked: flag = event.flag
+    case let event as ChatOpened: flag = event.flag
+    default: return nil
+    }
+    return flag == 0 ? nil : flag
+}
 
 /// What the gate should do.
 struct Model {
@@ -48,16 +77,39 @@ struct Model {
     var categoryReads: [[ConsentStatus]] = categories.map { _ in [.undecided] }
     /// What a reader of every category, started with the consent, should read.
     var allReads: [ConsentDecision] = []
+    // Optionals by `Array(repeating:count:)`, not a literal: AddressSanitizer reports a
+    // global-buffer-overflow copying the statically initialized `[nil, nil]` of `Int?`, whose
+    // last element the compiler lays out by size rather than stride.
+    /// Each tracker's session reached last (an index into `sessionIdentifiers`), if any.
+    var sessions = [Int?](repeating: nil, count: 2)
+    /// What a reader of each tracker's sessions, started with it, should read.
+    var sessionReads: [[Int]] = [[], []]
+    /// Each tracker's deduplicated copy's latest session, and the flags seen in it.
+    var deduplicationSessions = [Int?](repeating: nil, count: 2)
+    var seenFlags: [Set<Int>] = [[], []]
 
     /// Whether every tracker has finished, which ends every reader of the decisions.
     var readersEnded: Bool {
         finished.allSatisfy { $0 }
     }
 
-    /// Tracks `number` on `tracker`, returning the reports it makes.
-    mutating func track(_ number: Int, _ category: ConsentCategory, on tracker: Int) -> [ConsentDropReport] {
+    /// Tracks `number` on `tracker` in `session` (0 for none), through its deduplicated copy if
+    /// `deduplicated`, returning the reports it makes.
+    mutating func track(_ number: Int, _ category: ConsentCategory, on tracker: Int, session: Int, flag: Int, deduplicated: Bool) -> [ConsentDropReport] {
         // A finished tracker drops what it is given.
         guard !finished[tracker] else { return [] }
+        if session != 0, sessions[tracker] != session {
+            sessions[tracker] = session
+            sessionReads[tracker].append(session)
+        }
+        if deduplicated, session != 0, flag != 0, statuses[category] != .denied {
+            if deduplicationSessions[tracker] != session {
+                deduplicationSessions[tracker] = session
+                seenFlags[tracker] = []
+            }
+            // A duplicate is dropped unreported.
+            guard seenFlags[tracker].insert(flag).inserted else { return [] }
+        }
         switch statuses[category, default: .undecided] {
         case .granted:
             delivered[tracker].append(number)
@@ -203,9 +255,15 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
     let trackers = (0 ..< 2).map { _ in Tracker(consent: consent, now: { Date(timeIntervalSince1970: Double(clock.value.withLock { $0 })) }) }
     let categoryReaders = categories.map { consent.statuses(of: $0) }
     let allReader = consent.decisions()
+    let sessionReaders = trackers.map { $0.sessions() }
+    // Each tracker, its deduplicated copy, and a copy of that copy, which shares its memory.
+    let copies = trackers.map { tracker in
+        let deduplicated = tracker.deduplicated(within: SessionKey.self, by: identity(of:))
+        return [tracker, deduplicated, deduplicated.enriched(by: Enricher { _ in })]
+    }
     var number = 0
     while !input.isEmpty {
-        let operation = input.int(below: 5)
+        let operation = input.int(below: 6)
         let category = categories[input.int(below: categories.count)]
         let tracker = input.int(below: trackers.count)
         let expected: [ConsentDropReport]
@@ -213,12 +271,20 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
         case 0, 1:
             number += 1
             clock.value.withLock { $0 = number }
-            switch categories.firstIndex(of: category) {
-            case 0: trackers[tracker].track(Viewed(number: number))
-            case 1: trackers[tracker].track(AdClicked(number: number))
-            default: trackers[tracker].track(ChatOpened(number: number))
+            let session = input.int(below: sessionIdentifiers.count)
+            let copy = input.int(below: 3)
+            let flag = input.int(below: 3)
+            var context = ServiceContext.topLevel
+            context[SessionKey.self] = session == 0 ? nil : sessionIdentifiers[session]
+            let sut = copies[tracker][copy]
+            ServiceContext.withValue(context) {
+                switch categories.firstIndex(of: category) {
+                case 0: sut.track(Viewed(number: number, flag: flag))
+                case 1: sut.track(AdClicked(number: number, flag: flag))
+                default: sut.track(ChatOpened(number: number, flag: flag))
+                }
             }
-            expected = model.track(number, category, on: tracker)
+            expected = model.track(number, category, on: tracker, session: session, flag: flag, deduplicated: copy != 0)
         case 2:
             let status: ConsentStatus = input.int(below: 2) == 0 ? .granted : .denied
             if status == .granted {
@@ -238,6 +304,19 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
                 let actual = first(of: reader)
                 check(actual == status, "a reader started mid-run read \(String(describing: actual)) first, model \(status)")
             }
+            expected = []
+        case 4:
+            let current = model.sessions[tracker].map { [sessionIdentifiers[$0]] } ?? []
+            let reader = trackers[tracker].sessions()
+            if model.finished[tracker] {
+                let actual = elements(of: reader)
+                check(actual == current, "a session reader started after tracker \(tracker) finished read \(actual), model \(current)")
+            } else if let session = current.first {
+                // Let go after its first session, which ends it.
+                let actual = first(of: reader)
+                check(actual == session, "a session reader started mid-run read \(String(describing: actual)) first, model \(String(describing: session))")
+            }
+            // A reader of a tracker with no session yet would wait for one.
             expected = []
         default:
             // A finished tracker finishing again changes nothing in the model or the gate.
@@ -273,6 +352,11 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
     }
     let actualDecisions = elements(of: allReader)
     check(actualDecisions == model.allReads, "the reader of every category read \(actualDecisions), model \(model.allReads)")
+    for (index, reader) in sessionReaders.enumerated() {
+        let actual = elements(of: reader)
+        let expected = model.sessionReads[index].map { sessionIdentifiers[$0] }
+        check(actual == expected, "the session reader of tracker \(index) read \(actual), model \(expected)")
+    }
     return reports
 }
 

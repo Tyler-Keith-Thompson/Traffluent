@@ -16,6 +16,7 @@ struct Worker: Sendable {
     let samplers: [Sampler]
     let samplingSeed: UInt64
     let samplingDrops: AsyncQueue<SamplingDropReport>
+    let sessions: SessionObservers
 
     private static let logger = Logger(label: "Trackers.Worker")
 
@@ -28,6 +29,9 @@ struct Worker: Sendable {
         // The worker's alone, changed one record at a time in the order they were tracked, so
         // the decisions follow from the seed and that order.
         var sampling = SamplingStage(samplers: samplers, seed: samplingSeed)
+        // The session of the last tracked record that had one, so the readers are told of a
+        // session once, as the worker reaches its first record, without a lock per record.
+        var session: UUID?
         if let store {
             // Validated again: a constraint added since a record was written may reject it, and the
             // store then forgets it, as it was dropped on purpose.
@@ -45,7 +49,7 @@ struct Worker: Sendable {
         }
         for await entry in entries {
             switch entry {
-            case .track(let event, let timestamp, let sourceLocation, let context, let scopedEnrichers):
+            case .track(let event, let timestamp, let sourceLocation, let context, let scopedEnrichers, let deduplications):
                 // The identifier is drawn here rather than in `track`, which only accepts (D5):
                 // nothing reads a record before the worker reaches it, so it is the same
                 // identifier from the store to every destination and redelivery.
@@ -54,6 +58,12 @@ struct Worker: Sendable {
                 guard !rejects(record) else { continue }
                 var enriched: [EventRecord] = []
                 enrich(record, scopedEnrichers, from: 0, into: &enriched)
+                // Before the deduplications and the samplers, so a session whose records are all
+                // dropped still counts: the record joined it. Records a store recovered never
+                // reach this, so an earlier run's session isn't taken for a new one.
+                reach(enriched, from: &session)
+                // After every enricher, so a record is deduplicated within the session it joins.
+                deduplicate(&enriched, by: deduplications, statuses: statuses)
                 // After the enrichers, whose keys (a session's) a sampler reads, and before the
                 // consent and the store, so a sampled-out record is never held or written.
                 admit(sample(enriched, with: &sampling), statuses: statuses)
@@ -70,6 +80,7 @@ struct Worker: Sendable {
         sink.subscription.finish()
         rejections.finish()
         samplingDrops.finish()
+        sessions.finish()
     }
 }
 
@@ -103,6 +114,36 @@ extension Worker {
         #endif
         rejections.enqueue(RejectionReport(eventName: name, violation: violation, recordCount: 1, timestamps: record.timestamp ... record.timestamp))
         return true
+    }
+}
+
+extension Worker {
+    /// Tells the session readers of each session among `records` that differs from `session`, the
+    /// one reached before them, in order, making it the one reached.
+    fileprivate func reach(_ records: [EventRecord], from session: inout UUID?) {
+        for record in records {
+            guard let key = record.context[SessionKey.self], key != session else { continue }
+            session = key
+            sessions.reach(key)
+        }
+    }
+
+    /// Removes the tracked record from `records` unless every one of `deduplications` keeps it,
+    /// or its category is denied in `statuses`.
+    ///
+    /// The tracked record is the last of `records`; those before it are what enrichers added,
+    /// which no deduplication applies to.
+    fileprivate func deduplicate(_ records: inout [EventRecord], by deduplications: [Deduplication], statuses: [ConsentCategory: ConsentStatus]) {
+        guard let tracked = records.last else { return }
+        // Not judged: the consent drops it as never collected, so remembering it would drop the
+        // same event tracked after a grant. A held record is judged, as it may still be delivered.
+        guard statuses[tracked.consentCategory] != .denied else { return }
+        // In order, stopping at the first that drops it, so a later one doesn't remember an
+        // identity whose record an earlier one dropped.
+        for deduplication in deduplications where !deduplication.keeps(tracked) {
+            records.removeLast()
+            return
+        }
     }
 }
 

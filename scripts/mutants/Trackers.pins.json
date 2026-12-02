@@ -1,4 +1,1014 @@
 {
+  "isnoopalwaysfalse": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/noOpCopyDrops()",
+      "TrackerBootstrapExitTests/noOpBootstrapCounts()",
+      "TrackerTests/isNoOp()",
+      "ViewDefaultExitTests/noOpAndPreviewDrop()",
+      "ViewDefaultTests/previewIsNoOp()",
+      "WithTrackerTests/unboundIsNoOp()"
+    ]
+  },
+  "intakeisnoop": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/currentIsNotNoOp()",
+      "TrackerTests/isNoOp()",
+      "WithTrackerTests/unboundIsNoOp()"
+    ]
+  },
+  "unsetisnoop": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/readBeforeBootstrap()",
+      "ViewDefaultTests/bindingWithNothingBound()",
+      "ViewDefaultTests/notNoOp()",
+      "ViewDefaultTests/otherPreviewValues()",
+      "ViewDefaultTests/processDefault()"
+    ]
+  },
+  "currentignoresbinding": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/noOpAndPreviewDrop()",
+      "ViewDefaultTests/bindingWins()",
+      "ViewDefaultTests/bindingWithNothingBound()",
+      "WithTrackerTests/boundAsync()",
+      "WithTrackerTests/boundSync()",
+      "WithTrackerTests/childTask()",
+      "WithTrackerTests/detachedTaskHandedTracker()",
+      "WithTrackerTests/detachedTaskUnbound()",
+      "WithTrackerTests/nested()",
+      "WithTrackerTests/scopeEnds()"
+    ]
+  },
+  "unboundrecords": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "WithTrackerTests/unboundIsNoOp()"
+    ]
+  },
+  "currentignoresbootstrap": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "TrackerBootstrapExitTests/currentIsNotNoOp()",
+      "TrackerBootstrapExitTests/detachedTaskReachesBootstrapped()",
+      "TrackerBootstrapExitTests/secondBootstrapThrows()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "bootstrapoverbinding": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/noOpAndPreviewDrop()"
+    ]
+  },
+  "bootstrapstoresnothing": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "TrackerBootstrapExitTests/currentIsNotNoOp()",
+      "TrackerBootstrapExitTests/detachedTaskReachesBootstrapped()",
+      "TrackerBootstrapExitTests/noOpBootstrapCounts()",
+      "TrackerBootstrapExitTests/secondBootstrapThrows()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/membersResolve()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "bootstrapreplaces": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/noOpBootstrapCounts()",
+      "TrackerBootstrapExitTests/secondBootstrapThrows()"
+    ]
+  },
+  "bootstrapsilent": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/noOpBootstrapCounts()",
+      "TrackerBootstrapExitTests/secondBootstrapThrows()"
+    ]
+  },
+  "syncunbound": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/noOpAndPreviewDrop()",
+      "ViewDefaultTests/bindingWins()",
+      "ViewDefaultTests/bindingWithNothingBound()",
+      "WithTrackerTests/boundSync()",
+      "WithTrackerTests/nested()",
+      "WithTrackerTests/scopeEnds()"
+    ]
+  },
+  "asyncunbound": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "ViewDefaultTests/bindingWins()",
+      "WithTrackerTests/boundAsync()",
+      "WithTrackerTests/childTask()",
+      "WithTrackerTests/detachedTaskHandedTracker()",
+      "WithTrackerTests/detachedTaskUnbound()"
+    ]
+  },
+  "syncunsetshadows": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "asyncunsetshadows": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "defaultnow": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerTests/defaultTimestamp()"
+    ]
+  },
+  "fixedtimestamp": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/heldRecordUnchanged()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/zeroHold()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "InvalidConstraintRejectionTests/rejectedAndReported()",
+      "RejectionTests/merged()",
+      "RejectionTests/mergedTimestampsOutOfOrder()",
+      "RejectionTests/reported()",
+      "SamplingTests/dropsReported()",
+      "TrackerContextTests/enrichedCopyClock()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerTests/defaultTimestamp()",
+      "TrackerTests/timestamps()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "constanttrackid": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedIdentifier()",
+      "TrackerTests/identifiers()"
+    ]
+  },
+  "filefromfileid": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "fileidfromfile": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "functionfromfile": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/heldRecordUnchanged()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "ownfunction": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/heldRecordUnchanged()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "linefromcolumn": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/heldRecordUnchanged()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "ownline": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/heldRecordUnchanged()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "columnfromline": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/heldRecordUnchanged()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/explicitSourceLocation()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "contextignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationPropertyTests/sessionsMatchModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/pinnedGroups()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/order()",
+      "TrackerContextTests/snapshot()",
+      "TrackerContextTests/span()",
+      "TrackerContextTests/takenAtTrackTime()",
+      "TrackerSessionsTests/deduplicatedSessionCounts()",
+      "TrackerSessionsTests/eachSessionOnce()",
+      "TrackerSessionsTests/endsWhenReleased()",
+      "TrackerSessionsTests/independentReaders()",
+      "TrackerSessionsTests/laterReaderStartsWithCurrent()",
+      "TrackerSessionsTests/recordWithoutSession()",
+      "TrackerSessionsTests/recoveredRecordsDontCount()",
+      "TrackerSessionsTests/sampledOutSessionCounts()",
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
+  "enrichersreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedEnrichedByLaterOnly()",
+      "TrackerContextTests/order()"
+    ]
+  },
+  "consentignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/decisionsStartWithDecided()",
+      "ConsentDecisionTests/emptyDecisionYieldsNothing()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/finishedStreamsForgotten()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/releasedStreamForgotten()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsUndecided()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()",
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedNeverDelivered()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/limit()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/undecidedHeld()",
+      "ConsentTests/zeroHold()",
+      "RejectionTests/rejectedNotHeld()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "releasednotfinished": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/releasedWithoutFinish()",
+      "TrackerSessionsTests/endsWhenReleased()"
+    ]
+  },
+  "finishdoesntwait": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/finishedStreamsForgotten()",
+      "ConsentTests/overflowReportsMerge()",
+      "RejectionTests/merged()",
+      "RejectionTests/mergedTimestampsOutOfOrder()",
+      "RejectionTests/rejectedNotWritten()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/sampledOutNotWritten()",
+      "TrackerSessionsTests/finishedStreamsForgotten()",
+      "TrackerSessionsTests/streamAfterFinish()",
+      "TrackerWorkerTests/finishWaitsForWrites()"
+    ]
+  },
+  "nosend": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedBefore()",
+      "AddedRecordsTests/addedByCopy()",
+      "AddedRecordsTests/addedEnrichedByLaterOnly()",
+      "AddedRecordsTests/addedIdentifier()",
+      "AddedRecordsTests/addedRejected()",
+      "AddedRecordsTests/addedReveals()",
+      "ConsentTests/noConsent()",
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "RejectionTests/rejectedNotDelivered()",
+      "RejectionTests/rejectedNotWritten()",
+      "SamplingPropertyTests/eventFraction()",
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/defaultSeedRandom()",
+      "SamplingTests/pinnedEvents()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/rateCarried()",
+      "SamplingTests/rateOne()",
+      "SamplingTests/ratesMultiply()",
+      "SamplingTests/sampledOutNotWritten()",
+      "SamplingTests/ungroupedKept()",
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "TrackerBootstrapExitTests/detachedTaskReachesBootstrapped()",
+      "TrackerBootstrapExitTests/secondBootstrapThrows()",
+      "TrackerCancellationTests/backlogAfterCancelledDelivery()",
+      "TrackerCancellationTests/cancelBeforeReading()",
+      "TrackerCancellationTests/cancelWhileWaiting()",
+      "TrackerCancellationTests/recordArrivesWithNoReader()",
+      "TrackerContextTests/enrichedCopy()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/enrichedCopyClock()",
+      "TrackerContextTests/enrichedTwice()",
+      "TrackerContextTests/enriches()",
+      "TrackerContextTests/order()",
+      "TrackerContextTests/snapshot()",
+      "TrackerContextTests/span()",
+      "TrackerContextTests/takenAtTrackTime()",
+      "TrackerContextTests/unbound()",
+      "TrackerReadTurnTests/cancelledReaderDoesNotWait()",
+      "TrackerReadTurnTests/readerBetweenReadsWaits()",
+      "TrackerReadTurnTests/restartAfterCancel()",
+      "TrackerReadTurnTests/secondReaderWaitsForEnd()",
+      "TrackerReadTurnTests/secondReaderWaitsForRelease()",
+      "TrackerReadTurnTests/waitingReaderCancelled()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/copiesShare()",
+      "TrackerTests/defaultTimestamp()",
+      "TrackerTests/deliverAgainAfterCancel()",
+      "TrackerTests/event()",
+      "TrackerTests/explicitSourceLocation()",
+      "TrackerTests/identifiers()",
+      "TrackerTests/readAgain()",
+      "TrackerTests/readCancelled()",
+      "TrackerTests/records()",
+      "TrackerTests/retryAfterFailure()",
+      "TrackerTests/revealsSensitiveValues()",
+      "TrackerTests/timestamps()",
+      "TrackerTests/trackAfterFinish()",
+      "TrackerTests/trackedBeforeDelivery()",
+      "TrackerWorkerTests/finishWaitsForWrites()",
+      "TrackerWorkerTests/flushWaitsForWrites()",
+      "TrackerWorkerTests/trackDoesNotWaitForEnricher()",
+      "TrackerWorkerTests/trackDoesNotWaitForStore()",
+      "TrackerWorkerTests/trackDoesNotWaitForValidation()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/readBeforeBootstrap()",
+      "ViewDefaultTests/bindingWins()",
+      "WithTrackerTests/boundAsync()",
+      "WithTrackerTests/boundSync()",
+      "WithTrackerTests/childTask()",
+      "WithTrackerTests/detachedTaskHandedTracker()",
+      "WithTrackerTests/detachedTaskUnbound()",
+      "WithTrackerTests/nested()",
+      "WithTrackerTests/scopeEnds()"
+    ]
+  },
+  "enrichersskipped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedBefore()",
+      "AddedRecordsTests/addedByCopy()",
+      "AddedRecordsTests/addedEnrichedByLaterOnly()",
+      "AddedRecordsTests/addedIdentifier()",
+      "AddedRecordsTests/addedRejected()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "SamplingTests/predicateSeesEnrichedContext()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/enriches()",
+      "TrackerContextTests/order()",
+      "TrackerSessionsTests/sessionFromEnricher()",
+      "TrackerTests/identifiers()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "TrackerWorkerTests/trackDoesNotWaitForEnricher()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()"
+    ]
+  },
+  "scopedskipped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedByCopy()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "TrackerContextTests/enrichedCopy()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/enrichedTwice()",
+      "TrackerSessionsTests/sessionFromEnricher()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "scopednotcarried": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedByCopy()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "TrackerContextTests/enrichedCopy()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/enrichedTwice()",
+      "TrackerSessionsTests/sessionFromEnricher()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "deduplicationsnotcarried": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "scopedreplaced": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerContextTests/enrichedTwice()",
+      "ViewDefaultExitTests/enrichedCopy()"
+    ]
+  },
+  "scopedreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerContextTests/enrichedTwice()",
+      "ViewDefaultExitTests/enrichedCopy()"
+    ]
+  },
+  "scopedignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedByCopy()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "TrackerContextTests/enrichedCopy()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/enrichedTwice()",
+      "TrackerSessionsTests/sessionFromEnricher()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "copylosesnow": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "TrackerContextTests/enrichedCopyClock()"
+    ]
+  },
+  "enrichedlosesdeduplications": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/copiesShareMemory()"
+    ]
+  },
+  "deduplicatedreplaces": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/stackedRules()"
+    ]
+  },
+  "deduplicatedignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "deduplicatedreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/stackedRules()"
+    ]
+  },
+  "deduplicatedlosesenrichers": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/keepsClockAndEnrichers()"
+    ]
+  },
+  "deduplicatedlosesnow": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/keepsClockAndEnrichers()"
+    ]
+  },
+  "recordsredacted": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedReveals()",
+      "ConsentTests/heldRecordUnchanged()",
+      "TrackerTests/revealsSensitiveValues()"
+    ]
+  },
+  "workerdecisionignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/zeroHold()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()"
+    ]
+  },
+  "finishkeepsheld": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/decisionsStartWithDecided()",
+      "ConsentDecisionTests/emptyDecisionYieldsNothing()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/finishedStreamsForgotten()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/releasedStreamForgotten()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsUndecided()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()",
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()"
+    ]
+  },
+  "gatebypassed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedNeverDelivered()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/limit()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/undecidedHeld()",
+      "ConsentTests/zeroHold()",
+      "RejectionTests/rejectedNotHeld()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "addedreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedBefore()"
+    ]
+  },
+  "addeddropped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedBefore()",
+      "AddedRecordsTests/addedByCopy()",
+      "AddedRecordsTests/addedEnrichedByLaterOnly()",
+      "AddedRecordsTests/addedIdentifier()",
+      "AddedRecordsTests/addedRejected()",
+      "DeduplicationTests/addedRecordsKept()"
+    ]
+  },
+  "addedunchecked": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedRejected()"
+    ]
+  },
+  "addedunenriched": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedByCopy()",
+      "AddedRecordsTests/addedEnrichedByLaterOnly()"
+    ]
+  },
+  "addedrerunsearlier": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedEnrichedByLaterOnly()"
+    ]
+  },
+  "admitdefaultgranted": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/limit()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/undecidedHeld()",
+      "ConsentTests/zeroHold()",
+      "RejectionTests/rejectedNotHeld()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "grantednotsent": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/deniedNeverDelivered()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/grantedDelivered()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/zeroHold()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()"
+    ]
+  },
+  "deniedreported": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()"
+    ]
+  },
+  "overflownotcounted": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/zeroHold()"
+    ]
+  },
+  "overflownotreported": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/zeroHold()"
+    ]
+  },
+  "grantnotreleased": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/grantPerTracker()",
+      "ConsentTests/grantWhileDelivering()",
+      "ConsentTests/heldRecordUnchanged()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "RejectionTests/rejectedNotReleased()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "grantreleasedreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/grantWhileDelivering()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()"
+    ]
+  },
+  "deniednotreported": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()"
+    ]
+  },
+  "grantdenies": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/endsWithConsent()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()",
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/copiesShare()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/decisions()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/grantPerTracker()",
+      "ConsentTests/grantWhileDelivering()",
+      "ConsentTests/heldRecordUnchanged()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/zeroHold()",
+      "RejectionTests/rejectedNotReleased()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "denygrants": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/decisions()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/undecidedHeld()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerWorkerTests/orderAcrossDecisions()"
+    ]
+  },
+  "defaultheldlimit": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/defaultHoldBound()"
+    ]
+  },
+  "negativelimitallowed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/negativeLimit(limit:)"
+    ]
+  },
+  "defaultstatusesignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/decisionsStartWithDecided()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentTests/deniedNeverDelivered()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/grantedDelivered()",
+      "ConsentTests/initialStatuses()"
+    ]
+  },
+  "limitignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/limit()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/zeroHold()"
+    ]
+  },
+  "limitstatusesignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/zeroLimit()"
+    ]
+  },
+  "statusdefaultgranted": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/decisions()",
+      "ConsentTests/initialStatuses()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/undecidedByDefault()"
+    ]
+  },
+  "heldcountzero": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/limit()",
+      "ConsentTests/undecidedHeld()",
+      "RejectionTests/rejectedNotHeld()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "decisionnotkept": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ConsentTests/copiesShare()",
+      "ConsentTests/decisions()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()"
+    ]
+  },
+  "decisionnotqueued": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/grantPerTracker()",
+      "ConsentTests/grantWhileDelivering()",
+      "ConsentTests/heldRecordUnchanged()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/zeroHold()",
+      "RejectionTests/rejectedNotReleased()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "membersshareid": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/grantPerTracker()"
+    ]
+  },
+  "joinignoresstatuses": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/deniedNeverDelivered()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/grantedDelivered()"
+    ]
+  },
+  "everycategorydecided": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/denyNothingHeld()",
+      "TrackerWorkerTests/orderAcrossDecisions()"
+    ]
+  },
+  "takesotherstrackers": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/grantPerTracker()"
+    ]
+  },
+  "finishnotreported": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()"
+    ]
+  },
+  "heldnotkept": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/grantPerTracker()",
+      "ConsentTests/grantWhileDelivering()",
+      "ConsentTests/heldRecordUnchanged()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/limit()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/undecidedHeld()",
+      "RejectionTests/rejectedNotHeld()",
+      "RejectionTests/rejectedNotReleased()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "holdunbounded": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/limit()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()"
+    ]
+  },
+  "dropsnewest": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/overflowReportedAtOnce()"
+    ]
+  },
   "unchangeddecisionyields": {
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentDecisionPropertyTests/matchesModel()",
@@ -131,6 +1141,839 @@
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentDecisionTests/cancelledReaderForgotten()",
       "ConsentDecisionTests/releasedStreamForgotten()"
+    ]
+  },
+  "countdoubled": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/deniedReportPerCategory()",
+      "ConsentTests/denyNothingHeld()",
+      "ConsentTests/finishWhileUndecided()",
+      "ConsentTests/heldThenDenied()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportedAtOnce()",
+      "ConsentTests/overflowReportedFirst()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/releasedWithoutFinish()",
+      "ConsentTests/timestampsSpanOutOfOrder()",
+      "ConsentTests/zeroHold()",
+      "TrackerReportReadTurnTests/consentDropReportsSecondReader()"
+    ]
+  },
+  "lowerboundfirst": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/timestampsSpanOutOfOrder()"
+    ]
+  },
+  "upperboundlatest": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentTests/timestampsSpanOutOfOrder()"
+    ]
+  },
+  "reportsnotmerged": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/zeroHold()"
+    ]
+  },
+  "mergedcountlost": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/zeroHold()",
+      "ReportMergeTests/consentBoundary()"
+    ]
+  },
+  "mergedtimestampsfirst": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/overflowReportsMerge()",
+      "ConsentTests/zeroHold()",
+      "ReportMergeTests/consentAtMax()"
+    ]
+  },
+  "subscriptionnotsent": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedBefore()",
+      "AddedRecordsTests/addedByCopy()",
+      "AddedRecordsTests/addedEnrichedByLaterOnly()",
+      "AddedRecordsTests/addedIdentifier()",
+      "AddedRecordsTests/addedRejected()",
+      "AddedRecordsTests/addedReveals()",
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentTests/decisionPerCategory()",
+      "ConsentTests/defaultHoldBound()",
+      "ConsentTests/deniedNeverDelivered()",
+      "ConsentTests/denyAfterGrant()",
+      "ConsentTests/finishIsPerTracker()",
+      "ConsentTests/grantAfterDeny()",
+      "ConsentTests/grantPerTracker()",
+      "ConsentTests/grantWhileDelivering()",
+      "ConsentTests/grantedDelivered()",
+      "ConsentTests/heldRecordUnchanged()",
+      "ConsentTests/heldThenGranted()",
+      "ConsentTests/holdBound()",
+      "ConsentTests/holdBoundAcrossCategories()",
+      "ConsentTests/noConsent()",
+      "ConsentTests/zeroHold()",
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "RejectionTests/rejectedNotDelivered()",
+      "RejectionTests/rejectedNotReleased()",
+      "SamplingPropertyTests/eventFraction()",
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/defaultSeedRandom()",
+      "SamplingTests/pinnedEvents()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/rateCarried()",
+      "SamplingTests/rateOne()",
+      "SamplingTests/ratesMultiply()",
+      "SamplingTests/ungroupedKept()",
+      "TrackerBootstrapExitTests/bindingWinsOverBootstrapped()",
+      "TrackerBootstrapExitTests/detachedTaskReachesBootstrapped()",
+      "TrackerBootstrapExitTests/secondBootstrapThrows()",
+      "TrackerCancellationTests/backlogAfterCancelledDelivery()",
+      "TrackerCancellationTests/cancelBeforeReading()",
+      "TrackerCancellationTests/cancelWhileWaiting()",
+      "TrackerCancellationTests/recordArrivesWithNoReader()",
+      "TrackerContextTests/enrichedCopy()",
+      "TrackerContextTests/enrichedCopyBeforeTrackerEnrichers()",
+      "TrackerContextTests/enrichedCopyClock()",
+      "TrackerContextTests/enrichedTwice()",
+      "TrackerContextTests/enriches()",
+      "TrackerContextTests/order()",
+      "TrackerContextTests/snapshot()",
+      "TrackerContextTests/span()",
+      "TrackerContextTests/takenAtTrackTime()",
+      "TrackerContextTests/unbound()",
+      "TrackerReadTurnTests/cancelledReaderDoesNotWait()",
+      "TrackerReadTurnTests/readerBetweenReadsWaits()",
+      "TrackerReadTurnTests/restartAfterCancel()",
+      "TrackerReadTurnTests/secondReaderWaitsForEnd()",
+      "TrackerReadTurnTests/secondReaderWaitsForRelease()",
+      "TrackerReadTurnTests/waitingReaderCancelled()",
+      "TrackerTests/capturedSourceLocation()",
+      "TrackerTests/copiesShare()",
+      "TrackerTests/defaultTimestamp()",
+      "TrackerTests/deliverAgainAfterCancel()",
+      "TrackerTests/event()",
+      "TrackerTests/explicitSourceLocation()",
+      "TrackerTests/identifiers()",
+      "TrackerTests/readAgain()",
+      "TrackerTests/readCancelled()",
+      "TrackerTests/records()",
+      "TrackerTests/retryAfterFailure()",
+      "TrackerTests/revealsSensitiveValues()",
+      "TrackerTests/timestamps()",
+      "TrackerTests/trackAfterFinish()",
+      "TrackerTests/trackedBeforeDelivery()",
+      "TrackerWorkerTests/grantDoesNotWaitForWorker()",
+      "TrackerWorkerTests/orderAcrossDecisions()",
+      "TrackerWorkerTests/trackDoesNotWaitForEnricher()",
+      "TrackerWorkerTests/trackDoesNotWaitForStore()",
+      "TrackerWorkerTests/trackDoesNotWaitForValidation()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/membersResolve()",
+      "ViewDefaultExitTests/readBeforeBootstrap()",
+      "ViewDefaultTests/bindingWins()",
+      "WithTrackerTests/boundAsync()",
+      "WithTrackerTests/boundSync()",
+      "WithTrackerTests/childTask()",
+      "WithTrackerTests/detachedTaskHandedTracker()",
+      "WithTrackerTests/detachedTaskUnbound()",
+      "WithTrackerTests/nested()",
+      "WithTrackerTests/scopeEnds()"
+    ]
+  },
+  "unvalidatedwithconsent": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/rejectedNotHeld()",
+      "RejectionTests/rejectedNotReleased()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "rejectionsunread": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedRejected()",
+      "InvalidConstraintRejectionTests/rejectedAndReported()",
+      "RejectionTests/copiesShare()",
+      "RejectionTests/merged()",
+      "RejectionTests/mergedTimestampsOutOfOrder()",
+      "RejectionTests/rejectedNotHeld()",
+      "RejectionTests/reported()",
+      "RejectionTests/waitingReader()",
+      "TrackerReportReadTurnTests/rejectionReportsSecondReader()",
+      "TrackerWorkerTests/trackDoesNotWaitForValidation()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "rejectionreportsofnoop": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "AddedRecordsTests/addedRejected()",
+      "InvalidConstraintRejectionTests/rejectedAndReported()",
+      "RejectionTests/copiesShare()",
+      "RejectionTests/merged()",
+      "RejectionTests/mergedTimestampsOutOfOrder()",
+      "RejectionTests/rejectedNotHeld()",
+      "RejectionTests/reported()",
+      "RejectionTests/waitingReader()",
+      "TrackerReportReadTurnTests/rejectionReportsSecondReader()",
+      "TrackerWorkerTests/trackDoesNotWaitForValidation()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "rejectionsnotmerged": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/merged()",
+      "RejectionTests/mergedTimestampsOutOfOrder()"
+    ]
+  },
+  "mergedacrossevents": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/merged()"
+    ]
+  },
+  "mergedacrossviolations": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/merged()"
+    ]
+  },
+  "mergedrejectioncountlost": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/merged()",
+      "ReportMergeTests/rejectionAtMin()",
+      "ReportMergeTests/rejectionBoundary()"
+    ]
+  },
+  "mergedrejectionlowerlatest": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/merged()",
+      "ReportMergeTests/rejectionAtMax()"
+    ]
+  },
+  "mergedrejectionupperlatest": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "RejectionTests/mergedTimestampsOutOfOrder()"
+    ]
+  },
+  "drawinverted": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/beforeSamplers()",
+      "SamplingPropertyTests/eventFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/pinnedEvents()",
+      "SamplingTests/predicateSeesEnrichedContext()",
+      "SamplingTests/rateOne()",
+      "SamplingTests/rateZero()",
+      "SamplingTests/sampledOutNotHeld()",
+      "SamplingTests/sampledOutNotWritten()",
+      "TrackerReportReadTurnTests/samplingDropReportsSecondReader()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "sharedstream": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/ratesMultiply()"
+    ]
+  },
+  "shortcircuit": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/matchesModel()"
+    ]
+  },
+  "anydecisionkeeps": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/beforeSamplers()",
+      "SamplingPropertyTests/eventFraction()",
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/defaultSeedRandom()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/pinnedEvents()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/predicateSeesEnrichedContext()",
+      "SamplingTests/rateZero()",
+      "SamplingTests/ratesMultiply()",
+      "SamplingTests/sampledOutNotHeld()",
+      "SamplingTests/sampledOutNotWritten()",
+      "TrackerReportReadTurnTests/samplingDropReportsSecondReader()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "ratenotmultiplied": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/ratesMultiply()"
+    ]
+  },
+  "productisother": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/ratesMultiply()"
+    ]
+  },
+  "ratenotstamped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/rateCarried()",
+      "SamplingTests/rateOne()",
+      "SamplingTests/ratesMultiply()"
+    ]
+  },
+  "ratetopbound": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingTests/accepts()",
+      "SamplingTests/rateOne()"
+    ]
+  },
+  "rateunbounded": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingTests/invalidRate(_:)"
+    ]
+  },
+  "anyeventtype": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/rateCarried()",
+      "SamplingTests/sampledOutNotWritten()",
+      "SamplingTests/samplersIndependent()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "ungroupeddropped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingTests/ungroupedKept()"
+    ]
+  },
+  "stalegroup": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/pinnedGroups()"
+    ]
+  },
+  "onegroupnode": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/pinnedGroups()"
+    ]
+  },
+  "defaultseedfixed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingTests/defaultSeedRandom()"
+    ]
+  },
+  "notsampled": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/beforeSamplers()",
+      "SamplingPropertyTests/eventFraction()",
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/defaultSeedRandom()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/pinnedEvents()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/predicateSeesEnrichedContext()",
+      "SamplingTests/rateCarried()",
+      "SamplingTests/rateOne()",
+      "SamplingTests/rateZero()",
+      "SamplingTests/ratesMultiply()",
+      "SamplingTests/sampledOutNotHeld()",
+      "SamplingTests/sampledOutNotWritten()",
+      "TrackerReportReadTurnTests/samplingDropReportsSecondReader()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "stageskipped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/beforeSamplers()",
+      "SamplingPropertyTests/eventFraction()",
+      "SamplingPropertyTests/groupFraction()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/defaultSeedRandom()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/pinnedEvents()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/predicateSeesEnrichedContext()",
+      "SamplingTests/rateCarried()",
+      "SamplingTests/rateOne()",
+      "SamplingTests/rateZero()",
+      "SamplingTests/ratesMultiply()",
+      "SamplingTests/sampledOutNotHeld()",
+      "SamplingTests/sampledOutNotWritten()",
+      "TrackerReportReadTurnTests/samplingDropReportsSecondReader()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "dropnotreported": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/beforeSamplers()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/rateZero()",
+      "TrackerReportReadTurnTests/samplingDropReportsSecondReader()",
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "dropsmergedacrossevents": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingTests/dropsReported()"
+    ]
+  },
+  "mergeddropcountlost": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ReportMergeTests/samplingBoundary()",
+      "SamplingPropertyTests/matchesModel()",
+      "SamplingTests/dropsReported()",
+      "SamplingTests/pinnedGroups()",
+      "SamplingTests/rateZero()"
+    ]
+  },
+  "mergeddroplowerlatest": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "SamplingTests/dropsReported()"
+    ]
+  },
+  "saturatesbelowmax": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ReportMergeTests/consentAtMax()",
+      "ReportMergeTests/consentBoundary()",
+      "ReportMergeTests/rejectionAtMax()",
+      "ReportMergeTests/rejectionBoundary()",
+      "ReportMergeTests/samplingAtMax()",
+      "ReportMergeTests/samplingBoundary()"
+    ]
+  },
+  "rejectiondescribed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "InvalidConstraintRejectionTests/rejectedAndReported()",
+      "RejectionTests/description()"
+    ]
+  },
+  "previewignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/noOpAndPreviewDrop()",
+      "ViewDefaultTests/previewIsNoOp()"
+    ]
+  },
+  "alwayspreview": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/membersResolve()",
+      "ViewDefaultExitTests/readBeforeBootstrap()",
+      "ViewDefaultTests/bindingWins()",
+      "ViewDefaultTests/bindingWithNothingBound()",
+      "ViewDefaultTests/notNoOp()",
+      "ViewDefaultTests/otherPreviewValues()",
+      "ViewDefaultTests/processDefault()"
+    ]
+  },
+  "previewanyvalue": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultTests/otherPreviewValues()"
+    ]
+  },
+  "unsetignoresbootstrap": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/membersResolve()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "unsetresolvesitself": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/bootstrappedViewDefault()"
+    ]
+  },
+  "unsetdropsintake": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/membersResolve()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "unsetenrichersreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/enrichedCopy()"
+    ]
+  },
+  "unsetlosestargetenrichers": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/enrichedCopy()"
+    ]
+  },
+  "unsetlosesownenrichers": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/enrichedCopy()"
+    ]
+  },
+  "unsetlosesnow": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "unsetdeduplicationsreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "unsetlosestargetdeduplications": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "unsetlosesowndeduplications": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "unsetsessionsempty": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "unsetnottracked": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()",
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "unsetlosescallsite": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/readBeforeBootstrap()"
+    ]
+  },
+  "unsetrecordsempty": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "unsetnostore": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "unsetrejectionsempty": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "unsetsamplingdropsempty": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "unsetflushreturns": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/membersResolve()"
+    ]
+  },
+  "joinfirstemptywrong": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/boundViewDefault()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "joinsecondemptywrong": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/enrichedCopy()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "bindingkeepsunset": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "bindingreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultTests/bindingWins()"
+    ]
+  },
+  "bindingdeduplicationsreversed": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()"
+    ]
+  },
+  "bindinglosesbounddeduplications": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/viewDefaultCopyBound()"
+    ]
+  },
+  "noopsessionsneverend": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/noOpStreamEnds()",
+      "TrackerSessionsTests/viewDefaultStreamEnds()"
+    ]
+  },
+  "sessionstreamcountzero": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/cancelledReaderForgotten()",
+      "TrackerSessionsTests/releasedStreamForgotten()"
+    ]
+  },
+  "sessionsnotreached": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/sessionsMatchModel()",
+      "TrackerSessionsTests/deduplicatedSessionCounts()",
+      "TrackerSessionsTests/eachSessionOnce()",
+      "TrackerSessionsTests/endsWhenReleased()",
+      "TrackerSessionsTests/independentReaders()",
+      "TrackerSessionsTests/laterReaderStartsWithCurrent()",
+      "TrackerSessionsTests/recordWithoutSession()",
+      "TrackerSessionsTests/recoveredRecordsDontCount()",
+      "TrackerSessionsTests/sampledOutSessionCounts()",
+      "TrackerSessionsTests/sessionFromEnricher()",
+      "TrackerSessionsTests/streamAfterFinish()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "everyrecordnewsession": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/sessionsMatchModel()",
+      "TrackerSessionsTests/eachSessionOnce()",
+      "TrackerSessionsTests/recordWithoutSession()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "sessionnotremembered": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/sessionsMatchModel()",
+      "TrackerSessionsTests/eachSessionOnce()",
+      "TrackerSessionsTests/recordWithoutSession()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "readerstartsempty": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/laterReaderStartsWithCurrent()",
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
+  "readerafterendstays": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
+  "readersshareid": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/independentReaders()",
+      "TrackerSessionsTests/releasedStreamForgotten()"
+    ]
+  },
+  "sessionreadernotforgotten": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/cancelledReaderForgotten()",
+      "TrackerSessionsTests/releasedStreamForgotten()"
+    ]
+  },
+  "sessionnotyielded": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/sessionsMatchModel()",
+      "TrackerSessionsTests/deduplicatedSessionCounts()",
+      "TrackerSessionsTests/eachSessionOnce()",
+      "TrackerSessionsTests/endsWhenReleased()",
+      "TrackerSessionsTests/independentReaders()",
+      "TrackerSessionsTests/laterReaderStartsWithCurrent()",
+      "TrackerSessionsTests/recordWithoutSession()",
+      "TrackerSessionsTests/recoveredRecordsDontCount()",
+      "TrackerSessionsTests/sampledOutSessionCounts()",
+      "TrackerSessionsTests/sessionFromEnricher()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "currentnotkept": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/laterReaderStartsWithCurrent()",
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
+  "endnotremembered": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
+  "latereadernotended": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
+  "sessionreadercountzero": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerSessionsTests/cancelledReaderForgotten()",
+      "TrackerSessionsTests/releasedStreamForgotten()"
+    ]
+  },
+  "laterrulesseedropped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/viewDefaultCopyBound()"
+    ]
+  },
+  "duplicatekept": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "dedupaddedrecord": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/addedRecordsKept()"
+    ]
+  },
+  "deniedjudged": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationTests/deniedNotRemembered()"
+    ]
+  },
+  "heldnotjudged": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/heldRemembered()",
+      "DeduplicationTests/heldThenDeniedRemembered()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/nilIdentityKeepsGroup()",
+      "DeduplicationTests/nilIdentityKept()",
+      "DeduplicationTests/nilIdentityNotRemembered()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "nokeydropped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/noValueKept()"
+    ]
+  },
+  "nilidentitydropped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/nilIdentityKeepsGroup()",
+      "DeduplicationTests/nilIdentityKept()",
+      "DeduplicationTests/nilIdentityNotRemembered()"
+    ]
+  },
+  "groupnevernew": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()"
+    ]
+  },
+  "groupidentitieskept": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()"
+    ]
+  },
+  "groupnotremembered": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "everyidentitynew": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "memorypercall": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "DeduplicationPropertyTests/matchesModel()",
+      "DeduplicationTests/addedRecordsKept()",
+      "DeduplicationTests/afterCopyEnrichers()",
+      "DeduplicationTests/afterTrackerEnrichers()",
+      "DeduplicationTests/beforeSamplers()",
+      "DeduplicationTests/copiesShareMemory()",
+      "DeduplicationTests/firstOfEachIdentity()",
+      "DeduplicationTests/keepsClockAndEnrichers()",
+      "DeduplicationTests/newGroupStartsAfresh()",
+      "DeduplicationTests/noValueKept()",
+      "DeduplicationTests/stackedRules()",
+      "DeduplicationTests/trackDoesNotWaitForIdentity()",
+      "DeduplicationTests/viewDefaultCopyBound()",
+      "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
     ]
   }
 }

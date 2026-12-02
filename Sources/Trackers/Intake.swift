@@ -15,10 +15,10 @@ final class Intake: Sendable {
     /// What a caller hands the worker.
     enum Entry: Sendable {
         /// What `track` captured for a record: the event, its time and call site, the context as
-        /// the caller's task held it, and the enrichers of the tracker copy that tracked it, which
-        /// run before the intake's own. The worker makes the record, giving it its identifier, so
-        /// the caller draws no random bytes.
-        case track(event: any Event, timestamp: Date, sourceLocation: SourceLocation, context: ServiceContext, enrichers: [Enricher])
+        /// the caller's task held it, the enrichers of the tracker copy that tracked it, which
+        /// run before the intake's own, and the copy's deduplications, which run after them. The
+        /// worker makes the record, giving it its identifier, so the caller draws no random bytes.
+        case track(event: any Event, timestamp: Date, sourceLocation: SourceLocation, context: ServiceContext, enrichers: [Enricher], deduplications: [Deduplication])
         /// A consent decision, in the order of the tracks around it.
         case decide(Set<ConsentCategory>, ConsentStatus)
         /// A wait for every entry before it, resumed with `true` once the worker reaches it.
@@ -34,6 +34,8 @@ final class Intake: Sendable {
     let samplingDropReports: AsyncQueue<SamplingDropReport>
     /// Where the worker writes each record, if anywhere, for ``Tracker/store``.
     let store: (any RecordStore)?
+    /// The readers of the sessions the worker reaches, for ``Tracker/sessions()``.
+    let sessions: SessionObservers
     // An AsyncStream rather than a Mutex-guarded Deque and a hand-written wait: its yield is
     // the O(1) append and wake-up the intake needs, safe from any thread, and it ends with
     // `finish()` after the entries already in it.
@@ -50,13 +52,15 @@ final class Intake: Sendable {
         let membership = consent?.gate.join(entries)
         let rejections = AsyncQueue<RejectionReport>(name: "a tracker's rejection reports", buffering: .init(adding: RejectionReport.add(_:to:)))
         let samplingDrops = AsyncQueue<SamplingDropReport>(name: "a tracker's sampling drop reports", buffering: .init(adding: SamplingDropReport.add(_:to:)))
-        let worker = Worker(sink: RecordSink(subscription: subscription, store: store), store: store, enrichers: enrichers, membership: membership, rejections: rejections, samplers: samplers, samplingSeed: samplingSeed, samplingDrops: samplingDrops)
+        let sessions = SessionObservers()
+        let worker = Worker(sink: RecordSink(subscription: subscription, store: store), store: store, enrichers: enrichers, membership: membership, rejections: rejections, samplers: samplers, samplingSeed: samplingSeed, samplingDrops: samplingDrops, sessions: sessions)
         self.subscription = subscription
         self.store = store
-        // The queues, not the intake, so reading the reports keeps no tracker alive; the worker
-        // ends them once it ends the records.
+        // The queues and the session readers, not the intake, so reading the reports or the
+        // sessions keeps no tracker alive; the worker ends them once it ends the records.
         rejectionReports = rejections
         samplingDropReports = samplingDrops
+        self.sessions = sessions
         self.entries = entries
         // Detached, so the worker never runs on the actor that made the tracker, typically the
         // main actor, nor inherits the caller's task-locals: it reads only what entries carry.

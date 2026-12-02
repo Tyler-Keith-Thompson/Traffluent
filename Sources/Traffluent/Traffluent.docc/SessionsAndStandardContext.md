@@ -50,6 +50,52 @@ relaunch still carries its session, and it is deleted when the store deletes the
 (a `SegmentStore`: once its whole segment is delivered).
 Traffluent keeps no identifier that links one session to another.
 
+#### Acting once per session
+
+Code that tracks through the app's tracker can follow its sessions and can track an event once per
+session, without an enricher of its own. An enricher given to a copy with `enriched(by:)` runs
+before the tracker's enrichers, so it never sees the session they set. A feature-flag integration
+that reports each flag's exposure once per session uses both:
+
+```swift
+let tracker = Tracker(enrichers: [.sessions()])
+
+let exposures = tracker.deduplicated(within: SessionKey.self) { record in
+    (record.event as? FlagExposed)?.flag
+}
+exposures.track(FlagExposed(flag: "new-checkout", variant: "b"))
+exposures.track(FlagExposed(flag: "new-checkout", variant: "b"))  // dropped: already tracked this session
+
+let sessions = tracker.sessions()
+let following = Task {
+    for await session in sessions {
+        await flags.startSession(session)
+    }
+}
+```
+
+`deduplicated(within:by:)` returns a copy of the tracker. An event tracked through it is kept only
+the first time its identity, here the flag's name, comes up in a session. The worker decides this
+after every enricher has run, so a timeout that starts a new session puts the event in the new
+session, and it is kept there. Only the event tracked through the copy is checked: the
+`SessionStarted` and `SessionEnded` events beside it are always kept. An event with no session is
+kept too, and so is one whose identity is `nil`, so other events tracked through the copy are
+kept, however often they come. A dropped duplicate isn't reported, since dropping it is what the
+copy is for. An exposure tracked while its consent category is denied is never collected, so it
+doesn't count: tracked again after a grant, it is kept.
+
+The copy remembers only the latest session's identities. A session that comes back after
+another starts afresh, so in sessions A, B, then A again, the second A's exposures are kept once
+more. On a tracker whose records interleave sessions, such as a server relaying many clients
+through one tracker, the memory resets at every change, and few duplicates are dropped.
+
+`sessions()` yields the identifier of the current session, if there is one, then each new session's
+as the worker reaches the session's first event. That comes before the event reaches a destination.
+Sessions from records a store recovered after a relaunch don't count. Each call makes its own
+stream, and any number can be read at once. A stream ends when the tracker finishes. Make the
+stream before starting the task that reads it, so that it doesn't miss a session that starts in
+between.
+
 ### Standard context
 
 Every event can carry what most analytics want beside it: the app, the device, the operating

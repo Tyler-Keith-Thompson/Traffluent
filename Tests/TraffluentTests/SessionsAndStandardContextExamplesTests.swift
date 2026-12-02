@@ -29,6 +29,52 @@ private struct SessionsAndStandardContextExamplesTests {
         #expect(signedUp.context[SessionKey.self] == started.context[SessionKey.self])
     }
 
+    @Event
+    struct FlagExposed {
+        var flag: String
+        var variant: String
+    }
+
+    /// The flag integration's per-session state: here, the sessions it was told of.
+    actor Flags {
+        var sessions: [UUID] = []
+
+        func startSession(_ session: UUID) {
+            sessions.append(session)
+        }
+    }
+
+    @Test("Acting once per session")
+    func actingOncePerSession() async throws {
+        let flags = Flags()
+        let expectedNames = ["SessionStarted", "FlagExposed"]
+
+        let tracker = Tracker(enrichers: [.sessions()])
+
+        let exposures = tracker.deduplicated(within: SessionKey.self) { record in
+            (record.event as? FlagExposed)?.flag
+        }
+        exposures.track(FlagExposed(flag: "new-checkout", variant: "b"))
+        exposures.track(FlagExposed(flag: "new-checkout", variant: "b"))  // dropped: already tracked this session
+
+        let sessions = tracker.sessions()
+        let following = Task {
+            for await session in sessions {
+                await flags.startSession(session)
+            }
+        }
+
+        await tracker.finish()
+        await following.value
+        var records: [EventRecord] = []
+        for await record in tracker.records {
+            records.append(record)
+        }
+        let session = try #require(records.first?.context[SessionKey.self])
+        #expect(records.map(\.name) == expectedNames)
+        #expect(await flags.sessions == [session])
+    }
+
     @Test("Standard context")
     func standardContext() async throws {
         let tracker = Tracker(enrichers: [.application(), .device(), .operatingSystem(), .locale(), .network()])
