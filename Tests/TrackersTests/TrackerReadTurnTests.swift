@@ -166,6 +166,50 @@ struct TrackerReadTurnTests {
         #expect(actualFirst == expectedFirst)
     }
 
+    @Test("A waiting reader cancelled while a record waits unread returns nil and takes nothing: the reader holding the turn reads it next")
+    func waitingReaderCancelledTakesNothing() async throws {
+        let sut = Tracker()
+        let firstHoldsTurn = SingleValueSubject<Void>()
+        let firstReadsOn = SingleValueSubject<Void>()
+        let secondAboutToRead = SingleValueSubject<Void>()
+        let expectedFirst = [0, 1, 2]
+        let expectedSecond: Int? = nil
+        let first = Task {
+            var records = sut.records.makeAsyncIterator()
+            var numbers: [Int] = []
+            if let record = await records.next() { numbers.append((record.event as? Tapped)?.number ?? -1) }
+            try? firstHoldsTurn.send()
+            // Not reading while record 1 waits and the second reader is cancelled.
+            try? await firstReadsOn.execute()
+            for _ in 1 ... 2 {
+                guard let record = await records.next() else { break }
+                numbers.append((record.event as? Tapped)?.number ?? -1)
+            }
+            return numbers
+        }
+        sut.track(Tapped(number: 0))
+        try await firstHoldsTurn.execute()
+        sut.track(Tapped(number: 1))
+        await sut.flush()
+        let second = Task {
+            var records = sut.records.makeAsyncIterator()
+            try? secondAboutToRead.send()
+            let record = await records.next()
+            return (record?.event as? Tapped)?.number
+        }
+        try await secondAboutToRead.execute()
+
+        second.cancel()
+        let actualSecond = await second.value
+        try firstReadsOn.send()
+        sut.track(Tapped(number: 2))
+        let actualFirst = await first.value
+        await sut.finish()
+
+        #expect(actualSecond == expectedSecond)
+        #expect(actualFirst == expectedFirst)
+    }
+
     @Test("A reader whose task is already cancelled as another holds the turn returns nil rather than wait")
     func cancelledReaderDoesNotWait() async throws {
         let sut = Tracker()

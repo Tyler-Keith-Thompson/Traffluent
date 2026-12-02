@@ -35,6 +35,12 @@ DD = "Deduplication.swift"
 # the hold drops) are in Persistence.py, whose suites have stores.
 #
 # Also equivalent, so left out:
+# - A records iterator going on to read after its cancelled wait for the turn (`_ = await
+#   reader.acquire()` for the guard, TRAF-191): `acquire` returns false only for a cancelled task,
+#   whose flag stays set, and Afluent's SubjectSubscription.next() checks cancellation before it
+#   takes a buffered record or registers a wait, so the read throws and takes nothing; the
+#   `release()` after it is a no-op, as ReadLock releases only for the reader holding the turn.
+#   TrackerReadTurnTests' "cancelled while a record waits unread" test pins that nothing is taken.
 # - Dropping flush's wait for the worker once the intake is finished: it matters only to a flush
 #   racing a finish on another task, which no test can order without a hook in the intake.
 # - Splitting ConsentGate.observe's snapshot of the current statuses and its registration of the
@@ -245,8 +251,6 @@ MUTANTS = [
     # One reader at a time (TRAF-97). The turn itself is AsyncQueues' ReadLock, whose spec plants
     # its bugs; these are the records' use of it.
     Mutant("endedreaderkeepsturn", E, "reader.release()", "", mode="stmt"),
-    # A cancelled wait taken as the turn, reading the subscription while another reader waits.
-    Mutant("cancelledwaitreads", E, "guard await reader.acquire() else { return nil }", "_ = await reader.acquire()", mode="stmt"),
     # The worker's validation, first, and its reports.
     Mutant("rejectedadmitted", K, "guard !rejects(record) else { continue }", "", mode="stmt"),
     Mutant("unvalidatedwithconsent", K, "record.event.constraintViolation()", "(membership == nil ? record.event.constraintViolation() : nil)"),
