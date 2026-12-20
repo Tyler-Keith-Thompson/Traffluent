@@ -260,10 +260,10 @@ MUTANTS = [
     Mutant("readbackwrongposition", L, "segment.number << 32 | UInt64(frame.index)", "segment.number << 32 | UInt64(frame.index + 1)"),
     Mutant("readbacknothing", L, "records.append(record)", "", mode="stmt"),
     # Write-through, in Trackers.
-    Mutant("storeignored", "RecordSink.swift", "subscription.send(store.append(record))", "subscription.send(record)", mode="stmt", module="Trackers"),
+    Mutant("storeignored", "RecordSink.swift", "kept = store.append(record)", "_ = store", mode="stmt", module="Trackers"),
     # The worker's recovered records.
-    Mutant("recoverednotsent", "Worker.swift", "admit(admitted, statuses: statuses)", "", mode="stmt", module="Trackers"),
-    Mutant("recoverednotgated", "Worker.swift", "admit(admitted, statuses: statuses)", "admitted.forEach(sink.send)", mode="stmt", module="Trackers"),
+    Mutant("recoverednotsent", "Worker.swift", "admit(admitted, after: decisions)", "", mode="stmt", module="Trackers"),
+    Mutant("recoverednotgated", "Worker.swift", "admit(admitted, after: decisions)", "admitted.forEach { sink.send($0, permit: nil) }", mode="stmt", module="Trackers"),
     Mutant("recoveredredacted", "Worker.swift", "store.takeRecoveredRecords().map(\\.revealingSensitiveValues)", "store.takeRecoveredRecords()", module="Trackers"),
     Mutant("recoveredwrittenagain", "RecordSink.swift", "record.deliveryTag == nil", "true", module="Trackers"),
     # Consent's gating of a store's records, in Trackers.

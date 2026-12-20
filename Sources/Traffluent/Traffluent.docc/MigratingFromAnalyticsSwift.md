@@ -125,8 +125,8 @@ with an encoder of the vendor's HTTP API sends without the SDK, on Linux as well
 
 The consent plugin's categories become `ConsentCategory` values. Give the tracker a `Consent`
 restored from the decisions the app saved, and each event is delivered only once its type's
-category is granted. While a category is undecided its events are held, and once it is denied
-they are never collected:
+category is granted. While a category is undecided its events are held. Once it is denied they
+are never collected, and those still waiting to be delivered are dropped:
 
 ```swift
 let consent = Consent([.analytics: .granted])  // the decisions the app saved

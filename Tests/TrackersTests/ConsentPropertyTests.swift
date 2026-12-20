@@ -35,13 +35,16 @@ struct ConsentPropertyTests {
         let limit: Int
         var statuses: [ConsentCategory: ConsentStatus] = [:]
         var held: [(number: Int, category: ConsentCategory)] = []
-        var delivered: [Int] = []
+        /// The records let through and not denied since, in order.
+        var deliverable: [(number: Int, category: ConsentCategory)] = []
+        /// The records let through, then denied before the delivery, which runs at the end.
+        var withdrawn: [(number: Int, category: ConsentCategory)] = []
         var reports: [ConsentDropReport] = []
 
         mutating func track(_ number: Int, _ category: ConsentCategory) {
             switch statuses[category, default: .undecided] {
             case .granted:
-                delivered.append(number)
+                deliverable.append((number, category))
             case .denied:
                 break
             case .undecided:
@@ -61,10 +64,14 @@ struct ConsentPropertyTests {
 
         mutating func decide(_ category: ConsentCategory, _ status: ConsentStatus) {
             statuses[category] = status
+            if status == .denied {
+                withdrawn += deliverable.filter { $0.category == category }
+                deliverable.removeAll { $0.category == category }
+            }
             let decided = held.filter { $0.category == category }.map(\.number)
             held.removeAll { $0.category == category }
             if status == .granted {
-                delivered += decided
+                deliverable += decided.map { ($0, category) }
             } else if let range = Self.range(decided) {
                 reports.append(.denied(category: category, recordCount: decided.count, timestamps: range))
             }
@@ -75,6 +82,20 @@ struct ConsentPropertyTests {
                 reports.append(.finishedUndecided(recordCount: held.count, timestamps: range))
             }
             held = []
+            // The delivery is one batch, which reports each category as it first comes in it. A
+            // number's place there isn't always its order: a held record goes after those let
+            // through before its grant. So the categories' order is left to the test.
+            for category in Self.categories {
+                let numbers = withdrawn.filter { $0.category == category }.map(\.number)
+                if let range = Self.range(numbers) {
+                    reports.append(.denied(category: category, recordCount: numbers.count, timestamps: range))
+                }
+            }
+        }
+
+        /// How many reports the delivery makes, the last ones.
+        var withdrawnReportCount: Int {
+            Set(withdrawn.map(\.category)).count
         }
 
         static func range(_ numbers: [Int]) -> ClosedRange<Date>? {
@@ -107,9 +128,13 @@ struct ConsentPropertyTests {
                 actualReports.append(report)
             }
 
-            #expect(delivered == model.delivered)
+            let expectedDelivered = model.deliverable.map(\.number)
+            let split = model.reports.count - model.withdrawnReportCount
+            #expect(delivered == expectedDelivered)
             #expect(actualHeld == expectedHeld)
-            #expect(actualReports == model.reports)
+            #expect(actualReports.count == model.reports.count)
+            #expect(actualReports.prefix(split) == model.reports.prefix(split))
+            #expect(Set(actualReports.dropFirst(split)) == Set(model.reports.dropFirst(split)))
         }
     }
 

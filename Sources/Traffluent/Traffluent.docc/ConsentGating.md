@@ -36,9 +36,36 @@ they were tracked, before anything tracked after the grant. Denying drops them. 
 their category is denied are never collected.
 
 `grant` and `deny` return at once: they record the decision, and the tracker's worker releases or
-drops what it held. Every drop of a record that was held or kept is reported on
+drops what it held. Every drop of a record that was held, kept or let through is reported on
 `consent.dropReports` as a `ConsentDropReport` as it happens, so none is lost silently. Held
 records are lost if the app ends first.
+
+### Withdrawing consent
+
+When a user opts out, deny the category. Events tracked while it was granted may still be waiting
+to go out, in a batch or behind a busy destination, and the denial stops those too:
+
+```swift
+let consent = Consent([.analytics: .granted, .advertising: .granted])
+let tracker = Tracker(consent: consent)
+let destination = InMemoryDestination()
+tracker.track(SignedUp(plan: "pro"))
+tracker.track(AdClicked(campaign: "spring"))
+consent.deny(.advertising)  // the user opts out before anything is sent
+await tracker.finish()
+try await tracker.records.batch().deliver(to: destination).execute()
+// destination received the SignedUp, and not the AdClicked
+```
+
+The delivery checks each record as it hands a batch to a destination. It leaves out the ones
+denied since they were let through, has the store forget them, and reports each once on
+`consent.dropReports`, however many destinations there are. Granting the category again doesn't
+bring them back.
+
+A batch a destination is already receiving can't be recalled. An `HTTPDestination` that is
+retrying an upload when the user opts out keeps retrying that batch. Code that reads
+`tracker.records` itself, without `deliver(to:)`, gets every record let through and has to check
+`consent.status(of:)` before it sends one.
 
 Records that a store recovered from an earlier run are gated again as the tracker starts. They are
 held outside the bound, since the store still keeps them, and the store forgets each one that is
@@ -76,4 +103,5 @@ consent. The streams end once every tracker given the consent has finished, whic
 above with `[.granted, .denied]`.
 
 A status is yielded as the app decides, before the tracker's worker has released or dropped what
-it held, so records let through before a denial can still reach destinations after it.
+it held. After a denial, a destination is handed none of the category's records, though it may
+still be sending a batch it was already receiving.

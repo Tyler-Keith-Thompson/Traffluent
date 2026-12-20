@@ -4,12 +4,14 @@ public import Foundation
 
 /// Records a ``Consent`` dropped before they were delivered, and why.
 ///
-/// A consent reports every drop of a record it held or a store kept on its
+/// A consent reports every drop of a record it held, let through or recovered from a store on its
 /// ``Consent/dropReports``. An event tracked while its category is already denied is never
 /// collected, so it isn't reported.
 public enum ConsentDropReport: Sendable, Hashable {
-    /// `category` was denied, so the `recordCount` records of it that were held or recovered from
-    /// a store, tracked within `timestamps`, were dropped.
+    /// `category` was denied, so the `recordCount` records of it that were held, recovered from a
+    /// store, or let through but not yet handed to every destination, tracked within `timestamps`,
+    /// were dropped. One denial can make several: a tracker's for what it held, and a delivery's
+    /// for each batch it leaves records out of.
     case denied(category: ConsentCategory, recordCount: Int, timestamps: ClosedRange<Date>)
     /// The hold was full, so its oldest `recordCount` records, tracked within `timestamps`, were
     /// dropped to make room. Reported as they are dropped, one report counting every drop since

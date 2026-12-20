@@ -7,14 +7,18 @@ struct RecordSink: Sendable {
     let subscription: Subscription
     let store: (any RecordStore)?
 
-    /// Writes `record` to the store, unless a store already keeps it, then sends it.
-    func send(_ record: EventRecord) {
+    /// Writes `record` to the store, unless a store already keeps it, then sends it
+    /// with `permit`, the leave of the consent that let it through, if any.
+    func send(_ record: EventRecord, permit: DeliveryPermit?) {
         // A tagged record came from the store (recovered from an earlier run), so it is already
         // written; writing it again would deliver it twice.
-        guard record.deliveryTag == nil, let store else {
-            subscription.send(record)
-            return
+        var kept = record
+        if record.deliveryTag == nil, let store {
+            kept = store.append(record)
         }
-        subscription.send(store.append(record))
+        // After the store, which returns a record of its own making and never keeps a permit: a
+        // record it recovers is gated again.
+        kept.deliveryPermit = permit
+        subscription.send(kept)
     }
 }

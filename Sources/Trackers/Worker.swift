@@ -25,7 +25,7 @@ struct Worker: Sendable {
     func run(_ entries: AsyncStream<Intake.Entry>) async {
         // The worker's own view of the decisions, changed only as it reaches each one, so a
         // record is gated by the decisions made before it was tracked, never by a later one.
-        var statuses = membership?.statuses ?? [:]
+        var decisions = membership?.decisions ?? ConsentDecisions()
         // The worker's alone, changed one record at a time in the order they were tracked, so
         // the decisions follow from the seed and that order.
         var sampling = SamplingStage(samplers: samplers, seed: samplingSeed)
@@ -45,7 +45,7 @@ struct Worker: Sendable {
                 }
             }
             forget(rejected)
-            admit(admitted, statuses: statuses)
+            admit(admitted, after: decisions)
         }
         for await entry in entries {
             switch entry {
@@ -63,15 +63,13 @@ struct Worker: Sendable {
                 // reach this, so an earlier run's session isn't taken for a new one.
                 reach(enriched, from: &session)
                 // After every enricher, so a record is deduplicated within the session it joins.
-                deduplicate(&enriched, by: deduplications, statuses: statuses)
+                deduplicate(&enriched, by: deduplications, after: decisions)
                 // After the enrichers, whose keys (a session's) a sampler reads, and before the
                 // consent and the store, so a sampled-out record is never held or written.
-                admit(sample(enriched, with: &sampling), statuses: statuses)
+                admit(sample(enriched, with: &sampling), after: decisions)
             case .decide(let categories, let status):
-                for category in categories {
-                    statuses[category] = status
-                }
-                release(categories, status)
+                decisions.decide(categories, status)
+                release(categories, status, after: decisions)
             case .flush(let continuation):
                 continuation.resume(returning: true)
             }
@@ -129,15 +127,15 @@ extension Worker {
     }
 
     /// Removes the tracked record from `records` unless every one of `deduplications` keeps it,
-    /// or its category is denied in `statuses`.
+    /// or its category is denied in `decisions`.
     ///
     /// The tracked record is the last of `records`; those before it are what enrichers added,
     /// which no deduplication applies to.
-    fileprivate func deduplicate(_ records: inout [EventRecord], by deduplications: [Deduplication], statuses: [ConsentCategory: ConsentStatus]) {
+    fileprivate func deduplicate(_ records: inout [EventRecord], by deduplications: [Deduplication], after decisions: ConsentDecisions) {
         guard let tracked = records.last else { return }
         // Not judged: the consent drops it as never collected, so remembering it would drop the
         // same event tracked after a grant. A held record is judged, as it may still be delivered.
-        guard statuses[tracked.consentCategory] != .denied else { return }
+        guard decisions.status(of: tracked.consentCategory) != .denied else { return }
         // In order, stopping at the first that drops it, so a later one doesn't remember an
         // identity whose record an earlier one dropped.
         for deduplication in deduplications where !deduplication.keeps(tracked) {
@@ -168,19 +166,20 @@ extension Worker {
 }
 
 extension Worker {
-    /// Sends each of `records` on, holds it or drops it, by its category's status in `statuses`.
-    fileprivate func admit(_ records: [EventRecord], statuses: [ConsentCategory: ConsentStatus]) {
+    /// Sends each of `records` on, holds it or drops it, by its category's status in `decisions`.
+    fileprivate func admit(_ records: [EventRecord], after decisions: ConsentDecisions) {
         guard let membership else {
-            records.forEach(sink.send)
+            records.forEach { sink.send($0, permit: nil) }
             return
         }
         var denied = DroppedRecordsByCategory()
         var forgotten: [EventRecord] = []
         var overflow = DroppedRecords()
         for record in records {
-            switch statuses[record.consentCategory, default: .undecided] {
+            let category = record.consentCategory
+            switch decisions.status(of: category) {
             case .granted:
-                sink.send(record)
+                sink.send(record, permit: membership.permit(for: category, after: decisions))
             case .denied:
                 // An event tracked while denied was never collected; one a store kept from an
                 // earlier run was, so its drop is reported and the store forgets it.
@@ -200,15 +199,18 @@ extension Worker {
         forget(forgotten)
     }
 
-    /// Delivers or drops what the consent holds of `categories` for this tracker, now `status`.
-    fileprivate func release(_ categories: Set<ConsentCategory>, _ status: ConsentStatus) {
+    /// Delivers or drops what the consent holds of `categories` for this tracker, now `status` in
+    /// `decisions`.
+    fileprivate func release(_ categories: Set<ConsentCategory>, _ status: ConsentStatus, after decisions: ConsentDecisions) {
         guard let membership else { return }
         let released = membership.release(categories)
         switch status {
         case .granted:
             // Outside the consent's lock, on this worker: a store's writes block no tracker,
             // and nothing tracked after the decision is handled before these.
-            released.forEach(sink.send)
+            for record in released {
+                sink.send(record, permit: membership.permit(for: record.consentCategory, after: decisions))
+            }
         case .denied:
             var denied = DroppedRecordsByCategory()
             released.forEach { denied.add($0) }

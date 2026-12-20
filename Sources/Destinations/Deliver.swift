@@ -30,6 +30,11 @@ extension AsyncSequence where Self: Sendable, Element == [EventRecord] {
     /// then its ``Destination/finish()`` is called, once; the work completes after every
     /// destination's has returned. With no batch at all, each is still finished.
     ///
+    /// A record whose consent category a `Consent` has denied since it let the record through is
+    /// left out of every batch handed over after the denial, the ones read back included, and
+    /// reported once on the consent's drop reports. It counts as received, so a store forgets
+    /// it. A batch left with no records isn't handed over.
+    ///
     /// Records a store keeps (those with an `EventRecord.deliveryTag`) are reported to it:
     /// before a batch goes to any destination, and again once every destination's `receive`
     /// has returned for it without being cancelled, when the store may forget them. A record
@@ -123,6 +128,8 @@ struct OutgoingBatch: Sendable {
     /// The earliest and the latest of the batch's timestamps.
     let timestamps: ClosedRange<Date>
     let acknowledgement: BatchAcknowledgement?
+    /// The permits of the batch's records, or `nil` when no consent gated any.
+    let consent: BatchConsent?
 
     /// `batch` on its way to `destinationCount` destinations, its stores told, without the
     /// records they hold back; `nil` when none is left.
@@ -145,12 +152,26 @@ struct OutgoingBatch: Sendable {
         let times = delivered.map(\.timestamp).filter { !$0.timeIntervalSince1970.isNaN }
         let earliest = times.min() ?? Date(timeIntervalSince1970: 0)
         let latest = times.max() ?? earliest
-        self.batch = delivered
+        consent = BatchConsent(of: delivered)
+        // Taken off the records, so a destination that keeps them doesn't keep the consent, whose
+        // drop reports end once it is gone.
+        self.batch = consent == nil ? delivered : delivered.map { record in
+            var record = record
+            record.deliveryPermit = nil
+            return record
+        }
         timestamps = earliest...latest
         acknowledgement = BatchAcknowledgement(of: delivered, destinationCount: destinationCount)
         if destinationCount == 0 {
             acknowledgement?.acknowledge()
         }
+    }
+
+    /// The batch's records that may still be handed over, in order: those whose category hasn't
+    /// been denied since they were let through.
+    func permittedRecords() -> [EventRecord] {
+        guard let revoked = consent?.revokedOffsets(), !revoked.isEmpty else { return batch }
+        return batch.enumerated().filter { !revoked.contains($0.offset) }.map(\.element)
     }
 }
 

@@ -51,6 +51,9 @@ public struct EventRecord: Sendable, Identifiable {
     ///
     /// Only the library sets it, so a destination given redacted records can't make them reveal.
     public package(set) var revealsSensitiveValues: Bool
+    /// The leave of the consent that let the record through, which a delivery checks before each
+    /// hand-over; `nil` for a record no consent gated, and in every record a destination receives.
+    package var deliveryPermit: DeliveryPermit?
 
     /// A record of `event`, tracked at `timestamp` from `sourceLocation` in `context`, whose
     /// ``Sensitive`` values stay redacted.

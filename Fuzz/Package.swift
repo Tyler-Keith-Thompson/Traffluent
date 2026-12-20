@@ -25,7 +25,7 @@ let package = Package(
         .target(name: "FuzzSupport", dependencies: ["CLibFuzzer"]),
         target("FuzzAsyncQueues", ["AsyncQueues", "Destinations", "Events"]),
         target("FuzzPersistence", ["Persistence", "AsyncQueues", "Checksums", "Events"]),
-        target("FuzzTrackers", ["Trackers", "AsyncQueues", "Events"]),
+        target("FuzzTrackers", ["Trackers", "AsyncQueues", "Destinations", "Events"]),
         target("FuzzCollectorEncoding", ["CollectorEncoding", "PropertyJSON", "JSONValues", "TrackingPlans", "Events"]),
         target("FuzzPropertyJSON", ["PropertyJSON", "HTTPDestinations", "JSONValues", "Events"]),
         target("FuzzDeepLinkTracking", ["DeepLinkTracking"]),

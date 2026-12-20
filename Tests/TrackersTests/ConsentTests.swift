@@ -241,22 +241,6 @@ struct ConsentTests {
         #expect(recorder.numbers == expected)
     }
 
-    @Test("A denial after a grant drops later events; those already let through are still delivered")
-    func denyAfterGrant() async throws {
-        let recorder = InMemoryDestination()
-        let consent = Consent([.analytics: .granted])
-        let sut = Tracker(consent: consent)
-        let expected = [1]
-
-        sut.track(Viewed(number: 1))
-        consent.deny(.analytics)
-        sut.track(Viewed(number: 2))
-        await sut.finish()
-        try await sut.records.batch(strategy: .count(10)).deliver(to: recorder).execute()
-
-        #expect(recorder.numbers == expected)
-    }
-
     @Test("When the hold is full its oldest record is dropped, and a grant delivers the rest")
     func holdBound() async throws {
         let recorder = InMemoryDestination()

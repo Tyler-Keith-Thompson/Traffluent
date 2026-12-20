@@ -30,6 +30,7 @@ O = "SamplingDropReport.swift"
 Z = "Int+SaturatingAdd.swift"
 SO = "SessionObservers.swift"
 DD = "Deduplication.swift"
+CD = "ConsentDecisions.swift"
 
 # Consent mutants that only a store can catch (a recovered record's gating, a store forgetting what
 # the hold drops) are in Persistence.py, whose suites have stores.
@@ -145,7 +146,7 @@ MUTANTS = [
     Mutant("intakenotfinished", I, "entries.finish()", "", mode="stmt", nth=1),
     Mutant("finishdoesntwait", I, "await worker.value", "", mode="stmt", nth=1),
     # The worker.
-    Mutant("nosend", K, "records.forEach(sink.send)", "", mode="stmt"),
+    Mutant("nosend", K, "records.forEach { sink.send($0, permit: nil) }", "", mode="stmt"),
     Mutant("enrichersskipped", K, "scopedEnrichers.count + enrichers.count", "scopedEnrichers.count"),
     # Tracker.enriched(by:): the copy's enrichers, carried with each record to the worker.
     Mutant("scopedskipped", K, "enrich(record, scopedEnrichers, from: 0, into: &enriched)", "enrich(record, scopedEnrichers, from: scopedEnrichers.count, into: &enriched)", mode="stmt"),
@@ -166,24 +167,24 @@ MUTANTS = [
     Mutant("deduplicatedlosesnow", T, DEDUPLICATED, DEDUPLICATED.replace("now: now,", "now: { Date.distantPast },")),
     # The first is track's; the second, the recovered records' helper.
     Mutant("recordsredacted", K, "record.revealsSensitiveValues = true", "record.revealsSensitiveValues = false", mode="stmt", nth=0),
-    Mutant("workerdecisionignored", K, "statuses[category] = status", "", mode="stmt"),
+    Mutant("workerdecisionignored", K, "decisions.decide(categories, status)", "", mode="stmt"),
     Mutant("flushnotresumed", K, "continuation.resume(returning: true)", "continuation.resume(returning: false)", mode="stmt"),
     Mutant("nofinish", K, "sink.subscription.finish()", "", mode="stmt"),
     Mutant("finishkeepsheld", K, "membership?.leave()", "", mode="stmt"),
-    Mutant("gatebypassed", K, "admit(sample(enriched, with: &sampling), statuses: statuses)", "sample(enriched, with: &sampling).forEach(sink.send)", mode="stmt"),
+    Mutant("gatebypassed", K, "admit(sample(enriched, with: &sampling), after: decisions)", "sample(enriched, with: &sampling).forEach { sink.send($0, permit: nil) }", mode="stmt"),
     # Records an enricher adds (Enricher(records:)).
     Mutant("addedreversed", K, "enricher(&record)", "enricher(&record).reversed()"),
     Mutant("addeddropped", K, "!rejects(added)", "false"),
     Mutant("addedunchecked", K, "!rejects(added)", "true"),
     Mutant("addedunenriched", K, "index + 1", "scopedEnrichers.count + enrichers.count"),
     Mutant("addedrerunsearlier", K, "index + 1", "0"),
-    Mutant("admitdefaultgranted", K, "statuses[record.consentCategory, default: .undecided]", "statuses[record.consentCategory, default: .granted]"),
-    Mutant("grantednotsent", K, "sink.send(record)", "", mode="stmt"),
+    Mutant("statusdefaultgranted", CD, "statuses[category, default: .undecided]", "statuses[category, default: .granted]"),
+    Mutant("grantednotsent", K, "sink.send(record, permit: membership.permit(for: category, after: decisions))", "", mode="stmt"),
     # An untagged denied record is counted as a recovered one: reported, though never collected.
     Mutant("deniedreported", K, "guard record.deliveryTag != nil else { continue }", "", mode="stmt"),
     Mutant("overflownotcounted", K, "overflow.add(dropped)", "", mode="stmt"),
     Mutant("overflownotreported", K, "membership.report([.heldRecordLimit(recordCount: overflow.count, timestamps: timestamps)])", "", mode="stmt"),
-    Mutant("grantnotreleased", K, "released.forEach(sink.send)", "", mode="stmt"),
+    Mutant("grantnotreleased", K, "sink.send(record, permit: membership.permit(for: record.consentCategory, after: decisions))", "", mode="stmt"),
     Mutant("grantreleasedreversed", K, "membership.release(categories)", "Array(membership.release(categories).reversed())"),
     Mutant("deniednotreported", K, "released.forEach { denied.add($0) }", "", mode="stmt"),
     # Consent: its API.
@@ -197,12 +198,11 @@ MUTANTS = [
     # limitignored's text is now in the original branch alone.
     Mutant("limitstatusesignored", C, "        gate = ConsentGate(statuses: statuses, heldRecordLimit: heldRecordLimit)", "        gate = ConsentGate(statuses: [:], heldRecordLimit: heldRecordLimit)", mode="stmt"),
     # Consent: the gate.
-    Mutant("statusdefaultgranted", G, "$0.statuses[category, default: .undecided]", "$0.statuses[category, default: .granted]"),
     Mutant("heldcountzero", G, "$0.held.count", "0"),
-    Mutant("decisionnotkept", G, "state.statuses[category] = status", "", mode="stmt"),
+    Mutant("decisionnotkept", G, "state.decisions.decide(decided, status)", "", mode="stmt"),
     Mutant("decisionnotqueued", G, "intake.yield(.decide(decided, status))", "", mode="stmt"),
     Mutant("membersshareid", G, "state.nextMember += 1", "", mode="stmt"),
-    Mutant("joinignoresstatuses", G, "Membership(gate: self, id: id, statuses: state.statuses)", "Membership(gate: self, id: id, statuses: [:])"),
+    Mutant("joinignoresstatuses", G, "Membership(gate: self, id: id, decisions: state.decisions)", "Membership(gate: self, id: id, decisions: ConsentDecisions())"),
     Mutant("everycategorydecided", G, "categories.contains($0.consentCategory)", "true"),
     # The second is the hold's; the first, the recovered records'.
     Mutant("takesotherstrackers", G, "guard held.member == member, isTaken(held.record) else { return false }", "guard isTaken(held.record) else { return false }", mode="stmt", nth=1),
@@ -213,10 +213,10 @@ MUTANTS = [
     Mutant("zeroholdkeeps", G, "heldRecordLimit > 0", "heldRecordLimit >= 0"),
     Mutant("reportsneverend", G, "dropReports.finish()", "", mode="stmt"),
     # Following decisions (TRAF-185): Consent.statuses(of:) and decisions().
-    Mutant("unchangeddecisionyields", G, "state.statuses[$0, default: .undecided] != status", "true"),
+    Mutant("unchangeddecisionyields", G, "state.decisions.status(of: $0) != status", "true"),
     Mutant("changesreversed", G, "$0.name < $1.name", "$0.name > $1.name"),
     Mutant("decisionnotobserved", G, "observer.yield(changes)", "", mode="stmt"),
-    Mutant("readerstartsundecided", G, "statuses[category, default: .undecided]", ".undecided", nth=1),
+    Mutant("readerstartsundecided", G, "statuses[category, default: .undecided]", ".undecided"),
     Mutant("decisionsincludeundecided", G, "$0.value != .undecided", "true"),
     Mutant("decisionsreversed", G, "$0.key.name < $1.key.name", "$0.key.name > $1.key.name"),
     Mutant("readerafterfinishstays", G, "!state.trackersFinished", "true"),
@@ -231,8 +231,8 @@ MUTANTS = [
     Mutant("readersseeothercategories", G, "decision.category == category", "true"),
     Mutant("streamcountzero", G, "$0.observers.count", "0"),
     Mutant("countdoubled", D, "count += 1", "count += 2", mode="stmt"),
-    Mutant("lowerboundfirst", D, "min($0.lowerBound, record.timestamp)", "$0.lowerBound"),
-    Mutant("upperboundlatest", D, "max($0.upperBound, record.timestamp)", "record.timestamp"),
+    Mutant("lowerboundfirst", D, "min($0.lowerBound, timestamp)", "$0.lowerBound"),
+    Mutant("upperboundlatest", D, "max($0.upperBound, timestamp)", "timestamp"),
     # How the drop reports merge while unread. The queue holding them is AsyncQueues', whose spec
     # plants its bugs.
     Mutant("reportsnotmerged", N, "last.merging(report)", "nil"),
@@ -282,7 +282,7 @@ MUTANTS = [
     Mutant("stalegroup", P, "latest.group == group", "true"),
     Mutant("onegroupnode", P, "node[group.description]", 'node["group"]'),
     Mutant("defaultseedfixed", T, ".random(in: .min ... .max)", "0", nth=0),
-    Mutant("notsampled", K, "admit(sample(enriched, with: &sampling), statuses: statuses)", "admit(enriched, statuses: statuses)", mode="stmt"),
+    Mutant("notsampled", K, "admit(sample(enriched, with: &sampling), after: decisions)", "admit(enriched, after: decisions)", mode="stmt"),
     Mutant("stageskipped", K, "guard !sampling.isEmpty else { return records }", "guard sampling.isEmpty else { return records }", mode="stmt"),
     Mutant("dropnotreported", K, "samplingDrops.enqueue(SamplingDropReport(eventName: record.name, recordCount: 1, timestamps: record.timestamp ... record.timestamp))", "", mode="stmt"),
     Mutant("dropsneverend", K, "samplingDrops.finish()", "", mode="stmt"),
@@ -359,8 +359,8 @@ MUTANTS = [
     Mutant("duplicatekept", K, "            records.removeLast()", "", mode="stmt", nth=1),
     Mutant("dedupaddedrecord", K, "records.last", "records.first"),
     # A record whose category is denied is not judged; a held (undecided) one is.
-    Mutant("deniedjudged", K, "        guard statuses[tracked.consentCategory] != .denied else { return }", "", mode="stmt"),
-    Mutant("heldnotjudged", K, "statuses[tracked.consentCategory] != .denied", "statuses[tracked.consentCategory] == .granted"),
+    Mutant("deniedjudged", K, "        guard decisions.status(of: tracked.consentCategory) != .denied else { return }", "", mode="stmt"),
+    Mutant("heldnotjudged", K, "decisions.status(of: tracked.consentCategory) != .denied", "decisions.status(of: tracked.consentCategory) == .granted"),
     # The first `return true` is the no-key guard's; the second, after it is mutated, the nil
     # identity's.
     Mutant("nokeydropped", DD, "return true", "return false", mode="stmt", nth=0),
@@ -370,4 +370,12 @@ MUTANTS = [
     Mutant("groupnotremembered", DD, "state.group = group", "", mode="stmt"),
     Mutant("everyidentitynew", DD, "state.identities.insert(identity).inserted", "true"),
     Mutant("memorypercall", DD, "seen.insert(identity, in: group)", "SeenIdentities<Key.Value, Identity>().insert(identity, in: group)"),
+    # Records let through, then denied before a destination is handed them (TRAF-194): the denial
+    # isn't counted, the permit is never stamped or outlives every denial, or the drop goes
+    # unreported.
+    Mutant("denialnotcounted", CD, "denialCounts[category, default: 0] += 1", "", mode="stmt"),
+    Mutant("grantcountsasdenial", CD, "status == .denied", "true"),
+    Mutant("permitnotstamped", "RecordSink.swift", "kept.deliveryPermit = permit", "", mode="stmt"),
+    Mutant("permitignoresdecisions", G, "decisions.denialCounts[category, default: 0]", "0"),
+    Mutant("withdrawalnotreported", G, "dropReports.enqueue(report)", "", mode="stmt", nth=1),
 ]

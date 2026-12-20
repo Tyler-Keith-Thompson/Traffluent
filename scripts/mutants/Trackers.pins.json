@@ -564,7 +564,6 @@
   "workerdecisionignored": {
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentPropertyTests/matchesModel()",
-      "ConsentTests/denyAfterGrant()",
       "ConsentTests/grantAfterDeny()",
       "ConsentTests/heldThenGranted()",
       "ConsentTests/zeroHold()",
@@ -605,7 +604,6 @@
       "ConsentTests/defaultHoldBound()",
       "ConsentTests/deniedNeverDelivered()",
       "ConsentTests/deniedReportPerCategory()",
-      "ConsentTests/denyAfterGrant()",
       "ConsentTests/denyNothingHeld()",
       "ConsentTests/finishWhileUndecided()",
       "ConsentTests/grantAfterDeny()",
@@ -658,37 +656,18 @@
       "AddedRecordsTests/addedEnrichedByLaterOnly()"
     ]
   },
-  "admitdefaultgranted": {
+  "statusdefaultgranted": {
     "//Tests/TrackersTests:TrackersTests": [
-      "ConsentPropertyTests/matchesModel()",
-      "ConsentTests/decisionPerCategory()",
-      "ConsentTests/defaultHoldBound()",
-      "ConsentTests/deniedReportPerCategory()",
-      "ConsentTests/denyNothingHeld()",
-      "ConsentTests/finishWhileUndecided()",
-      "ConsentTests/heldThenDenied()",
-      "ConsentTests/holdBound()",
-      "ConsentTests/holdBoundAcrossCategories()",
-      "ConsentTests/limit()",
-      "ConsentTests/overflowMergesInOrder()",
+      "ConsentTests/decisions()",
+      "ConsentTests/initialStatuses()",
       "ConsentTests/overflowReportedAtOnce()",
-      "ConsentTests/overflowReportedFirst()",
-      "ConsentTests/overflowReportsMerge()",
-      "ConsentTests/releasedWithoutFinish()",
-      "ConsentTests/timestampsSpanOutOfOrder()",
-      "ConsentTests/undecidedHeld()",
-      "ConsentTests/zeroHold()",
-      "RejectionTests/rejectedNotHeld()",
-      "TrackerReportReadTurnTests/consentDropReportsSecondReader()",
-      "TrackerWorkerTests/orderAcrossDecisions()",
-      "ViewDefaultExitTests/membersResolve()"
+      "ConsentTests/undecidedByDefault()"
     ]
   },
   "grantednotsent": {
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentPropertyTests/matchesModel()",
       "ConsentTests/deniedNeverDelivered()",
-      "ConsentTests/denyAfterGrant()",
       "ConsentTests/grantAfterDeny()",
       "ConsentTests/grantedDelivered()",
       "ConsentTests/heldThenGranted()",
@@ -858,14 +837,6 @@
       "ConsentTests/zeroLimit()"
     ]
   },
-  "statusdefaultgranted": {
-    "//Tests/TrackersTests:TrackersTests": [
-      "ConsentTests/decisions()",
-      "ConsentTests/initialStatuses()",
-      "ConsentTests/overflowReportedAtOnce()",
-      "ConsentTests/undecidedByDefault()"
-    ]
-  },
   "heldcountzero": {
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentPropertyTests/matchesModel()",
@@ -926,7 +897,6 @@
   "joinignoresstatuses": {
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentTests/deniedNeverDelivered()",
-      "ConsentTests/denyAfterGrant()",
       "ConsentTests/grantAfterDeny()",
       "ConsentTests/grantedDelivered()"
     ]
@@ -1974,6 +1944,51 @@
       "DeduplicationTests/trackDoesNotWaitForIdentity()",
       "DeduplicationTests/viewDefaultCopyBound()",
       "ViewDefaultExitTests/deduplicatedCopyAndSessions()"
+    ]
+  },
+  "denialnotcounted": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentWithdrawalTests/busyDestination()",
+      "ConsentWithdrawalTests/deniedAfterFinish()",
+      "ConsentWithdrawalTests/deniedBeforeDelivery()",
+      "ConsentWithdrawalTests/grantedAgain()",
+      "ConsentWithdrawalTests/heldThenGranted()",
+      "ConsentWithdrawalTests/nanTimes(seconds:range:)",
+      "ConsentWithdrawalTests/reportedOnce()",
+      "ConsentWithdrawalTests/twoConsents()"
+    ]
+  },
+  "grantcountsasdenial": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()"
+    ]
+  },
+  "permitnotstamped": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentWithdrawalTests/busyDestination()",
+      "ConsentWithdrawalTests/deniedAfterFinish()",
+      "ConsentWithdrawalTests/deniedBeforeDelivery()",
+      "ConsentWithdrawalTests/grantedAgain()",
+      "ConsentWithdrawalTests/heldThenGranted()",
+      "ConsentWithdrawalTests/nanTimes(seconds:range:)",
+      "ConsentWithdrawalTests/reportedOnce()",
+      "ConsentWithdrawalTests/twoConsents()"
+    ]
+  },
+  "permitignoresdecisions": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentWithdrawalTests/grantedAgain()",
+      "ConsentWithdrawalTests/heldThenGranted()"
+    ]
+  },
+  "withdrawalnotreported": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentWithdrawalTests/nanTimes(seconds:range:)",
+      "ConsentWithdrawalTests/reportedOnce()"
     ]
   }
 }

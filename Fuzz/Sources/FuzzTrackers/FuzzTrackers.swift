@@ -2,8 +2,10 @@
 // of choices tracks events of three categories on either, grants or denies a category, or
 // finishes a tracker. After every operation both trackers' workers are flushed; then the consent
 // holds as many records as the model, and the reports since the last operation are the model's
-// (in any order across the two trackers, whose workers run at once). At the end each tracker's
-// records are the model's, in order, and once the consent is gone no report is left over. Each
+// (in any order across the two trackers, whose workers run at once). At the end a delivery of
+// each tracker's records hands over the model's, in order, less those let through and then denied,
+// even if granted again, which it reports batch by batch; once the consent is gone no report is
+// left over. Each
 // event is its number, tracked that many seconds after 1970, and the hold's bound is small, so
 // overflows and ties are common.
 //
@@ -22,6 +24,7 @@
 // first, or only that once the tracker has finished.
 
 import AsyncQueues
+import Destinations
 import Foundation
 import FuzzSupport
 import Instrumentation
@@ -71,7 +74,8 @@ struct Model {
     var statuses: [ConsentCategory: ConsentStatus] = [:]
     /// Held records: number, category and tracker.
     var held: [(number: Int, category: ConsentCategory, tracker: Int)] = []
-    var delivered: [[Int]] = [[], []]
+    /// Each tracker's records let through, in order, and whether a denial has stopped them since.
+    var letThrough: [[(number: Int, category: ConsentCategory, isDenied: Bool)]] = [[], []]
     var finished: [Bool] = [false, false]
     /// What a reader of each category, started with the consent, should read.
     var categoryReads: [[ConsentStatus]] = categories.map { _ in [.undecided] }
@@ -112,7 +116,7 @@ struct Model {
         }
         switch statuses[category, default: .undecided] {
         case .granted:
-            delivered[tracker].append(number)
+            letThrough[tracker].append((number, category, false))
         case .denied:
             break
         case .undecided:
@@ -132,12 +136,20 @@ struct Model {
             allReads.append(ConsentDecision(category: category, status: status))
         }
         statuses[category] = status
+        if status == .denied {
+            // A finished tracker's too, as long as no destination has them.
+            for tracker in letThrough.indices {
+                for index in letThrough[tracker].indices where letThrough[tracker][index].category == category {
+                    letThrough[tracker][index].isDenied = true
+                }
+            }
+        }
         var reports: [ConsentDropReport] = []
         for tracker in finished.indices where !finished[tracker] {
             let decided = held.filter { $0.category == category && $0.tracker == tracker }.map(\.number)
             held.removeAll { $0.category == category && $0.tracker == tracker }
             if status == .granted {
-                delivered[tracker] += decided
+                letThrough[tracker] += decided.map { ($0, category, false) }
             } else if let range = Self.range(decided) {
                 reports.append(.denied(category: category, recordCount: decided.count, timestamps: range))
             }
@@ -152,6 +164,23 @@ struct Model {
         finished[tracker] = true
         guard let range = Self.range(dropped) else { return [] }
         return [.finishedUndecided(recordCount: dropped.count, timestamps: range)]
+    }
+
+    /// Delivers `tracker`'s records in batches of `batchSize`: the numbers a destination receives,
+    /// and the reports of those denied, one per batch and category.
+    func deliver(_ tracker: Int, batchSize: Int) -> (numbers: [Int], reports: [ConsentDropReport]) {
+        let records = letThrough[tracker]
+        var reports: [ConsentDropReport] = []
+        for start in stride(from: 0, to: records.count, by: batchSize) {
+            let batch = records[start ..< min(start + batchSize, records.count)]
+            for category in categories {
+                let denied = batch.filter { $0.isDenied && $0.category == category }.map(\.number)
+                if let range = Self.range(denied) {
+                    reports.append(.denied(category: category, recordCount: denied.count, timestamps: range))
+                }
+            }
+        }
+        return (records.filter { !$0.isDenied }.map(\.number), reports)
     }
 
     static func range(_ numbers: [Int]) -> ClosedRange<Date>? {
@@ -183,11 +212,19 @@ func blocking<Value: Sendable>(_ body: @escaping @Sendable () async -> Value) ->
     return result.value.withLock { $0! }
 }
 
-/// The numbers of `tracker`'s records, read until they end.
-func numbers(of tracker: Tracker) -> [Int] {
+/// The numbers of the records a delivery of `tracker`, which has finished, hands a destination, in
+/// the 20-record batches `batch()` makes.
+func deliveredNumbers(of tracker: Tracker) -> [Int] {
     blocking {
+        let destination = InMemoryDestination()
+        do {
+            // A second destination, so a record reported once per destination shows.
+            try await tracker.records.batch().deliver(to: destination, InMemoryDestination()).execute()
+        } catch {
+            check(false, "the delivery threw \(error)")
+        }
         var numbers: [Int] = []
-        for await record in tracker.records {
+        for record in destination.records {
             switch record.event {
             case let event as Viewed: numbers.append(event.number)
             case let event as AdClicked: numbers.append(event.number)
@@ -343,8 +380,11 @@ func run(_ input: inout FuzzInput, model: inout Model) -> AsyncQueue<ConsentDrop
         check(sameReports(actual, expected), "reported \(actual) at the end, model \(expected)")
     }
     for tracker in trackers.indices {
-        let actual = numbers(of: trackers[tracker])
-        check(actual == model.delivered[tracker], "tracker \(tracker) delivered \(actual), model \(model.delivered[tracker])")
+        let expected = model.deliver(tracker, batchSize: 20)
+        let actual = deliveredNumbers(of: trackers[tracker])
+        check(actual == expected.numbers, "tracker \(tracker) delivered \(actual), model \(expected.numbers)")
+        let actualReports = next(expected.reports.count, of: reports)
+        check(sameReports(actualReports, expected.reports), "reported \(actualReports) as tracker \(tracker) delivered, model \(expected.reports)")
     }
     for (index, reader) in categoryReaders.enumerated() {
         let actual = elements(of: reader)

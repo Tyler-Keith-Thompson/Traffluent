@@ -33,8 +33,15 @@ public import Events
 /// next launch. One the store drops for its own byte bound while held is reported by the store
 /// and still delivered if granted in this run, as a record a delivery has already read is.
 ///
-/// A category not given a status is undecided. Withdrawing consent is a denial: records the
-/// tracker had already let through when it was granted are still delivered.
+/// A category not given a status is undecided. Withdrawing consent is a denial, and it also stops
+/// the records let through while the category was granted that no destination has been handed yet:
+/// those waiting to be read, in a batch, or in a busy destination's buffer. A delivery leaves them
+/// out as it hands each destination its next batch, its store forgets them once every destination
+/// is past them, and ``dropReports`` counts each once, however many destinations there are.
+/// Granting the category again doesn't bring them back. A batch a destination is already receiving
+/// can't be recalled: the destination may finish sending it, retries included, after the denial.
+/// Code that reads a tracker's records itself, without `deliver(to:)`, gets every record let
+/// through and checks ``status(of:)`` before it sends one.
 ///
 /// Copies share one set of decisions and one hold. A decision returns at once, from any thread:
 /// it records the status, which ``status(of:)`` returns from then on, and queues the decision
@@ -81,10 +88,12 @@ public struct Consent: Sendable {
         gate.decide(categories, .granted)
     }
 
-    /// Denies `categories`: their held events are dropped, reported on ``dropReports``, and later
-    /// ones are not collected.
+    /// Denies `categories`: their held events and those let through but not yet handed to a
+    /// destination are dropped, reported on ``dropReports``, and later ones are not collected.
     ///
-    /// Returns at once, from any thread: each tracker's worker drops what it held.
+    /// Returns at once, from any thread: each tracker's worker drops what it held, and each
+    /// delivery drops the rest as it comes to them. A batch a destination is already receiving
+    /// isn't recalled.
     ///
     /// - Parameter categories: The categories the user refused.
     public func deny(_ categories: ConsentCategory...) {
@@ -119,8 +128,8 @@ public struct Consent: Sendable {
     /// ```
     ///
     /// A status is yielded as the decision is made, which is before the trackers' workers release
-    /// or drop what they held: records let through before a denial may still reach destinations
-    /// after it.
+    /// or drop what they held. After a denial, a destination is handed none of the category's
+    /// records, but may still be sending a batch it was already receiving.
     ///
     /// - Parameter category: The category to follow.
     /// - Returns: The category's statuses, starting with the current one.
@@ -156,13 +165,16 @@ public struct Consent: Sendable {
         gate.heldRecordCount
     }
 
-    /// A report of each drop of held or recovered records, in the order they happen.
+    /// A report of each drop of records held, recovered, or let through before a denial, in the
+    /// order they happen. The last are reported as a delivery comes to them, batch by batch, so
+    /// only while one runs.
     ///
     /// Reports wait until they are read. A record dropped for room is reported as it is
     /// dropped; while that report waits unread, later ones merge into it, one report counting
     /// them all across their timestamps. So the reports waiting unread hold at most one overflow
     /// report between any two others (denials and finished trackers), however many events
-    /// overflow. The sequence ends once the consent is gone and every report has been read.
+    /// overflow. The sequence ends once the consent is gone, with every tracker given it and
+    /// every record it let through that is still undelivered, and every report has been read.
     ///
     /// One task reads the reports at a time. The first iterator to read holds them until its
     /// iteration ends or it is released; a second reader meanwhile waits its turn, logging a

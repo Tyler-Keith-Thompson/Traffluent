@@ -1,6 +1,7 @@
 internal import AsyncQueues
 internal import DequeModule
 internal import Events
+internal import Foundation
 internal import Synchronization
 
 /// What a ``Consent`` shares between its copies and the trackers given it: each category's
@@ -19,7 +20,7 @@ final class ConsentGate: Sendable {
     }
 
     fileprivate struct State: Sendable {
-        var statuses: [ConsentCategory: ConsentStatus]
+        var decisions: ConsentDecisions
         /// The intake of each tracker given this consent, by membership.
         var intakes: [Int: AsyncStream<Intake.Entry>.Continuation] = [:]
         var nextMember = 0
@@ -87,7 +88,7 @@ final class ConsentGate: Sendable {
     let dropReports = AsyncQueue<ConsentDropReport>(name: "a consent's drop reports", buffering: .init(adding: ConsentDropReport.add(_:to:)))
 
     init(statuses: [ConsentCategory: ConsentStatus], heldRecordLimit: Int) {
-        state = Mutex(State(statuses: statuses))
+        state = Mutex(State(decisions: ConsentDecisions(statuses: statuses)))
         self.heldRecordLimit = heldRecordLimit
     }
 
@@ -103,7 +104,7 @@ final class ConsentGate: Sendable {
     }
 
     func status(of category: ConsentCategory) -> ConsentStatus {
-        state.withLock { $0.statuses[category, default: .undecided] }
+        state.withLock { $0.decisions.status(of: category) }
     }
 
     var heldRecordCount: Int {
@@ -118,12 +119,10 @@ final class ConsentGate: Sendable {
             // Sorted by name, so a reader of every category sees one decision's changes in an
             // order that doesn't hang on a set's.
             let changes = decided
-                .filter { state.statuses[$0, default: .undecided] != status }
+                .filter { state.decisions.status(of: $0) != status }
                 .sorted { $0.name < $1.name }
                 .map { ConsentDecision(category: $0, status: status) }
-            for category in decided {
-                state.statuses[category] = status
-            }
+            state.decisions.decide(decided, status)
             // Under the lock, so every intake and reader gets the decisions in one order, and a
             // tracker joining or a reader starting gets either the status or the decision, never
             // neither.
@@ -173,7 +172,7 @@ final class ConsentGate: Sendable {
     /// its stream ends; once every tracker has finished, ends its stream instead.
     private func observe(_ observer: Observer, startingWith current: ([ConsentCategory: ConsentStatus]) -> [ConsentDecision]) {
         let ended = state.withLock { state in
-            observer.yield(current(state.statuses))
+            observer.yield(current(state.decisions.statuses))
             guard !state.trackersFinished else { return true }
             let id = state.nextObserver
             state.nextObserver += 1
@@ -198,14 +197,14 @@ final class ConsentGate: Sendable {
 
     /// Makes `intake` receive every decision from now on.
     ///
-    /// - Returns: The membership, holding the statuses decided so far.
+    /// - Returns: The membership, holding the decisions made so far.
     func join(_ intake: AsyncStream<Intake.Entry>.Continuation) -> Membership {
         state.withLock { state in
             let id = state.nextMember
             state.nextMember += 1
             state.intakes[id] = intake
             state.trackersFinished = false
-            return Membership(gate: self, id: id, statuses: state.statuses)
+            return Membership(gate: self, id: id, decisions: state.decisions)
         }
     }
 }
@@ -215,8 +214,14 @@ extension ConsentGate {
     struct Membership: Sendable {
         let gate: ConsentGate
         let id: Int
-        /// The statuses decided when the tracker joined.
-        let statuses: [ConsentCategory: ConsentStatus]
+        /// The decisions made when the tracker joined.
+        let decisions: ConsentDecisions
+
+        /// The leave to deliver a record of `category` let through after `decisions`, revoked by
+        /// any denial of it they don't count.
+        func permit(for category: ConsentCategory, after decisions: ConsentDecisions) -> DeliveryPermit {
+            DeliveryPermit(gate: gate, denialCount: decisions.denialCounts[category, default: 0])
+        }
 
         /// Holds `record`, returning the record dropped for room, if any: the oldest held in
         /// memory only, which may be `record` itself.
@@ -295,6 +300,22 @@ extension ConsentGate {
                 return true
             }
             return taken
+        }
+    }
+}
+
+extension ConsentGate: DeliveryGate {
+    var denialCounts: [ConsentCategory: Int] {
+        state.withLock { $0.decisions.denialCounts }
+    }
+
+    func reportDenied(_ records: [(category: ConsentCategory, timestamp: Date)]) {
+        var denied = DroppedRecordsByCategory()
+        for record in records {
+            denied.add(record.category, trackedAt: record.timestamp)
+        }
+        for report in denied.reports {
+            dropReports.enqueue(report)
         }
     }
 }

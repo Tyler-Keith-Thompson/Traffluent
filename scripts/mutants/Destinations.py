@@ -33,10 +33,12 @@
 #   way, and no test can make it go this one; FinishTests' cancellation and failure tests pin the
 #   behaviour itself.
 
-TESTS = ["DestinationsTests"]
+# TrackersTests and PersistenceTests reach BatchConsent, which takes a tracker's consent and a store.
+TESTS = ["DestinationsTests", "TrackersTests", "PersistenceTests"]
 
 C = "ConsoleDestination.swift"
 D = "Deliver.swift"
+BC = "BatchConsent.swift"
 U = "DestinationBuffer.swift"
 B = "Batch.swift"
 M = "InMemoryDestination.swift"
@@ -56,7 +58,7 @@ MUTANTS = [
     Mutant("bufferlimitzeroallowed", D, "batchBufferLimit >= 1", "batchBufferLimit >= 0"),
     Mutant("bufferonemore", U, ".bufferingNewest(limit)", ".bufferingNewest(limit + 1)"),
     Mutant("firstdestinationonly", D, "for buffer in buffers { buffer.yield(outgoing) }", "buffers.first?.yield(outgoing)", mode="stmt"),
-    Mutant("nodelivery", U, "await destination.receive(delivery.batch)", "", mode="stmt"),
+    Mutant("nodelivery", U, "await destination.receive(permitted)", "", mode="stmt"),
     Mutant("buffersneverfinish", D, "for buffer in buffers { buffer.finish() }", "", mode="stmt"),
     # A full buffer's drop: reported with its destination, records and timestamps (TRAF-66).
     Mutant("dropnotreported", U, "reporter.report(report)", "", mode="stmt"),
@@ -131,6 +133,15 @@ MUTANTS = [
     # when the sequence ends uncancelled, and passed on by every modifier.
     Mutant("finishnevercalled", U, "await destination.finish()", "", mode="stmt"),
     Mutant("finishedeachbatch", U, "delivery.acknowledgement?.received()", "delivery.acknowledgement?.received(); await destination.finish()", mode="stmt"),
-    Mutant("finishedbeforewaitingbatches", U, "await destination.receive(delivery.batch)", "if state.withLock({ $0.sequenceEnded }) { await destination.finish() }; await destination.receive(delivery.batch)", mode="stmt"),
+    Mutant("finishedbeforewaitingbatches", U, "await destination.receive(permitted)", "if state.withLock({ $0.sequenceEnded }) { await destination.finish() }; await destination.receive(permitted)", mode="stmt"),
     Mutant("finishnotforwarded", "TransformingDestination.swift", "await base.finish()", "", mode="stmt"),
+    # Records denied since their consent let them through (TRAF-194): handed over all the same,
+    # read back all the same, reported once per destination, judged by another consent, or their
+    # permit left on the records a destination keeps.
+    Mutant("withdrawnhandedover", D, "!revoked.contains($0.offset)", "true"),
+    Mutant("withdrawnreadback", U, "!revoked.contains(stored.offset)", "true"),
+    Mutant("emptybatchhandedover", U, "!permitted.isEmpty", "true"),
+    Mutant("withdrawnreportedtwice", BC, "reported.insert($0.offset).inserted", "reported.insert($0.offset).inserted || true"),
+    Mutant("consentsmerged", BC, "$0.gate === permit.gate", "true"),
+    Mutant("permitkept", D, "record.deliveryPermit = nil", "", mode="stmt"),
 ]

@@ -75,10 +75,10 @@ private struct MigratingFromAnalyticsSwiftExamplesTests {
         #expect(record.context[StoreRegionKey.self] == expected)
     }
 
-    @Test("Denying analytics stops collecting its events, and keeps those delivered before")
+    @Test("Denying analytics stops its events, those not yet delivered included, until it is granted again")
     func consentDenied() async throws {
         let memory = InMemoryDestination()
-        let expected = [1]
+        let expected = [3]
 
         let consent = Consent([.analytics: .granted])  // the decisions the app saved
         let tracker = Tracker(consent: consent, enrichers: [.sessions()])
@@ -87,6 +87,8 @@ private struct MigratingFromAnalyticsSwiftExamplesTests {
         await tracker.flush()
         consent.deny(.analytics)  // the user opts out: analytics events are no longer collected
         tracker.track(ProductAdded(sku: "canvas-tote", quantity: 2))
+        consent.grant(.analytics)
+        tracker.track(ProductAdded(sku: "canvas-tote", quantity: 3))
         await tracker.finish()
         try await delivery.execute()
 

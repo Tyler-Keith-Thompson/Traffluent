@@ -101,7 +101,12 @@ final class DestinationBuffer: Sendable {
     func run() async {
         for await delivery in deliveries {
             state.withLock { $0.waitingCount -= 1 }
-            await destination.receive(delivery.batch)
+            // Checked here, as late as it can be, so a denial also stops what waited in a batch or
+            // in this buffer. What it leaves out counts as received, so its store forgets it.
+            let permitted = delivery.permittedRecords()
+            if !permitted.isEmpty {
+                await destination.receive(permitted)
+            }
             // A receive that returned because the delivery was cancelled may not have delivered
             // the batch, so its store keeps the records.
             guard !Task.isCancelled else { return }
@@ -167,6 +172,8 @@ final class DestinationBuffer: Sendable {
 struct DroppedBatch: Sendable {
     /// A record of the batch a store keeps, less what the store keeps of it.
     struct StoredRecord: Sendable {
+        /// The record's place in the batch, which its permit is kept by.
+        let offset: Int
         let tag: DeliveryTag
         let isRedelivered: Bool
         let revealsSensitiveValues: Bool
@@ -178,9 +185,10 @@ struct DroppedBatch: Sendable {
     /// One dropped batch's records as read back.
     struct ReadBatch {
         /// The records its stores returned, in batch order, as they were when the buffer dropped
-        /// them.
+        /// them, less those denied since they were let through.
         var records: [EventRecord] = []
-        /// Their positions, by the identity of the store keeping them.
+        /// The positions of the records read back, denied ones included so their store forgets
+        /// them, by the identity of the store keeping them.
         var kept: [ObjectIdentifier: Set<UInt64>] = [:]
     }
 
@@ -188,16 +196,19 @@ struct DroppedBatch: Sendable {
     let records: [StoredRecord]
     /// The acknowledgement the batch counts towards.
     let acknowledgement: BatchAcknowledgement
+    /// The permits of the batch's records, or `nil` when no consent gated any.
+    let consent: BatchConsent?
 
     /// `delivery`, dropped, or `nil` when no store keeps any of its records.
     init?(_ delivery: OutgoingBatch) {
         guard let acknowledgement = delivery.acknowledgement else { return nil }
-        records = delivery.batch.compactMap { record in
+        records = delivery.batch.enumerated().compactMap { offset, record in
             record.deliveryTag.map { tag in
-                StoredRecord(tag: tag, isRedelivered: record.isRedelivered, revealsSensitiveValues: record.revealsSensitiveValues, context: record.context)
+                StoredRecord(offset: offset, tag: tag, isRedelivered: record.isRedelivered, revealsSensitiveValues: record.revealsSensitiveValues, context: record.context)
             }
         }
         self.acknowledgement = acknowledgement
+        consent = delivery.consent
     }
 
     /// The batch's records its stores still keep, read back with one read per store.
@@ -210,15 +221,18 @@ struct DroppedBatch: Sendable {
             }
             returned[ObjectIdentifier(store.acknowledger)] = Dictionary(tagged) { first, _ in first }
         }
+        // After the read, so a denial made during it counts.
+        let revoked = consent?.revokedOffsets() ?? []
         var read = ReadBatch()
         for stored in records {
             let store = ObjectIdentifier(stored.tag.acknowledger)
             guard var record = returned[store]?[stored.tag.position] else { continue }
+            read.kept[store, default: []].insert(stored.tag.position)
+            guard !revoked.contains(stored.offset) else { continue }
             record.isRedelivered = stored.isRedelivered
             record.revealsSensitiveValues = stored.revealsSensitiveValues
             record.context = stored.context
             read.records.append(record)
-            read.kept[store, default: []].insert(stored.tag.position)
         }
         return read
     }

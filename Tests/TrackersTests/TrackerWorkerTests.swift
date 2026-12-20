@@ -136,7 +136,7 @@ struct TrackerWorkerTests {
     }
 
     @Test("Tracks and decisions are handled in the order they were made, whatever the worker was doing meanwhile")
-    func orderAcrossDecisions() async throws {
+    func orderAcrossDecisions() async {
         let gate = Gate()
         let consent = Consent()
         let sut = Tracker(consent: consent, enrichers: [Enricher { _ in gate.wait() }])
@@ -156,7 +156,10 @@ struct TrackerWorkerTests {
         sut.track(AdClicked(number: 6))
         gate.open()
         await sut.finish()
-        try await sut.records.batch(strategy: .count(10)).deliver(to: recorder).execute()
+        // Read without a delivery, which would leave out 1 and 3, denied since.
+        for await record in sut.records {
+            await recorder.receive([record])
+        }
 
         #expect(recorder.numbers == expected)
     }

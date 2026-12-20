@@ -1,4 +1,4 @@
-// The example of the "Consent Gating" article
+// The examples of the "Consent Gating" article
 // (Sources/Traffluent/Traffluent.docc/ConsentGating.md), verbatim, so the article cannot drift from
 // the code.
 
@@ -34,6 +34,22 @@ private struct ConsentGatingExamplesTests {
         try await delivery.execute()
 
         #expect(consent.heldRecordCount == 0)
+    }
+
+    @Test("Withdrawing consent")
+    func withdrawingConsent() async throws {
+        let consent = Consent([.analytics: .granted, .advertising: .granted])
+        let tracker = Tracker(consent: consent)
+        let destination = InMemoryDestination()
+        tracker.track(SignedUp(plan: "pro"))
+        tracker.track(AdClicked(campaign: "spring"))
+        consent.deny(.advertising)  // the user opts out before anything is sent
+        await tracker.finish()
+        try await tracker.records.batch().deliver(to: destination).execute()
+        // destination received the SignedUp, and not the AdClicked
+
+        #expect(destination.records.count == 1)
+        #expect(destination.events(of: SignedUp.self).map(\.plan) == ["pro"])
     }
 
     @Test("Following decisions")

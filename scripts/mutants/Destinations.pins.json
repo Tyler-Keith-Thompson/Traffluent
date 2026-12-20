@@ -1,4 +1,77 @@
 {
+  "nodelivery": {
+    "//Tests/DestinationsTests:DestinationsTests": [
+      "AcceptingPropertyTests/filteredBatches()",
+      "AcceptingTests/acceptsOnlyItsCategories()",
+      "AcceptingTests/finishForwarded()",
+      "AcceptingTests/nested()",
+      "AcceptingTests/noEmptyBatch()",
+      "AcceptingTests/perDestination()",
+      "AcceptingTests/undeclaredReceivesEverything()",
+      "BufferDropReportTests/onePerDestination()",
+      "DeliverArgumentTests/limitOfOne()",
+      "DeliverPropertyTests/countChunks()",
+      "DeliverPropertyTests/dropsAndReadBack()",
+      "DeliverTests/countStrategy()",
+      "DeliverTests/defaultBufferLimit()",
+      "DeliverTests/defaultCount()",
+      "DeliverTests/defaultInterval()",
+      "DeliverTests/defaultTwenty()",
+      "DeliverTests/dropReported()",
+      "DeliverTests/droppedBatchesBounded()",
+      "DeliverTests/dropsOldestBatch()",
+      "DeliverTests/executeAfterCancel()",
+      "DeliverTests/executeAgain()",
+      "DeliverTests/fanOut()",
+      "DeliverTests/lazy()",
+      "DeliverTests/nanTimes(seconds:)",
+      "DeliverTests/oneEvent()",
+      "DeliverTests/readBackKeepsContext()",
+      "DeliverTests/readBackOtherStoreIgnored()",
+      "DeliverTests/storeWithoutReadBack()",
+      "DeliverTests/stuckDestination()",
+      "DeliverTests/timeStrategy()",
+      "DeliveryReadTurnTests/cancelledWaiterLeavesHolder()",
+      "DeliveryReadTurnTests/secondReaderWaitsItsTurn()",
+      "DeliveryTests/runStarts()",
+      "DroppingCallSiteTests/dropped()",
+      "DroppingCallSiteTests/finishForwarded()",
+      "DroppingCallSiteTests/keptByDefault()",
+      "DroppingCallSiteTests/otherDestinationsKeepIt()",
+      "EnrichedPropertyTests/enrichedBatches()",
+      "EnrichedTests/addedRecordsLeftOut()",
+      "EnrichedTests/enrichedAndSibling()",
+      "EnrichedTests/enrichedTwice()",
+      "EnrichedTests/finishForwarded()",
+      "EnrichedTests/oncePerRecord()",
+      "EnrichedTests/overridesTrackersValue()",
+      "EnrichedTests/setsNothing()",
+      "EnrichedTests/withAccepting()",
+      "EnrichedTests/withRedaction()",
+      "FinishPropertyTests/batchesThenFinish()",
+      "FinishTests/defaultFinish()",
+      "FinishTests/executeAgain()",
+      "FinishTests/failedSequence()",
+      "FinishTests/finishWaitsForReceive()",
+      "FinishTests/finishedAfterLastBatch()",
+      "FinishTests/newDeliveryAfterCancel()",
+      "FinishTests/pendingRecordsBeforeFinish()",
+      "FinishTests/severalDestinations()",
+      "FinishTests/slowDestinationFinishedLast()",
+      "InMemoryDestinationTests/acrossBatches()",
+      "InMemoryDestinationTests/belowCapacity(capacity:tracked:)",
+      "InMemoryDestinationTests/concurrent()",
+      "InMemoryDestinationTests/deliveries()",
+      "InMemoryDestinationTests/order()",
+      "InMemoryDestinationTests/pastCapacity()",
+      "InMemoryDestinationTests/typed()",
+      "RedactingSensitiveValuesTests/copyStaysRedacted()",
+      "RedactingSensitiveValuesTests/finishForwarded()",
+      "RedactingSensitiveValuesTests/otherDestinationsReveal()",
+      "RedactingSensitiveValuesTests/redacted()",
+      "RedactingSensitiveValuesTests/revealedByDefault()"
+    ]
+  },
   "buffersneverfinish": {
     "//Tests/DestinationsTests:DestinationsTests": [
       "AcceptingTests/finishForwarded()",
@@ -76,6 +149,43 @@
       "DroppingCallSiteTests/finishForwarded()",
       "EnrichedTests/finishForwarded()",
       "RedactingSensitiveValuesTests/finishForwarded()"
+    ]
+  },
+  "withdrawnhandedover": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentPropertyTests/matchesModel()",
+      "ConsentWithdrawalTests/busyDestination()",
+      "ConsentWithdrawalTests/deniedAfterFinish()",
+      "ConsentWithdrawalTests/deniedBeforeDelivery()",
+      "ConsentWithdrawalTests/grantedAgain()",
+      "ConsentWithdrawalTests/heldThenGranted()",
+      "ConsentWithdrawalTests/reportedOnce()",
+      "ConsentWithdrawalTests/twoConsents()"
+    ]
+  },
+  "withdrawnreadback": {
+    "//Tests/PersistenceTests:PersistenceTests": [
+      "RecordStoreConsentWithdrawalTests/readBack(kind:)"
+    ]
+  },
+  "emptybatchhandedover": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentWithdrawalTests/busyDestination()"
+    ]
+  },
+  "withdrawnreportedtwice": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentWithdrawalTests/reportedOnce()"
+    ]
+  },
+  "consentsmerged": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentWithdrawalTests/twoConsents()"
+    ]
+  },
+  "permitkept": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentWithdrawalTests/destinationKeepsNoConsent()"
     ]
   }
 }

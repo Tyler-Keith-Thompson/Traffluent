@@ -4,15 +4,28 @@ internal import Foundation
 /// How many records were dropped, and the range of times they were tracked in.
 struct DroppedRecords: Sendable {
     var count = 0
-    /// `nil` while none was dropped.
-    var timestamps: ClosedRange<Date>?
+    /// The range of the times that are numbers, or `nil` while there is none.
+    private var times: ClosedRange<Date>?
+
+    /// The range the records were tracked in, or `nil` while none was dropped. It leaves out a NaN
+    /// time (a caller's clock), and is the epoch when every time was one, as a batch's is.
+    var timestamps: ClosedRange<Date>? {
+        guard count > 0 else { return nil }
+        return times ?? Date(timeIntervalSince1970: 0) ... Date(timeIntervalSince1970: 0)
+    }
 
     mutating func add(_ record: EventRecord) {
+        add(trackedAt: record.timestamp)
+    }
+
+    mutating func add(trackedAt timestamp: Date) {
         count += 1
+        // NaN compares false both ways, so a range bounded by one traps.
+        guard !timestamp.timeIntervalSince1970.isNaN else { return }
         // min and max rather than first and last: a tracker's clock is the caller's, and needn't
         // move forwards.
-        timestamps = timestamps.map { min($0.lowerBound, record.timestamp) ... max($0.upperBound, record.timestamp) }
-            ?? record.timestamp ... record.timestamp
+        times = times.map { min($0.lowerBound, timestamp) ... max($0.upperBound, timestamp) }
+            ?? timestamp ... timestamp
     }
 }
 
@@ -22,11 +35,14 @@ struct DroppedRecordsByCategory: Sendable {
     private var dropped: [ConsentCategory: DroppedRecords] = [:]
 
     mutating func add(_ record: EventRecord) {
-        let category = record.consentCategory
+        add(record.consentCategory, trackedAt: record.timestamp)
+    }
+
+    mutating func add(_ category: ConsentCategory, trackedAt timestamp: Date) {
         if dropped[category] == nil {
             categories.append(category)
         }
-        dropped[category, default: DroppedRecords()].add(record)
+        dropped[category, default: DroppedRecords()].add(trackedAt: timestamp)
     }
 
     /// A ``ConsentDropReport/denied(category:recordCount:timestamps:)`` per category.
