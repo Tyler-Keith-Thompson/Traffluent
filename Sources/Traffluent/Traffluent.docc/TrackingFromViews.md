@@ -63,6 +63,13 @@ is applied as the call site:
 Apply `trackScreen(_:)` where the screen's view is placed, as above. A view's own `@Environment`
 reads the environment around the view, which the modifiers in its own body don't change.
 
+Where UIKit hosts a view, `trackOnAppear(_:)` and `trackScreen(_:)` wait until the view is in its
+window before they track, so a view that a `NavigationStack` pushes tracks through that window's
+tracker. A view that `if` or `switch` swaps in tracks as soon as it appears. In tests, show views in
+a window of the app's scene (`UIWindow(windowScene:)`). A window made without a scene, like the one
+ViewInspector's `ViewHosting` makes, never lays out a view swapped in after it shows. That view
+never joins the window, so it is never tracked.
+
 ### UIKit
 
 In UIKit (module ``/UIKitTracking``: iOS, iPadOS, tvOS, visionOS and Mac Catalyst), the tracker is
