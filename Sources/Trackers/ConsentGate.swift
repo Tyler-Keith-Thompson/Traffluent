@@ -83,6 +83,8 @@ final class ConsentGate: Sendable {
     // A Mutex rather than an actor: a decision, a tracker joining and each worker take it
     // synchronously and briefly, and nothing waits or writes to a store while holding it.
     private let state: Mutex<State>
+    /// What the readers' streams are still to be sent, added under the lock and sent outside it.
+    private let outbox = Outbox()
     private let heldRecordLimit: Int
     // The queue alone, not the gate, so the reports end once the consent is gone.
     let dropReports = AsyncQueue<ConsentDropReport>(name: "a consent's drop reports", buffering: .init(adding: ConsentDropReport.add(_:to:)))
@@ -98,9 +100,11 @@ final class ConsentGate: Sendable {
             defer { state.observers = [:] }
             return state.observers.values
         }
+        // Through the outbox: a decision's thread may still be sending from it.
         for observer in observers {
-            observer.finish()
+            outbox.add { observer.finish() }
         }
+        outbox.send()
     }
 
     func status(of category: ConsentCategory) -> ConsentStatus {
@@ -125,14 +129,16 @@ final class ConsentGate: Sendable {
             state.decisions.decide(decided, status)
             // Under the lock, so every intake and reader gets the decisions in one order, and a
             // tracker joining or a reader starting gets either the status or the decision, never
-            // neither.
+            // neither. A reader's are only added to the outbox here: see Outbox. An intake has no
+            // termination handler, so yielding to it here waits for nothing that needs the lock.
             for intake in state.intakes.values {
                 intake.yield(.decide(decided, status))
             }
             for observer in state.observers.values {
-                observer.yield(changes)
+                outbox.add { observer.yield(changes) }
             }
         }
+        outbox.send()
     }
 
     /// A stream of `category`'s status now, then each change to it.
@@ -171,9 +177,13 @@ final class ConsentGate: Sendable {
     /// Yields `current`'s decisions to `observer`, then registers it for each later change until
     /// its stream ends; once every tracker has finished, ends its stream instead.
     private func observe(_ observer: Observer, startingWith current: ([ConsentCategory: ConsentStatus]) -> [ConsentDecision]) {
-        let ended = state.withLock { state in
-            observer.yield(current(state.decisions.statuses))
-            guard !state.trackersFinished else { return true }
+        state.withLock { state in
+            let decisions = current(state.decisions.statuses)
+            outbox.add { observer.yield(decisions) }
+            guard !state.trackersFinished else {
+                outbox.add { observer.finish() }
+                return
+            }
             let id = state.nextObserver
             state.nextObserver += 1
             state.observers[id] = observer
@@ -182,12 +192,8 @@ final class ConsentGate: Sendable {
             observer.onTermination { [weak self] in
                 self?.stopObserving(id)
             }
-            return false
         }
-        // Outside the lock: finishing a stream runs its termination handler, which takes it.
-        if ended {
-            observer.finish()
-        }
+        outbox.send()
     }
 
     /// Forgets the reader registered as `id`, whose stream ended.
@@ -238,17 +244,16 @@ extension ConsentGate {
         /// keeps stays there for a later launch; one held in memory only is dropped and
         /// reported. The last tracker to leave ends every reader's stream of the decisions.
         func leave() {
-            let ended = gate.state.withLock { state -> [Observer] in
+            gate.state.withLock { state in
                 _ = state.intakes.removeValue(forKey: id)
-                guard state.intakes.isEmpty else { return [] }
+                guard state.intakes.isEmpty else { return }
                 state.trackersFinished = true
-                defer { state.observers = [:] }
-                return Array(state.observers.values)
+                for observer in state.observers.values {
+                    gate.outbox.add { observer.finish() }
+                }
+                state.observers = [:]
             }
-            // Outside the lock: finishing a stream runs its termination handler, which takes it.
-            for observer in ended {
-                observer.finish()
-            }
+            gate.outbox.send()
             var dropped = DroppedRecords()
             let released = gate.take(from: id) { _ in true }
             for record in released where record.deliveryTag == nil {

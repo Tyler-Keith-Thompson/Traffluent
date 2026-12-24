@@ -1114,6 +1114,49 @@
       "ConsentDecisionTests/otherCategoryYieldsNothing()"
     ]
   },
+  "readerstartsblank": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionPropertyTests/matchesModel()",
+      "ConsentDecisionTests/decisionsOfSeveralCategories()",
+      "ConsentDecisionTests/decisionsStartWithDecided()",
+      "ConsentDecisionTests/endsWithConsent()",
+      "ConsentDecisionTests/endsWithLastTracker()",
+      "ConsentDecisionTests/grantThenDeny()",
+      "ConsentDecisionTests/independentReaders()",
+      "ConsentDecisionTests/laterReaderStartsAtLaterStatus()",
+      "ConsentDecisionTests/otherCategoryYieldsNothing()",
+      "ConsentDecisionTests/repeatedDecisionYieldsNothing()",
+      "ConsentDecisionTests/startsUndecided()",
+      "ConsentDecisionTests/startsWithCurrentStatus()",
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ConsentDecisionTests/trackerJoiningAfterFinish()",
+      "ReaderCancellationTests/concurrentDecisionsInOneOrder()",
+      "ReaderCancellationTests/decisionDuringYield()",
+      "ReaderCancellationTests/finishDuringYield()",
+      "ReaderCancellationTests/startedDuringDecision()"
+    ]
+  },
+  "sessionnotsent": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ReaderCancellationTests/cancelledDuringSessions()",
+      "ReaderCancellationTests/sessionsUnlockedDuringYield()"
+    ]
+  },
+  "sendsconcurrently": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ReaderCancellationTests/concurrentDecisionsInOneOrder()"
+    ]
+  },
+  "sendsnewestfirst": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ConsentDecisionTests/streamAfterTrackersFinished()",
+      "ReaderCancellationTests/concurrentDecisionsInOneOrder()",
+      "ReaderCancellationTests/decisionDuringYield()",
+      "ReaderCancellationTests/finishDuringYield()",
+      "TrackerEndSessionTests/otherSessionStaysCurrent()",
+      "TrackerSessionsTests/streamAfterFinish()"
+    ]
+  },
   "streamcountzero": {
     "//Tests/TrackersTests:TrackersTests": [
       "ConsentDecisionTests/cancelledReaderForgotten()",

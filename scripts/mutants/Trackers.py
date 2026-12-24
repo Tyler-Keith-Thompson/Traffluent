@@ -31,6 +31,7 @@ Z = "Int+SaturatingAdd.swift"
 SO = "SessionObservers.swift"
 DD = "Deduplication.swift"
 CD = "ConsentDecisions.swift"
+OB = "Outbox.swift"
 
 # Consent mutants that only a store can catch (a recovered record's gating, a store forgetting what
 # the hold drops) are in Persistence.py, whose suites have stores.
@@ -217,7 +218,7 @@ MUTANTS = [
     # Following decisions (TRAF-185): Consent.statuses(of:) and decisions().
     Mutant("unchangeddecisionyields", G, "state.decisions.status(of: $0) != status", "true"),
     Mutant("changesreversed", G, "$0.name < $1.name", "$0.name > $1.name"),
-    Mutant("decisionnotobserved", G, "observer.yield(changes)", "", mode="stmt"),
+    Mutant("decisionnotobserved", G, "outbox.add { observer.yield(changes) }", "", mode="stmt"),
     Mutant("readerstartsundecided", G, "statuses[category, default: .undecided]", ".undecided"),
     Mutant("decisionsincludeundecided", G, "$0.value != .undecided", "true"),
     Mutant("decisionsreversed", G, "$0.key.name < $1.key.name", "$0.key.name > $1.key.name"),
@@ -231,6 +232,14 @@ MUTANTS = [
     Mutant("leavedoesntendreaders", G, "observer.finish()", "", mode="stmt", nth=2),
     Mutant("deinitdoesntendreaders", G, "observer.finish()", "", mode="stmt", nth=0),
     Mutant("readersseeothercategories", G, "decision.category == category", "true"),
+    # Yielding outside the lock, in order (TRAF-198): ReaderCancellationTests.
+    Mutant("decisionyieldedlocked", G, "outbox.add { observer.yield(changes) }", "observer.yield(changes)", mode="stmt"),
+    Mutant("readerstartsblank", G, "observer.yield(decisions)", "", mode="stmt"),
+    Mutant("decisionnotsent", G, "outbox.send()", "", mode="stmt", nth=1),
+    Mutant("sessionnotsent", SO, "outbox.send()", "", mode="stmt", nth=1),
+    Mutant("sendsconcurrently", OB, "!state.isSending", "true"),
+    Mutant("sendsonce", OB, "state.isSending = false", "", mode="stmt"),
+    Mutant("sendsnewestfirst", OB, "state.pending.popFirst()", "state.pending.popLast()"),
     Mutant("streamcountzero", G, "$0.observers.count", "0"),
     Mutant("countdoubled", D, "count += 1", "count += 2", mode="stmt"),
     Mutant("lowerboundfirst", D, "min($0.lowerBound, timestamp)", "$0.lowerBound"),
@@ -348,11 +357,12 @@ MUTANTS = [
     Mutant("readersshareid", SO, "state.nextObserver += 1", "", mode="stmt"),
     Mutant("readernotregistered", SO, "state.observers[id] = continuation", "", mode="stmt"),
     Mutant("sessionreadernotforgotten", SO, "self?.stopObserving(id)", "", mode="stmt"),
-    Mutant("sessionnotyielded", SO, "observer.yield(session)", "", mode="stmt"),
+    Mutant("sessionnotyielded", SO, "outbox.add { observer.yield(session) }", "", mode="stmt"),
+    Mutant("sessionyieldedlocked", SO, "outbox.add { observer.yield(session) }", "observer.yield(session)", mode="stmt"),
     Mutant("currentnotkept", SO, "state.current = session", "", mode="stmt"),
     Mutant("endnotremembered", SO, "state.ended = true", "", mode="stmt"),
     Mutant("readersnotended", SO, "observer.finish()", "", mode="stmt"),
-    Mutant("latereadernotended", SO, "            continuation.finish()", "", mode="stmt"),
+    Mutant("latereadernotended", SO, "continuation.finish()", "", mode="stmt"),
     Mutant("sessionreadercountzero", SO, "$0.observers.count", "0"),
     # Ending a session (TRAF-196), with an enricher that keeps sessions made by the tests.
     Mutant("endsessioncontextignored", T, "ServiceContext.current ?? .topLevel", "ServiceContext.topLevel", nth=0),

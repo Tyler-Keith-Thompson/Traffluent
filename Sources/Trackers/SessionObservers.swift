@@ -22,17 +22,22 @@ final class SessionObservers: Sendable {
     // suspend between records. It is also what lets a reader take the current session and register
     // in one section, so a session reached as a reader starts is neither lost nor yielded twice.
     private let state = Mutex(State())
+    /// What the readers' streams are still to be sent, added under the lock and sent outside it.
+    private let outbox = Outbox()
 
     /// A stream of the current session's identifier, if any, then each new session's.
     func stream() -> AsyncStream<UUID> {
         // Unbounded: only new sessions fill it, a handful a run, and a bounded buffer would drop
         // one a reader must see.
         let (stream, continuation) = AsyncStream.makeStream(of: UUID.self)
-        let ended = state.withLock { state in
+        state.withLock { state in
             if let current = state.current {
-                continuation.yield(current)
+                outbox.add { continuation.yield(current) }
             }
-            guard !state.ended else { return true }
+            guard !state.ended else {
+                outbox.add { continuation.finish() }
+                return
+            }
             let id = state.nextObserver
             state.nextObserver += 1
             state.observers[id] = continuation
@@ -41,12 +46,8 @@ final class SessionObservers: Sendable {
             continuation.onTermination = { [weak self] _ in
                 self?.stopObserving(id)
             }
-            return false
         }
-        // Outside the lock: finishing a stream runs its termination handler, which takes it.
-        if ended {
-            continuation.finish()
-        }
+        outbox.send()
         return stream
     }
 
@@ -56,11 +57,12 @@ final class SessionObservers: Sendable {
     func reach(_ session: UUID) {
         state.withLock { state in
             state.current = session
-            // Under the lock, so a reader starting now gets either the snapshot or the yield.
+            // Added under the lock, so a reader starting now gets either the snapshot or the yield.
             for observer in state.observers.values {
-                observer.yield(session)
+                outbox.add { observer.yield(session) }
             }
         }
+        outbox.send()
     }
 
     /// Leaves no current session if it is `session`, which the app ended, so a reader starting
@@ -74,15 +76,14 @@ final class SessionObservers: Sendable {
 
     /// Ends every reader's stream, and those of readers to come after the current session.
     func finish() {
-        let ended = state.withLock { state in
+        state.withLock { state in
             state.ended = true
-            defer { state.observers = [:] }
-            return Array(state.observers.values)
+            for observer in state.observers.values {
+                outbox.add { observer.finish() }
+            }
+            state.observers = [:]
         }
-        // Outside the lock: finishing a stream runs its termination handler, which takes it.
-        for observer in ended {
-            observer.finish()
-        }
+        outbox.send()
     }
 
     /// How many readers' streams are open.
