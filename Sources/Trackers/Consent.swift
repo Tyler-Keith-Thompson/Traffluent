@@ -38,8 +38,10 @@ public import Events
 /// those waiting to be read, in a batch, or in a busy destination's buffer. A delivery leaves them
 /// out as it hands each destination its next batch, its store forgets them once every destination
 /// is past them, and ``dropReports`` counts each once, however many destinations there are.
-/// Granting the category again doesn't bring them back. A batch a destination is already receiving
-/// can't be recalled: the destination may finish sending it, retries included, after the denial.
+/// Granting the category again doesn't bring them back. Of a batch a destination is already
+/// receiving, `HTTPDestination` leaves the denied records out of every later attempt, and still
+/// sends the others. A request it has already sent can't be recalled and may arrive, and another
+/// destination may finish with the whole batch.
 /// Code that reads a tracker's records itself, without `deliver(to:)`, gets every record let
 /// through and checks ``status(of:)`` before it sends one.
 ///
@@ -92,8 +94,10 @@ public struct Consent: Sendable {
     /// destination are dropped, reported on ``dropReports``, and later ones are not collected.
     ///
     /// Returns at once, from any thread: each tracker's worker drops what it held, and each
-    /// delivery drops the rest as it comes to them. A batch a destination is already receiving
-    /// isn't recalled.
+    /// delivery drops the rest as it comes to them. An `HTTPDestination` still retrying a batch
+    /// sends the denied records no more, and goes on with the others; a request it has already sent
+    /// isn't recalled, so it may still arrive. Any other destination finishes the batch it is
+    /// receiving, unless it follows ``statuses(of:)`` to stop.
     ///
     /// - Parameter categories: The categories the user refused.
     public func deny(_ categories: ConsentCategory...) {
@@ -129,7 +133,8 @@ public struct Consent: Sendable {
     ///
     /// A status is yielded as the decision is made, which is before the trackers' workers release
     /// or drop what they held. After a denial, a destination is handed none of the category's
-    /// records, but may still be sending a batch it was already receiving.
+    /// records, but may still be sending a batch it was already receiving; `HTTPDestination` makes
+    /// no further attempt with them.
     ///
     /// - Parameter category: The category to follow.
     /// - Returns: The category's statuses, starting with the current one.

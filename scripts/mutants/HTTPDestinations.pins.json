@@ -1,0 +1,115 @@
+{
+  "requestsreversed": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationDeadlineTests/noDeadline()",
+      "HTTPDestinationRequestsTests/abandonedCarriesOn()",
+      "HTTPDestinationRequestsTests/cancelledMidBatch()",
+      "HTTPDestinationRequestsTests/contextPerRequest()",
+      "HTTPDestinationRequestsTests/rejectionPerRequest()",
+      "HTTPDestinationRequestsTests/requestsInOrder()",
+      "HTTPDestinationRequestsTests/retryResendsOneRequest()",
+      "HTTPDestinationResponseOutcomeTests/rejectedInBodyPerRequest()",
+      "HTTPDestinationWithdrawalTests/deniedPastDeadline()",
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()"
+    ]
+  },
+  "onlyfirstrequest": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationDeadlineTests/laterRequestsSent()",
+      "HTTPDestinationDeadlineTests/noDeadline()",
+      "HTTPDestinationRequestsTests/abandonedCarriesOn()",
+      "HTTPDestinationRequestsTests/cancelledMidBatch()",
+      "HTTPDestinationRequestsTests/contextPerRequest()",
+      "HTTPDestinationRequestsTests/rejectionPerRequest()",
+      "HTTPDestinationRequestsTests/requestsInOrder()",
+      "HTTPDestinationRequestsTests/retryResendsOneRequest()",
+      "HTTPDestinationResponseOutcomeTests/rejectedInBodyPerRequest()",
+      "HTTPDestinationWithdrawalTests/deniedPastDeadline()",
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()"
+    ]
+  },
+  "skippednotreported": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationRequestsTests/abandonedCarriesOn()",
+      "HTTPDestinationRequestsTests/cancelledMidBatch()",
+      "HTTPDestinationRequestsTests/requestsInOrder()"
+    ]
+  },
+  "encodingnotreported": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationRetryTests/notEncodedReported()"
+    ]
+  },
+  "failedpastdeadlineretried": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationDeadlineTests/failingPastDeadline(failure:after:)",
+      "HTTPDestinationResponseOutcomeTests/transientInBodyPastDeadline()",
+      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()"
+    ]
+  },
+  "deadlinecancellationunchecked": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationDeadlineTests/cancelledPastDeadline()"
+    ]
+  },
+  "withdrawalunchecked": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/deniedPastDeadline()",
+      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()",
+      "HTTPDestinationWithdrawalTests/grantedAgain()",
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()",
+      "HTTPDestinationWithdrawalTests/mixedBatch()",
+      "HTTPDestinationWithdrawalTests/readBackBatch()"
+    ]
+  },
+  "withdrawnpastdeadlinemissed": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/deniedAsDeadlinePasses()",
+      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()"
+    ]
+  },
+  "withdrawalkeepsconsent": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()",
+      "HTTPDestinationWithdrawalTests/startedTaskKeepsNoConsent()"
+    ]
+  },
+  "withdrawndropsrequest": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()",
+      "HTTPDestinationWithdrawalTests/mixedBatch()",
+      "HTTPDestinationWithdrawalTests/readBackBatch()"
+    ]
+  },
+  "withdrawnrestsentlast": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()"
+    ]
+  },
+  "withdrawndropslaterrequests": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()"
+    ]
+  },
+  "withdrawalunbound": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/deniedPastDeadline()",
+      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()",
+      "HTTPDestinationWithdrawalTests/grantedAgain()",
+      "HTTPDestinationWithdrawalTests/laterRequests()",
+      "HTTPDestinationWithdrawalTests/matchesModel()",
+      "HTTPDestinationWithdrawalTests/mixedBatch()"
+    ]
+  },
+  "readbackwithdrawalunbound": {
+    "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
+      "HTTPDestinationWithdrawalTests/readBackBatch()"
+    ]
+  }
+}

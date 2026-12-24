@@ -46,7 +46,8 @@ public protocol BatchEncoder: Sendable {
     /// records left out of them.
     ///
     /// Each request's `recordIDs` are the records its body holds: ``HTTPDestination`` reports
-    /// those when it drops the request.
+    /// those when it drops the request. It calls this again with some of a request's records when
+    /// the consent for the others is withdrawn before the request is delivered.
     ///
     /// - Parameter batch: Records of tracked events, oldest first; never empty.
     /// - Returns: The requests, in the order they are sent, and each record left out, with why.

@@ -62,10 +62,19 @@ denied since they were let through, has the store forget them, and reports each 
 `consent.dropReports`, however many destinations there are. Granting the category again doesn't
 bring them back.
 
-A batch a destination is already receiving can't be recalled. An `HTTPDestination` that is
-retrying an upload when the user opts out keeps retrying that batch. Code that reads
-`tracker.records` itself, without `deliver(to:)`, gets every record let through and has to check
-`consent.status(of:)` before it sends one.
+An `HTTPDestination` may be retrying an upload when the user opts out, because the network is down
+or the server is busy. It checks again before each attempt and leaves the denied records out. Records
+in the batch whose category is still granted are sent without them. If none are left, nothing more is
+sent. The dropped records are forgotten by the store and reported like the others.
+
+A request that has already been sent can't be recalled, so its records may arrive even though the
+user has since opted out. A record that arrived in an attempt whose answer was lost is still
+reported as dropped if it is denied before the next one.
+
+Other destinations finish the batch they are receiving. One of your own that retries can follow
+`consent.statuses(of:)`, below, and stop by itself. Code that reads `tracker.records` itself, without
+`deliver(to:)`, gets every record let through and has to check `consent.status(of:)` before it sends
+one.
 
 Records that a store recovered from an earlier run are gated again as the tracker starts. They are
 held outside the bound, since the store still keeps them, and the store forgets each one that is
@@ -104,4 +113,4 @@ above with `[.granted, .denied]`.
 
 A status is yielded as the app decides, before the tracker's worker has released or dropped what
 it held. After a denial, a destination is handed none of the category's records, though it may
-still be sending a batch it was already receiving.
+still be sending a batch it was already receiving (see "Withdrawing consent" above).

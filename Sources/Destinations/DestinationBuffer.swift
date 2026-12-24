@@ -1,6 +1,6 @@
 import DequeModule
 import Events
-import Foundation
+internal import Foundation
 import Instrumentation
 import Logging
 import Synchronization
@@ -105,7 +105,11 @@ final class DestinationBuffer: Sendable {
             // in this buffer. What it leaves out counts as received, so its store forgets it.
             let permitted = delivery.permittedRecords()
             if !permitted.isEmpty {
-                await destination.receive(permitted)
+                // Bound for a destination that keeps sending the batch, so a denial made while it
+                // does also stops its later attempts.
+                await BatchWithdrawal.bind(delivery.withdrawal) {
+                    await destination.receive(permitted)
+                }
             }
             // A receive that returned because the delivery was cancelled may not have delivered
             // the batch, so its store keeps the records.
@@ -130,7 +134,9 @@ final class DestinationBuffer: Sendable {
             guard !Task.isCancelled else { return false }
             let read = dropped.readBack()
             if !read.records.isEmpty {
-                await destination.receive(read.records)
+                await BatchWithdrawal.bind(dropped.withdrawal(of: read)) {
+                    await destination.receive(read.records)
+                }
                 guard !Task.isCancelled else { return false }
             }
             dropped.acknowledgement.received(keeping: read.kept)
@@ -187,6 +193,8 @@ struct DroppedBatch: Sendable {
         /// The records its stores returned, in batch order, as they were when the buffer dropped
         /// them, less those denied since they were let through.
         var records: [EventRecord] = []
+        /// The identifier of each of `records`, by its offset in the batch as it was dropped.
+        var identifiers: [Int: UUID] = [:]
         /// The positions of the records read back, denied ones included so their store forgets
         /// them, by the identity of the store keeping them.
         var kept: [ObjectIdentifier: Set<UInt64>] = [:]
@@ -233,7 +241,16 @@ struct DroppedBatch: Sendable {
             record.revealsSensitiveValues = stored.revealsSensitiveValues
             record.context = stored.context
             read.records.append(record)
+            read.identifiers[stored.offset] = record.id
         }
         return read
+    }
+
+    /// What tells a destination which of `read`'s records are denied while it receives them;
+    /// `nil` when no consent gated the batch.
+    func withdrawal(of read: ReadBatch) -> BatchWithdrawal? {
+        consent.map { consent in
+            BatchWithdrawal(consent: consent) { [identifiers = read.identifiers] in identifiers[$0] }
+        }
     }
 }

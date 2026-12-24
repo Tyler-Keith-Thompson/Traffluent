@@ -1,6 +1,6 @@
 import Afluent
 public import Events
-import Foundation
+internal import Foundation
 import Synchronization
 
 extension AsyncSequence where Self: Sendable, Element == [EventRecord] {
@@ -164,6 +164,14 @@ struct OutgoingBatch: Sendable {
         acknowledgement = BatchAcknowledgement(of: delivered, destinationCount: destinationCount)
         if destinationCount == 0 {
             acknowledgement?.acknowledge()
+        }
+    }
+
+    /// What tells a destination which of the batch's records are denied while it receives them;
+    /// `nil` when no consent gated any.
+    var withdrawal: BatchWithdrawal? {
+        consent.map { consent in
+            BatchWithdrawal(consent: consent) { [batch] in batch[$0].id }
         }
     }
 

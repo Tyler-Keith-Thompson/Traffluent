@@ -11,7 +11,9 @@ public enum ConsentDropReport: Sendable, Hashable {
     /// `category` was denied, so the `recordCount` records of it that were held, recovered from a
     /// store, or let through but not yet handed to every destination, tracked within `timestamps`,
     /// were dropped. One denial can make several: a tracker's for what it held, and a delivery's
-    /// for each batch it leaves records out of.
+    /// for each batch it leaves records out of, as it hands the batch over or as `HTTPDestination`
+    /// comes to send it again. Those of the last kind may have arrived in an earlier attempt whose
+    /// answer was lost.
     case denied(category: ConsentCategory, recordCount: Int, timestamps: ClosedRange<Date>)
     /// The hold was full, so its oldest `recordCount` records, tracked within `timestamps`, were
     /// dropped to make room. Reported as they are dropped, one report counting every drop since

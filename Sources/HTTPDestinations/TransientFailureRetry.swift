@@ -20,6 +20,9 @@ enum AttemptFailure: Error {
     case invalidRequest(reason: String)
     /// The request's deadline passed before this attempt; not retried.
     case deadlineExceeded(Date)
+    /// These of the request's records had their category denied before this attempt; not retried,
+    /// as the request may not be sent with them.
+    case withdrawn(Set<UUID>)
 }
 
 extension HTTPResponse.Status {
@@ -65,7 +68,7 @@ struct TransientFailureRetry<BackoffClock: Clock<Duration>>: RetryStrategy {
         switch error as? AttemptFailure {
         case .unanswered, .unavailable:
             return try await backoff.handle(error: error, beforeRetry: beforeRetry)
-        case .rejected, .rejectedInBody, .invalidRequest, .deadlineExceeded, nil:
+        case .rejected, .rejectedInBody, .invalidRequest, .deadlineExceeded, .withdrawn, nil:
             return false
         }
     }

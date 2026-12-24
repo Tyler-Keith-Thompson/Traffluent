@@ -55,6 +55,11 @@ import Logging
 ///   is reported without waiting out a backoff, so a vendor that would misdate or ignore records
 ///   that old never receives them. The whole request is dropped, its younger records too; the
 ///   batch's later requests are still sent.
+/// - A record whose consent category is denied while its request waits to be sent, or sent again,
+///   is left out: the request's other records are encoded again without it and sent in its place,
+///   and a request left with none isn't sent. This is checked before every attempt, for the
+///   records of a tracker with a consent; the consent reports the drop. A request already handed to
+///   the transport isn't cancelled, so it may still arrive.
 /// - A record can arrive twice: a request the server took whose response was lost is sent
 ///   again, and a record a store redelivers after the app was stopped mid-send
 ///   (`EventRecord/isRedelivered`) may have arrived before. Its `EventRecord/id` is the one it was
@@ -192,22 +197,11 @@ public struct HTTPDestination<Transport: HTTPTransport, Encoding: BatchEncoder>:
     ///
     /// - Parameter batch: The records to send.
     public func receive(_ batch: [EventRecord]) async {
-        let encoded: BatchRequests<Encoding.Failure>
-        do {
-            encoded = try encoder.requests(for: batch)
-        } catch {
-            logger.error("Dropped a batch the encoder couldn't encode: \(error)")
-            reporter.report(.notEncoded(error, recordIDs: batch.map(\.id)))
-            return
-        }
-        for skipped in encoded.skippedRecords {
-            logger.error("Left a record of \(skipped.eventName) version \(skipped.schemaVersion) out of the batch: \(skipped.reason)")
-            reporter.report(.skipped(skipped))
-        }
         // Each request's trace context is its own first record's. A dictionary, as a request
         // names its records by identifier; of two records of one identifier, the first's.
         let contexts = Dictionary(batch.map { ($0.id, $0.context) }) { first, _ in first }
-        for request in encoded.requests {
+        var waiting = requests(for: batch)[...]
+        while let request = waiting.popFirst() {
             let context = request.recordIDs.first.flatMap { contexts[$0] }
             switch await send(request, context: context) {
             case .delivered:
@@ -226,10 +220,36 @@ public struct HTTPDestination<Transport: HTTPTransport, Encoding: BatchEncoder>:
             case .deadlineExceeded(let deadline):
                 logger.error("Dropped a request still undelivered at its deadline, \(deadline)")
                 reporter.report(.deadlineExceeded(deadline: deadline, recordIDs: request.recordIDs))
+            case .withdrawn(let withdrawn):
+                // Encoded again without them, and sent next, in the request's place. Its other
+                // records may have arrived in an attempt whose answer was lost, as in any retry.
+                let kept = Set(request.recordIDs).subtracting(withdrawn)
+                let remaining = batch.filter { kept.contains($0.id) }
+                logger.notice("Left \(withdrawn.count) records out of a request, their consent withdrawn since it was made; \(remaining.count) are still to be sent")
+                guard !remaining.isEmpty else { continue }
+                waiting = requests(for: remaining) + waiting
             case .abandoned(let error):
                 logger.error("Stopped sending a request, whose wait before the next attempt threw: \(error)")
             }
         }
+    }
+
+    /// The requests that carry `batch`, reporting what the encoder leaves out of them; none when it
+    /// can't encode the batch, which is reported too.
+    private func requests(for batch: [EventRecord]) -> [EncodedRequest] {
+        let encoded: BatchRequests<Encoding.Failure>
+        do {
+            encoded = try encoder.requests(for: batch)
+        } catch {
+            logger.error("Dropped a batch the encoder couldn't encode: \(error)")
+            reporter.report(.notEncoded(error, recordIDs: batch.map(\.id)))
+            return []
+        }
+        for skipped in encoded.skippedRecords {
+            logger.error("Left a record of \(skipped.eventName) version \(skipped.schemaVersion) out of the batch: \(skipped.reason)")
+            reporter.report(.skipped(skipped))
+        }
+        return encoded.requests
     }
 
     /// Sends `encoded` until it is delivered, rejected, past its deadline or cancelled, with the
@@ -240,7 +260,7 @@ public struct HTTPDestination<Transport: HTTPTransport, Encoding: BatchEncoder>:
             instrument.inject(context, into: &request.headerFields, using: HTTPFieldsInjector())
         }
         request.headerFields[.contentType] = encoded.body.contentType
-        let attempt = Attempt(transport: transport, encoder: encoder, request: request, encoded: encoded, transientStatuses: transientStatuses, now: now)
+        let attempt = Attempt(transport: transport, encoder: encoder, request: request, encoded: encoded, transientStatuses: transientStatuses, now: now, withdrawal: BatchWithdrawal.current)
         do {
             // Built for this request alone: Afluent's strategy keeps its count of retries, and a
             // cancelled unit of work stays cancelled.
@@ -256,6 +276,8 @@ public struct HTTPDestination<Transport: HTTPTransport, Encoding: BatchEncoder>:
             return .invalidRequest(reason)
         } catch AttemptFailure.deadlineExceeded(let deadline) {
             return .deadlineExceeded(deadline)
+        } catch AttemptFailure.withdrawn(let recordIDs) {
+            return .withdrawn(recordIDs)
         } catch is CancellationError {
             return .cancelled
         } catch {
@@ -281,6 +303,8 @@ public struct HTTPDestination<Transport: HTTPTransport, Encoding: BatchEncoder>:
         case invalidRequest(String)
         /// The request's deadline, `deadline`, passed before it was delivered.
         case deadlineExceeded(Date)
+        /// These of the request's records had their category denied before it was delivered.
+        case withdrawn(Set<UUID>)
         /// The delivery was cancelled before the request was delivered or dropped.
         case cancelled
         /// The clock's sleep before the next attempt threw `error`, not `CancellationError`.
@@ -300,6 +324,8 @@ private struct Attempt<Transport: HTTPTransport, Encoding: BatchEncoder>: Sendab
     /// The statuses retried beside ``HTTPResponse/Status/isTransient``'s, from the encoder.
     let transientStatuses: Set<HTTPResponse.Status>
     let now: @Sendable () -> Date
+    /// What tells which of the request's records were denied since; `nil` when none can be.
+    let withdrawal: BatchWithdrawal?
 
     private var body: Data { encoded.body.body }
     private var deadline: Date? { encoded.deadline }
@@ -311,10 +337,16 @@ private struct Attempt<Transport: HTTPTransport, Encoding: BatchEncoder>: Sendab
         // the retry strategy ends the retries on what it throws. Rejected: a strategy that reads
         // the clock before each retry, which would leave the first attempt unchecked and put the
         // drop's report in two places.
-        if let deadline {
+        if deadline != nil || withdrawal != nil {
             // A cancelled delivery is cancelled, not a drop: the batch comes back whole after a
             // relaunch, and a report here would be the first of two for one request.
             try Task.checkCancellation()
+        }
+        // Before the deadline: a record denied is the consent's drop, whatever the time.
+        if let withdrawn {
+            throw withdrawn
+        }
+        if let deadline {
             // Written as the window's inside, so a NaN reading, on either side, is past it and
             // the request is reported (D10), rather than sent to a vendor that would misdate it.
             guard now() <= deadline else {
@@ -361,16 +393,25 @@ private struct Attempt<Transport: HTTPTransport, Encoding: BatchEncoder>: Sendab
     }
 
     /// `failure`, which the retry strategy sends again after a backoff, or
-    /// ``AttemptFailure/deadlineExceeded(_:)`` when the deadline has passed by now.
+    /// ``AttemptFailure/deadlineExceeded(_:)`` when the deadline has passed by now, or
+    /// ``AttemptFailure/withdrawn(_:)`` when it has and some of the records were denied: the others
+    /// miss the deadline as a request of their own.
     ///
     /// Checked when the send fails as well as before it, so a request whose deadline passed while
     /// it was in flight is reported at once rather than after a backoff that ends in the drop.
     private func retried(_ failure: AttemptFailure, _ notice: @autoclosure () -> Logger.Message) -> AttemptFailure {
         if let deadline, !(now() <= deadline) {
-            return .deadlineExceeded(deadline)
+            return withdrawn ?? .deadlineExceeded(deadline)
         }
         logger.notice(notice())
         return failure
+    }
+
+    /// ``AttemptFailure/withdrawn(_:)`` with the request's records denied since they were let
+    /// through; `nil` when there are none.
+    private var withdrawn: AttemptFailure? {
+        guard let recordIDs = withdrawal?.withdrawnRecords(among: encoded.recordIDs), !recordIDs.isEmpty else { return nil }
+        return .withdrawn(recordIDs)
     }
 }
 

@@ -9,6 +9,10 @@ public struct EncodedRequest: Sendable, Hashable {
     /// The request's body and content type.
     public var body: EncodedBatch
     /// The `EventRecord.id` of each record the body holds, oldest first.
+    ///
+    /// List every one: when the user withdraws consent for some of them, ``HTTPDestination`` encodes
+    /// the others listed here again and sends those instead. A record in the body but not listed is
+    /// sent despite the withdrawal of its own consent, and lost on the withdrawal of another's.
     public var recordIDs: [UUID]
     /// The latest wall-clock time at which the request may be sent, or `nil` when it may be sent
     /// at any time.

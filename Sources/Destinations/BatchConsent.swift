@@ -1,10 +1,10 @@
 import Events
-import Foundation
+internal import Foundation
 import Synchronization
 
 /// The permits of one batch's records, which every destination's hand-over of the batch checks,
-/// so a record whose category was denied meanwhile goes to no further destination and is reported
-/// once.
+/// as does a destination about to send some of it again (``BatchWithdrawal``), so a record whose
+/// category was denied meanwhile goes to no further destination and is reported once.
 final class BatchConsent: Sendable {
     /// A record a consent let through, less the record: a batch dropped by a full buffer keeps
     /// this while its store keeps the event.
@@ -39,14 +39,15 @@ final class BatchConsent: Sendable {
     }
 
     /// The offsets in the batch of the records whose category has been denied since they were let
-    /// through, reporting each to its consent the first time any destination asks.
-    func revokedOffsets() -> Set<Int> {
+    /// through, of those `isAsked` picks, reporting each to its consent the first time any
+    /// destination asks.
+    func revokedOffsets(where isAsked: (Int) -> Bool = { _ in true }) -> Set<Int> {
         var revoked: Set<Int> = []
         for group in groups {
             let denialCounts = group.gate.denialCounts
             // Most consents are never denied, which costs each hand-over one lock.
             guard !denialCounts.isEmpty else { continue }
-            let denied = group.records.filter { denialCounts[$0.category, default: 0] != $0.permit.denialCount }
+            let denied = group.records.filter { denialCounts[$0.category, default: 0] != $0.permit.denialCount && isAsked($0.offset) }
             guard !denied.isEmpty else { continue }
             revoked.formUnion(denied.map(\.offset))
             let unreported = reported.withLock { reported in

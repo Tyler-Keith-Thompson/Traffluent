@@ -290,4 +290,17 @@ MUTANTS = [
     Mutant("responsebodydropped", U, "return HTTPTransportResponse(head: head, body: responseBody)", "return HTTPTransportResponse(head: head, body: Data())", mode="stmt"),
     # The encoder's note of each 2xx answer (TRAF-155).
     Mutant("didreceiveskipped", D, "encoder.didReceive(response, for: encoded)", "", mode="stmt"),
+    # Consent withdrawn while a batch is being sent (TRAF-197): checked before every attempt, for the
+    # records of the request alone, and the rest sent on in its place. Not planted: the cancellation
+    # check without a deadline, as Afluent ends a cancelled request before its attempt runs, so
+    # only a cancellation racing the attempt's start reaches it.
+    Mutant("withdrawalunchecked", D, "withdrawal?.withdrawnRecords(among: encoded.recordIDs)", "nil"),
+    Mutant("withdrawnpastdeadlinemissed", D, "withdrawn ?? .deadlineExceeded(deadline)", ".deadlineExceeded(deadline)"),
+    Mutant("withdrawalkeepsconsent", "BatchWithdrawal.swift", "withdrawal?.batch.withLock { $0 = nil }", "", mode="stmt", module="Destinations"),
+    Mutant("withdrawndropsrequest", D, "kept.contains($0.id)", "false"),
+    Mutant("withdrawnrestsentlast", D, "waiting = requests(for: remaining) + waiting", "waiting = waiting + requests(for: remaining)", mode="stmt"),
+    Mutant("withdrawndropslaterrequests", D, "waiting = requests(for: remaining) + waiting", "waiting = requests(for: remaining)[...]", mode="stmt"),
+    Mutant("arrivedreportedwithdrawn", "BatchConsent.swift", "isAsked($0.offset)", "true", module="Destinations"),
+    Mutant("withdrawalunbound", "DestinationBuffer.swift", "delivery.withdrawal", "nil", module="Destinations"),
+    Mutant("readbackwithdrawalunbound", "DestinationBuffer.swift", "dropped.withdrawal(of: read)", "nil", module="Destinations"),
 ]
