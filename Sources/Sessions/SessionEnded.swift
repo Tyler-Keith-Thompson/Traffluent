@@ -3,7 +3,7 @@ internal import EventMacros
 
 /// A session ended, having lasted ``duration``: what `Enricher.sessions(timeout:kinds:)` tracks
 /// when an event comes after the timeout's inactivity, before the next session's
-/// ``SessionStarted``.
+/// ``SessionStarted``, or when the app ends the session with `Tracker.endSession()`.
 ///
 /// Its record is stamped with the time of the ended session's last event and carries that
 /// session's ``/Events/SessionKey``.

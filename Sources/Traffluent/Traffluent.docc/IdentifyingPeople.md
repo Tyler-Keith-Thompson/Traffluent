@@ -107,6 +107,10 @@ account.signOut()
 tracker.track(CheckoutStarted(itemCount: 1))  // carries SessionKey only
 ```
 
+Both events above carry the same `SessionKey`, which links the signed-out event to the account. If
+they mustn't be linked, call `tracker.endSession()` before the flush, and the next event starts a new
+session. <doc:SessionsAndStandardContext> covers events tracked during the flush.
+
 A store keeps only the library's own keys of a record's context (its session, sample rate,
 screen and standard context), never one of yours, so a record recovered from an earlier run
 arrives with its `SessionKey` but without your identifier.

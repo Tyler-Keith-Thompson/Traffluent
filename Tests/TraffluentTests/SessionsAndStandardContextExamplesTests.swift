@@ -3,6 +3,8 @@
 // cannot drift from the code.
 
 import Foundation
+import Instrumentation
+import Synchronization
 import Testing
 import Traffluent
 
@@ -27,6 +29,76 @@ private struct SessionsAndStandardContextExamplesTests {
         #expect(started.event is SessionStarted)
         #expect(signedUp.context[SessionKey.self] != nil)
         #expect(signedUp.context[SessionKey.self] == started.context[SessionKey.self])
+    }
+
+    enum AnonymousIDKey: ServiceContextKey {
+        typealias Value = UUID
+    }
+
+    /// The app's own anonymous identifier, which the user can reset.
+    final class AnonymousID: Sendable {
+        private let identifier = Mutex(UUID())
+
+        var current: UUID {
+            identifier.withLock { $0 }
+        }
+
+        func reset() {
+            identifier.withLock { $0 = UUID() }
+        }
+    }
+
+    @Test("Starting a new session yourself")
+    func startingANewSession() async throws {
+        let anonymousID = AnonymousID()
+        let identifier = Enricher { $0[AnonymousIDKey.self] = anonymousID.current }
+        let tracker = Tracker(enrichers: [.sessions(), identifier])
+        let expectedNames = ["SessionStarted", "SignedUp", "SessionEnded", "SessionStarted", "SignedUp"]
+
+        tracker.track(SignedUp(plan: "pro"))  // in the current session
+
+        tracker.endSession()  // tracks SessionEnded, still beside the old identifier
+        await tracker.flush()  // the enricher has read the old identifier for every event so far
+        anonymousID.reset()
+        tracker.track(SignedUp(plan: "free"))  // starts a new session, beside the new identifier
+        await tracker.finish()
+
+        var records: [EventRecord] = []
+        for await record in tracker.records {
+            records.append(record)
+        }
+        let sessions = records.map { $0.context[SessionKey.self] }
+        let identifiers = records.map { $0.context[AnonymousIDKey.self] }
+        #expect(records.map(\.name) == expectedNames)
+        #expect(Set(sessions.prefix(3)).count == 1)
+        #expect(Set(sessions.suffix(2)).count == 1)
+        #expect(sessions.first != sessions.last)
+        #expect(Set(identifiers.prefix(3)).count == 1)
+        #expect(Set(identifiers.suffix(2)).count == 1)
+        #expect(identifiers.first != identifiers.last)
+    }
+
+    @Test("Starting a new session as the user opts back in")
+    func newSessionOnOptingIn() async throws {
+        let consent = Consent([.analytics: .granted])
+        let tracker = Tracker(consent: consent, enrichers: [.sessions()])
+        let expectedNames = ["SessionStarted", "SignedUp", "SessionStarted", "SignedUp"]
+
+        tracker.track(SignedUp(plan: "pro"))
+        consent.deny(.analytics)
+        tracker.track(SignedUp(plan: "denied"))
+        tracker.endSession()
+        consent.grant(.analytics)
+        tracker.track(SignedUp(plan: "free"))
+        await tracker.finish()
+
+        var records: [EventRecord] = []
+        for await record in tracker.records {
+            records.append(record)
+        }
+        let sessions = records.map { $0.context[SessionKey.self] }
+        #expect(records.map(\.name) == expectedNames)
+        #expect(sessions.first != sessions.last)
     }
 
     @Event

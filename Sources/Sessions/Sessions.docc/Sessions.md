@@ -11,8 +11,13 @@ measured between the records' timestamps. The first event after a longer gap sta
 
 The enricher tracks ``SessionStarted`` before each session's first event, and ``SessionEnded``
 before that from the second session on, carrying the ended session's duration. A run's last session
-has no ``SessionEnded``: a session ends only when an event comes after the timeout. Pass `kinds:` to
-track only one kind of session event, or neither; every record still carries its key.
+usually has no ``SessionEnded``, because no later event comes to end it. Pass `kinds:` to track only
+one kind of session event, or neither; every record still carries its key.
+
+To end a session before the timeout, call `Tracker.endSession()`. Do this when the app resets an
+identifier of its own or the user opts back in. ``SessionEnded`` is tracked at once, and the next
+event starts a new session. If an enricher reads the identifier being reset, `await` the tracker's
+`flush()` before the reset, as the guide below shows.
 
 A session's identifier is a version 7 UUID: the session's start in Unix milliseconds, then random
 bits. The enricher holds it in memory only, and a new tracker, as on the next launch, starts a new

@@ -48,6 +48,16 @@ final class SessionRotation: Sendable {
             return records
         }
     }
+
+    /// Ends the session going on, if any, and returns it with its ``SessionEnded`` record, whose
+    /// context is `context`; the next record starts a new session.
+    // The end is recorded now rather than before the next session's start, so its context is of
+    // the code that ended the session: the next event's may hold the identifier the app changed to,
+    // which would link it to the ended session.
+    func end(in context: ServiceContext) -> EndedSession? {
+        guard let session = timeline.withLock({ $0.end() }) else { return nil }
+        return EndedSession(id: session.id, record: kinds.contains(.ended) ? endRecord(of: session, in: context) : nil)
+    }
 }
 
 extension SessionRotation {

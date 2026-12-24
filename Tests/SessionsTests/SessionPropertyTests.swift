@@ -13,10 +13,11 @@ struct SessionPropertyTests {
         var number: Int
     }
 
-    @Test("Any run of events, with any gaps between them, makes the sessions and session events a naive model does", .tags(.randomized))
+    @Test("Any run of events, with any gaps between them, and the sessions ended after any of them, makes the sessions and session events a naive model does", .tags(.randomized))
     func matchesModel() async {
-        // Each gap is a whole number of seconds before the event, around a 60 second timeout.
-        await propertyCheck(count: 200, input: Gen.int(in: 0 ... 120).array(of: 0 ... 30)) { gaps in
+        // Each gap is a whole number of seconds before the event, around a 60 second timeout; each
+        // count is how many times the session is ended after the event, usually none.
+        await propertyCheck(count: 200, input: Gen.int(in: 0 ... 120).array(of: 0 ... 30), Gen.int(in: -3 ... 2).array(of: 30 ... 30)) { gaps, ends in
             let origin = Date(timeIntervalSinceReferenceDate: 1_000)
             var times: [Date] = []
             var time = origin
@@ -30,23 +31,32 @@ struct SessionPropertyTests {
             var session = -1
             var start = origin
             var last = origin
+            var isOpen = false
             for (number, time) in times.enumerated() {
-                if session < 0 || time.timeIntervalSince(last) >= 60 {
-                    if session >= 0 {
+                if !isOpen || time.timeIntervalSince(last) >= 60 {
+                    if isOpen {
                         expected.append("SessionEnded(duration: \(Duration.seconds(last.timeIntervalSince(start)))) in \(session)")
                     }
                     session += 1
                     start = time
+                    isOpen = true
                     expected.append("SessionStarted() in \(session)")
                 }
                 last = time
                 expected.append("Tapped(number: \(number)) in \(session)")
+                if ends[number] > 0 {
+                    expected.append("SessionEnded(duration: \(Duration.seconds(last.timeIntervalSince(start)))) in \(session)")
+                    isOpen = false
+                }
             }
 
             let stamps = Stamps(times)
             let sut = Tracker(enrichers: [try .sessions(timeout: .seconds(60))], now: { stamps.next() })
             for number in times.indices {
                 sut.track(Tapped(number: number))
+                for _ in 0 ..< max(ends[number], 0) {
+                    sut.endSession()
+                }
             }
             await sut.finish()
 

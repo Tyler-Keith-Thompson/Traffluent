@@ -67,6 +67,8 @@ struct Worker: Sendable {
                 // After the enrichers, whose keys (a session's) a sampler reads, and before the
                 // consent and the store, so a sampled-out record is never held or written.
                 admit(sample(enriched, with: &sampling), after: decisions)
+            case .endSession(let context, let scopedEnrichers):
+                admit(sample(endSession(in: context, scopedEnrichers), with: &sampling), after: decisions)
             case .decide(let categories, let status):
                 decisions.decide(categories, status)
                 release(categories, status, after: decisions)
@@ -116,6 +118,31 @@ extension Worker {
 }
 
 extension Worker {
+    /// Ends the session of each enricher that keeps one, and returns the records that mark the
+    /// ends, each enriched by the enrichers that keep no sessions, before and after its own.
+    fileprivate func endSession(in context: ServiceContext, _ scopedEnrichers: [Enricher]) -> [EventRecord] {
+        let stages = scopedEnrichers + enrichers
+        var enriched: [EventRecord] = []
+        for (index, enricher) in stages.enumerated() {
+            guard let ended = enricher.endSession(in: context) else { continue }
+            sessions.end(ended.id)
+            guard var record = ended.record else { continue }
+            // No record passed through the enrichers before this one on its way here, so they run
+            // on the end itself. One that adds records keeps sessions of its own: an end isn't an
+            // event of those, and would start one that no event joined.
+            for (position, other) in stages.enumerated() {
+                if position == index {
+                    record.context[SessionKey.self] = ended.id
+                } else if !other.addsRecords {
+                    _ = other(&record)
+                }
+            }
+            record.revealsSensitiveValues = true
+            enriched.append(record)
+        }
+        return enriched
+    }
+
     /// Tells the session readers of each session among `records` that differs from `session`, the
     /// one reached before them, in order, making it the one reached.
     fileprivate func reach(_ records: [EventRecord], from session: inout UUID?) {

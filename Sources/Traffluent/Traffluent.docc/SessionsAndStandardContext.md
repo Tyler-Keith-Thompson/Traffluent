@@ -37,10 +37,10 @@ knowing about each other.
 
 `SessionStarted` comes before each session's first event, at its time. From the second session on,
 `SessionEnded(duration:)` comes before that, stamped with the time of the ended session's last
-event, its duration running from the session's first event to its last. A session ends only when an
-event comes after the timeout, so a run's last session has no `SessionEnded`; a destination takes
-its end from its last event. `kinds:` turns either event off, or both, and every record still
-carries its session's key.
+event, its duration running from the session's first event to its last. Unless the app ends it
+(below), a session ends only when an event comes after the timeout, so a run's last session has no
+`SessionEnded`; a destination takes its end from its last event. `kinds:` turns either event off,
+or both, and every record still carries its session's key.
 
 The identifier is a version 7 UUID: its first 48 bits are the session's start in Unix milliseconds,
 which every record's timestamp sends anyway, and the rest is random, derived from nothing. It lives
@@ -49,6 +49,42 @@ identifier. A store keeps it beside each record of the session, so a record reco
 relaunch still carries its session, and it is deleted when the store deletes the record's bytes
 (a `SegmentStore`: once its whole segment is delivered).
 Traffluent keeps no identifier that links one session to another.
+
+#### Starting a new session yourself
+
+When your app resets an identifier of its own, the events after the reset need a new session.
+Otherwise the session's identifier appears beside both the old identifier and the new one, and links
+them. End the session before the reset:
+
+```swift
+tracker.track(SignedUp(plan: "pro"))  // in the current session
+
+tracker.endSession()  // tracks SessionEnded, still beside the old identifier
+await tracker.flush()  // the enricher has read the old identifier for every event so far
+anonymousID.reset()
+tracker.track(SignedUp(plan: "free"))  // starts a new session, beside the new identifier
+```
+
+`endSession()` takes its place among the events you track. Events tracked before it stay in the old
+session, even those the worker hasn't reached yet, and the next event starts the new one. Ending a
+session before any event, or twice in a row, adds no empty session.
+
+The `flush()` is for an identifier that an enricher reads on the worker, as in
+<doc:IdentifyingPeople>. An event tracked while the app waits for it, such as an automatic screen
+view, starts the new session with the old identifier, which links the two after all. If that can
+happen, don't read the identifier in an enricher. Set it when each event is tracked, in the task's
+`ServiceContext`, or through a copy made with `enriched(by:)` that holds the value. Then no `flush()`
+is needed: call `endSession()` through the old copy, and track through a new one.
+
+A change of consent doesn't end the session, because consent is given per category and events in
+other categories may still be arriving. While a category is denied its events are dropped, but they
+still count as activity, so a user who opts out and back in can still be in the same session. To
+separate the two periods, end the session just before the grant:
+
+```swift
+tracker.endSession()
+consent.grant(.analytics)
+```
 
 #### Acting once per session
 

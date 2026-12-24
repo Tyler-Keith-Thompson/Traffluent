@@ -482,7 +482,8 @@ public struct Tracker: Sendable {
     /// before the session's records reach a destination, and after `track` returns: an event
     /// tracked just before may still start one. The stream ends once the tracker has finished,
     /// with ``finish()`` or as its last copy is released; a stream made after that yields the last
-    /// session, if any, then ends. Read it in one task; each call makes a stream of its own, so as
+    /// session, if any, then ends. A session ended with ``endSession()`` is no longer the current
+    /// one, so a stream made before the next session starts yields that one first. Read it in one task; each call makes a stream of its own, so as
     /// many tasks as want one can follow the sessions at once, none waiting for another. A
     /// ``noOp`` tracker's stream ends at once. A view's tracker that was never set gives the
     /// sessions of the tracker bootstrapped when this is called.
@@ -498,6 +499,46 @@ public struct Tracker: Sendable {
             return stream
         case .unset:
             return resolved.sessions()
+        }
+    }
+
+    /// Ends the current session, so the next event tracked starts a new one however soon it comes.
+    ///
+    /// For an app that resets an identifier of its own, or asks for consent again: without a new
+    /// session, the `SessionKey` shared by the events before and after would link the two.
+    ///
+    /// ```swift
+    /// tracker.endSession()
+    /// tracker.track(SignedUp(plan: "pro"))  // the first event of a new session
+    /// ```
+    ///
+    /// Enrichers run on the tracker's worker, after this returns. When one reads the identifier the
+    /// app is about to reset, `await` ``flush()`` between this call and the reset; otherwise the
+    /// ended session's last records may carry the new identifier. An event tracked during that wait
+    /// is already in the new session, with the old identifier.
+    ///
+    /// Returns at once, from any thread, having only queued the end, in order with the events
+    /// tracked around it: one tracked before the call keeps the session it was tracked in, even if
+    /// the tracker's worker hasn't reached it yet. The worker then tracks `SessionEnded`, if the
+    /// sessions enricher tracks that kind, stamped with the session's last event's time. Its context
+    /// is the caller's `ServiceContext`, as the enrichers extend it, and it is sampled and gated by
+    /// consent like any event. The new session's `SessionStarted` comes with its first event, so
+    /// ending a session before any event, or twice with none between, makes no empty session.
+    ///
+    /// The sessions are those of `Enricher.sessions()` (module `Sessions`) among the tracker's
+    /// enrichers, or this copy's. This does nothing without one, on a ``noOp`` tracker, after
+    /// ``finish()``, or on ``current`` with no tracker bound or bootstrapped. A `SessionKey` another enricher or the caller's context sets is theirs to
+    /// change. Called on a view's tracker that was never set, it ends the session of the tracker
+    /// bootstrapped by then.
+    public func endSession() {
+        switch backing {
+        case .intake(let intake):
+            // Refused once the tracker has finished: no event can follow, so nothing is lost.
+            _ = intake.enqueue(.endSession(context: ServiceContext.current ?? .topLevel, enrichers: scopedEnrichers))
+        case .none, .unbound:
+            return
+        case .unset:
+            resolved.endSession()
         }
     }
 

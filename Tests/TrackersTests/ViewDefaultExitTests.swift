@@ -84,6 +84,26 @@ struct ViewDefaultExitTests {
         }
     }
 
+    @Test("Ending the session of a never-set view tracker ends the bootstrapped tracker's")
+    func endSession() async {
+        await #expect(processExitsWith: .success) {
+            let sut = Tracker.viewDefault(environment: [:])
+            let ended = EventRecord(event: Scrolled(), timestamp: Date(timeIntervalSince1970: 1_000), sourceLocation: nil, context: .topLevel)
+            let tracker = Tracker(enrichers: [Enricher(records: { _ in [] }, endingSession: { _ in EndedSession(id: UUID(), record: ended) })])
+            let expected = ["Scrolled"]
+            try Tracker.bootstrap(tracker)
+
+            sut.endSession()
+            await tracker.finish()
+
+            var actual: [String] = []
+            for await record in tracker.records {
+                actual.append(record.name)
+            }
+            guard actual == expected else { exit(EXIT_FAILURE) }
+        }
+    }
+
     @Test("A never-set view tracker's enriched copy, made before the bootstrap, reaches the bootstrapped tracker and keeps what it adds, after the bootstrapped tracker's own enrichers and its copy's")
     func enrichedCopy() async {
         await #expect(processExitsWith: .success) {

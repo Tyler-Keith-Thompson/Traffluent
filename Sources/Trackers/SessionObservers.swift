@@ -8,7 +8,7 @@ internal import Synchronization
 /// no tracker alive: once every copy of the tracker is gone, the worker ends the streams.
 final class SessionObservers: Sendable {
     fileprivate struct State: Sendable {
-        /// The identifier of the session the worker reached last, if any.
+        /// The identifier of the session the worker reached last, if any, until the app ends it.
         var current: UUID?
         /// Each reader's stream, by registration, until it ends.
         var observers: [Int: AsyncStream<UUID>.Continuation] = [:]
@@ -60,6 +60,15 @@ final class SessionObservers: Sendable {
             for observer in state.observers.values {
                 observer.yield(session)
             }
+        }
+    }
+
+    /// Leaves no current session if it is `session`, which the app ended, so a reader starting
+    /// before the next one isn't given it.
+    func end(_ session: UUID) {
+        state.withLock { state in
+            guard state.current == session else { return }
+            state.current = nil
         }
     }
 

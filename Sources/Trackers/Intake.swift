@@ -5,8 +5,8 @@ internal import Foundation
 internal import Instrumentation
 internal import Persistence
 
-/// A tracker's intake and its worker: `track`, `grant` and `deny` only enqueue an entry; the
-/// worker, the intake's one consumer, does everything else in the order the entries came.
+/// A tracker's intake and its worker: `track`, `endSession`, `grant` and `deny` only enqueue an
+/// entry; the worker, the intake's one consumer, does everything else in the order the entries came.
 ///
 /// The structure keeps a tracker's callers, the main thread included, clear of its work: the
 /// intake is private, the worker is the only code that reads it, and nothing a caller can reach
@@ -19,6 +19,9 @@ final class Intake: Sendable {
         /// run before the intake's own, and the copy's deduplications, which run after them. The
         /// worker makes the record, giving it its identifier, so the caller draws no random bytes.
         case track(event: any Event, timestamp: Date, sourceLocation: SourceLocation, context: ServiceContext, enrichers: [Enricher], deduplications: [Deduplication])
+        /// What `endSession` captured, in the order of the tracks around it: the caller's context,
+        /// and the enrichers of the tracker copy it was called on, one of which may keep sessions.
+        case endSession(context: ServiceContext, enrichers: [Enricher])
         /// A consent decision, in the order of the tracks around it.
         case decide(Set<ConsentCategory>, ConsentStatus)
         /// A wait for every entry before it, resumed with `true` once the worker reaches it.

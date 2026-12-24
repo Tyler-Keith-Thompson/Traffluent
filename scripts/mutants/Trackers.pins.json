@@ -445,6 +445,13 @@
       "ViewDefaultTests/bindingWins()"
     ]
   },
+  "endsessionscopedignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/copysOwnSessions()",
+      "TrackerEndSessionTests/endPassesTheEnrichers()",
+      "TrackerEndSessionTests/endStartsNoOtherSession()"
+    ]
+  },
   "scopednotcarried": {
     "//Tests/TrackersTests:TrackersTests": [
       "AddedRecordsTests/addedByCopy()",
@@ -1805,6 +1812,53 @@
     "//Tests/TrackersTests:TrackersTests": [
       "TrackerSessionsTests/cancelledReaderForgotten()",
       "TrackerSessionsTests/releasedStreamForgotten()"
+    ]
+  },
+  "endsessioncontextignored": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/endPassesTheEnrichers()"
+    ]
+  },
+  "endsessionunset": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "ViewDefaultExitTests/endSession()"
+    ]
+  },
+  "endedsessioncurrent": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/endedSessionIsNotCurrent()"
+    ]
+  },
+  "endsothersession": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/otherSessionStaysCurrent()"
+    ]
+  },
+  "endnotenriched": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/endPassesTheEnrichers()"
+    ]
+  },
+  "endrunsrecordadders": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/endStartsNoOtherSession()",
+      "TrackerEndSessionTests/twoSessionEnrichers()"
+    ]
+  },
+  "endkeyoverridden": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/copysOwnSessions()",
+      "TrackerEndSessionTests/endPassesTheEnrichers()"
+    ]
+  },
+  "endhidessensitive": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/endRevealsSensitiveValues()"
+    ]
+  },
+  "endunsampled": {
+    "//Tests/TrackersTests:TrackersTests": [
+      "TrackerEndSessionTests/sampledAndGated()"
     ]
   },
   "laterrulesseedropped": {

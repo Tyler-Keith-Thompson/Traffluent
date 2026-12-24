@@ -18,10 +18,12 @@ extension Enricher {
     /// `LifecycleTracking`), and one returning sooner goes on with the same.
     ///
     /// The first event the tracker tracks starts the first session: ``SessionStarted`` comes
-    /// before it, stamped with its time. A session ends only when an event comes after the
+    /// before it, stamped with its time. A session ends when an event comes after the
     /// timeout: ``SessionEnded``, stamped with the time of the session's last event, then
-    /// ``SessionStarted``, stamped with the new event's, come before that event. So a run's last
-    /// session ends with no ``SessionEnded``: a destination takes its end from its last event. Each
+    /// ``SessionStarted``, stamped with the new event's, come before that event. The app can end one
+    /// sooner with `Tracker.endSession()`, which tracks ``SessionEnded`` at once, in the context of
+    /// that call; the next event starts a new session. A session neither ends, such as a run's last,
+    /// has no ``SessionEnded``: a destination takes its end from its last event. Each
     /// session event carries the key of the session it starts or ends, and the context the event
     /// that ended the session had when this enricher reached it; the enrichers after this one run
     /// on them too. Their call site is this call's.
@@ -90,6 +92,7 @@ extension Enricher {
     }
 
     private static func sessions(positiveTimeout timeout: Duration, kinds: Set<SessionEventKind>, callSite: SourceLocation) -> Enricher {
-        Enricher(records: SessionRotation(timeout: timeout, kinds: kinds, callSite: callSite).enrich)
+        let rotation = SessionRotation(timeout: timeout, kinds: kinds, callSite: callSite)
+        return Enricher(records: rotation.enrich, endingSession: rotation.end(in:))
     }
 }

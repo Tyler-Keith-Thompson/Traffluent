@@ -32,6 +32,7 @@ public struct Enricher: Sendable {
     // of the library's own (`Enricher.sessions`, module Sessions) reads the record's timestamp and
     // adds the events that mark a session's end and start. A public enricher sets the context only.
     private let enrich: @Sendable (inout EventRecord) -> [EventRecord]
+    private let end: @Sendable (ServiceContext) -> EndedSession?
 
     /// Whether this enricher can add records before the one it enriches: made with
     /// `init(records:)`, as `Enricher.sessions` is.
@@ -50,6 +51,7 @@ public struct Enricher: Sendable {
             enrich(&record.context)
             return []
         }
+        end = { _ in nil }
         addsRecords = false
     }
 
@@ -59,10 +61,18 @@ public struct Enricher: Sendable {
     /// The tracker's worker runs the enrichers after this one on each added record, in order, as
     /// on a tracked one, and delivers the added records first, in the order returned.
     ///
-    /// - Parameter enrich: Changes the record it is given and returns the records to add before
-    ///   it; none, usually.
-    package init(records enrich: @escaping @Sendable (inout EventRecord) -> [EventRecord]) {
+    /// - Parameters:
+    ///   - enrich: Changes the record it is given and returns the records to add before it; none,
+    ///     usually.
+    ///   - end: Ends the session the enricher is in, for `Tracker.endSession()`, given the context
+    ///     its caller had, and returns it; `nil` when it is in none, as an enricher that keeps no
+    ///     sessions always is.
+    package init(
+        records enrich: @escaping @Sendable (inout EventRecord) -> [EventRecord],
+        endingSession end: @escaping @Sendable (ServiceContext) -> EndedSession? = { _ in nil }
+    ) {
         self.enrich = enrich
+        self.end = end
         addsRecords = true
     }
 
@@ -72,5 +82,13 @@ public struct Enricher: Sendable {
     /// - Returns: The records this enricher adds before `record`.
     package func callAsFunction(_ record: inout EventRecord) -> [EventRecord] {
         enrich(&record)
+    }
+
+    /// Ends the session this enricher is in, so the next record it enriches starts a new one.
+    ///
+    /// - Parameter context: The context of the code that ended the session.
+    /// - Returns: The session that ended; `nil` when the enricher is in none.
+    package func endSession(in context: ServiceContext) -> EndedSession? {
+        end(context)
     }
 }

@@ -54,9 +54,14 @@ MUTANTS = [
     Mutant("endwithoutkey", R, "context[SessionKey.self] = session.id", "()", mode="stmt", nth=3),
     Mutant("endatstart", R, "session.lastActivity", "session.start"),
     Mutant("zeroduration", S, ".seconds(lastActivity.timeIntervalSince(start))", ".zero"),
+    # A session the app ends (TRAF-196): at once, once, and only one going on.
+    Mutant("enddoesnothing", L, "current = nil", "", mode="stmt"),
+    Mutant("endkindignoredonend", R, "kinds.contains(.ended)", "true", nth=1),
+    Mutant("endnotrecorded", R, "kinds.contains(.ended)", "false", nth=1),
+    Mutant("endcontextignored", R, "endRecord(of: session, in: context)", "endRecord(of: session, in: .topLevel)"),
     # Each kind turned off, the key kept.
     Mutant("startkindignored", R, "kinds.contains(.started)", "true", nth=0),
-    Mutant("endkindignored", R, "kinds.contains(.ended)", "true"),
+    Mutant("endkindignored", R, "kinds.contains(.ended)", "true", nth=0),
     # The second: the started case's own key.
     Mutant("nokindsnokey", R, "record.context[SessionKey.self] = session.id", "if !kinds.isEmpty { record.context[SessionKey.self] = session.id }", mode="stmt", nth=1),
     # Random, and held in memory only.

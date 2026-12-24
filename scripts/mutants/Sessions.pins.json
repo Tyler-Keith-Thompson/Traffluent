@@ -1,0 +1,40 @@
+{
+  "enddoesnothing": {
+    "//Tests/SessionsTests:SessionsTests": [
+      "SessionEndingTests/endsInTrackingOrder()",
+      "SessionEndingTests/followsKinds(kinds:expected:)",
+      "SessionEndingTests/noEmptySessions()",
+      "SessionEndingTests/readersGetEachSessionOnce()",
+      "SessionEndingTests/unreachedEventsKeepTheirSession()",
+      "SessionPropertyTests/matchesModel()"
+    ]
+  },
+  "endkindignoredonend": {
+    "//Tests/SessionsTests:SessionsTests": [
+      "SessionEndingTests/followsKinds(kinds:expected:)",
+      "SessionEndingTests/unreachedEventsKeepTheirSession()"
+    ]
+  },
+  "endnotrecorded": {
+    "//Tests/SessionsTests:SessionsTests": [
+      "SessionEndingTests/endRecord()",
+      "SessionEndingTests/endsInTrackingOrder()",
+      "SessionEndingTests/followsKinds(kinds:expected:)",
+      "SessionEndingTests/noEmptySessions()",
+      "SessionPropertyTests/matchesModel()"
+    ]
+  },
+  "endcontextignored": {
+    "//Tests/SessionsTests:SessionsTests": [
+      "SessionEndingTests/endRecord()"
+    ]
+  },
+  "endkindignored": {
+    "//Tests/SessionsTests:SessionsTests": [
+      "SessionKindsTests/noKindsKeepsTheKey()",
+      "SessionKindsTests/startsOnly()",
+      "SessionTimeoutTests/defaultTimeout()",
+      "SessionTimeoutTests/returnFromBackground()"
+    ]
+  }
+}

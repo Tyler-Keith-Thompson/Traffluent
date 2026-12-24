@@ -5,7 +5,7 @@ import Foundation
 struct SessionTimeline: Sendable {
     /// The inactivity after which the next record starts a new session.
     let timeout: Duration
-    /// The session going on; `nil` before the first record.
+    /// The session going on; `nil` before the first record, and after ``end()`` until the next.
     private(set) var current: Session?
 
     /// A timeline with no session yet, whose sessions end after `timeout` of inactivity.
@@ -37,5 +37,13 @@ struct SessionTimeline: Sendable {
         session.lastActivity = max(session.lastActivity, timestamp)
         current = session
         return .continued(session)
+    }
+
+    /// Ends the session going on, so the next record starts a new one however soon it comes.
+    ///
+    /// - Returns: The session that ended; `nil` when none was going on.
+    mutating func end() -> Session? {
+        defer { current = nil }
+        return current
     }
 }

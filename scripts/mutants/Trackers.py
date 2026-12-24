@@ -133,7 +133,7 @@ MUTANTS = [
     Mutant("linefromcolumn", T, LOCATION, LOCATION.replace("line: line,", "line: column,")),
     Mutant("ownline", T, LOCATION, LOCATION.replace("line: line,", "line: #line,")),
     Mutant("columnfromline", T, LOCATION, LOCATION.replace("column: column)", "column: line)")),
-    Mutant("contextignored", T, "ServiceContext.current ?? .topLevel", "ServiceContext.topLevel"),
+    Mutant("contextignored", T, "ServiceContext.current ?? .topLevel", "ServiceContext.topLevel", nth=1),
     Mutant("nottracked", T, "intake.enqueue(entry)", "false"),
     # The intake.
     Mutant("enrichersreversed", I, WORKER, WORKER.replace("enrichers: enrichers,", "enrichers: enrichers.reversed(),")),
@@ -151,7 +151,9 @@ MUTANTS = [
     # Tracker.enriched(by:): the copy's enrichers, carried with each record to the worker.
     Mutant("scopedskipped", K, "enrich(record, scopedEnrichers, from: 0, into: &enriched)", "enrich(record, scopedEnrichers, from: scopedEnrichers.count, into: &enriched)", mode="stmt"),
     # The last `scopedEnrichers`: the one track's entry carries.
-    Mutant("scopednotcarried", T, "scopedEnrichers", "[]", nth=18),
+    # endSession's, then track's: nth counts what the mutants before these left in the file.
+    Mutant("endsessionscopedignored", T, "scopedEnrichers", "[]", nth=18),
+    Mutant("scopednotcarried", T, "scopedEnrichers", "[]", nth=19),
     # Tracker.deduplicated(within:by:) (TRAF-190): the copy's rules, carried with each record to
     # the worker. The last `deduplications`: the one track's entry carries.
     Mutant("deduplicationsnotcarried", T, "deduplications", "[]", nth=21),
@@ -352,6 +354,16 @@ MUTANTS = [
     Mutant("readersnotended", SO, "observer.finish()", "", mode="stmt"),
     Mutant("latereadernotended", SO, "            continuation.finish()", "", mode="stmt"),
     Mutant("sessionreadercountzero", SO, "$0.observers.count", "0"),
+    # Ending a session (TRAF-196), with an enricher that keeps sessions made by the tests.
+    Mutant("endsessioncontextignored", T, "ServiceContext.current ?? .topLevel", "ServiceContext.topLevel", nth=0),
+    Mutant("endsessionunset", T, "resolved.endSession()", "", mode="stmt"),
+    Mutant("endedsessioncurrent", K, "sessions.end(ended.id)", "", mode="stmt"),
+    Mutant("endsothersession", SO, "state.current == session", "true"),
+    Mutant("endnotenriched", K, "_ = other(&record)", "", mode="stmt"),
+    Mutant("endrunsrecordadders", K, "!other.addsRecords", "true"),
+    Mutant("endkeyoverridden", K, "record.context[SessionKey.self] = ended.id", "", mode="stmt"),
+    Mutant("endhidessensitive", K, "record.revealsSensitiveValues = true", "", mode="stmt", nth=1),
+    Mutant("endunsampled", K, "sample(endSession(in: context, scopedEnrichers), with: &sampling)", "endSession(in: context, scopedEnrichers)"),
     # Deduplication (TRAF-190): the worker's stage, after every enricher, on the tracked record alone.
     # The second rule's drop of a record the first dropped; then the drop itself, in the branch
     # the first mutant leaves unmutated.
