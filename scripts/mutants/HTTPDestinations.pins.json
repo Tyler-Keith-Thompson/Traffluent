@@ -45,8 +45,7 @@
   "failedpastdeadlineretried": {
     "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
       "HTTPDestinationDeadlineTests/failingPastDeadline(failure:after:)",
-      "HTTPDestinationResponseOutcomeTests/transientInBodyPastDeadline()",
-      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()"
+      "HTTPDestinationResponseOutcomeTests/transientInBodyPastDeadline()"
     ]
   },
   "deadlinecancellationunchecked": {
@@ -67,13 +66,11 @@
   },
   "withdrawnpastdeadlinemissed": {
     "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
-      "HTTPDestinationWithdrawalTests/deniedAsDeadlinePasses()",
-      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()"
+      "HTTPDestinationWithdrawalTests/deniedAsDeadlinePasses()"
     ]
   },
   "withdrawalkeepsconsent": {
     "//Tests/HTTPDestinationsTests:HTTPDestinationsTests": [
-      "HTTPDestinationWithdrawalTests/deniedWhileWaiting()",
       "HTTPDestinationWithdrawalTests/startedTaskKeepsNoConsent()"
     ]
   },

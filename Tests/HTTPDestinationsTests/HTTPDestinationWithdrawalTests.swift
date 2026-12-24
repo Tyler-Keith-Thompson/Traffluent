@@ -2,7 +2,6 @@
 // and nothing else.
 
 import Afluent
-import Clocks
 import Destinations
 import Events
 import Foundation
@@ -58,12 +57,11 @@ struct HTTPDestinationWithdrawalTests {
         }
     }
 
-    /// Keeps each request's body, announces it on `attempts`, then answers what `answer` gives its
-    /// number, from 1: 200 for `true`, 503 for `false`.
+    /// Keeps each request's body, then answers what `answer` gives its number, from 1: 200 for
+    /// `true`, 503 for `false`.
     final class AnsweringTransport: HTTPTransport {
         let answer: @Sendable (Int) -> Bool
         let bodies = Mutex<[String]>([])
-        let (attempts, attempted) = AsyncStream.makeStream(of: Int.self)
 
         init(_ answer: @escaping @Sendable (Int) -> Bool) {
             self.answer = answer
@@ -74,8 +72,54 @@ struct HTTPDestinationWithdrawalTests {
                 bodies.append(String(decoding: body, as: UTF8.self))
                 return bodies.count
             }
-            attempted.yield(attempt)
             return HTTPTransportResponse(head: HTTPResponse(status: answer(attempt) ? .ok : .serviceUnavailable), body: Data())
+        }
+    }
+
+    /// A clock whose sleep moves it to the sleep's deadline and returns at once or, for one made
+    /// held, once `release()` is called; each sleep is announced on `sleeps` as it starts.
+    // Not swift-clocks' ImmediateClock or TestClock: each of their sleeps and advances starts
+    // background tasks that starve under load, and TestClock.run() gives up after half a second of
+    // real time (TRAF-143, TRAF-199).
+    final class AdvancingClock: Clock, Sendable {
+        struct Instant: InstantProtocol {
+            var offset: Duration
+
+            func advanced(by duration: Duration) -> Instant {
+                Instant(offset: offset + duration)
+            }
+
+            func duration(to other: Instant) -> Duration {
+                other.offset - offset
+            }
+
+            static func < (lhs: Instant, rhs: Instant) -> Bool {
+                lhs.offset < rhs.offset
+            }
+        }
+
+        let current = Mutex(Instant(offset: .zero))
+        let (sleeps, slept) = AsyncStream.makeStream(of: Void.self)
+        let (hold, holding) = AsyncStream.makeStream(of: Void.self)
+
+        init(isHeld: Bool = false) {
+            if !isHeld {
+                release()
+            }
+        }
+
+        var now: Instant { current.withLock { $0 } }
+        var minimumResolution: Duration { .zero }
+
+        func release() {
+            holding.finish()
+        }
+
+        func sleep(until deadline: Instant, tolerance: Duration?) async throws {
+            slept.yield()
+            for await _ in hold {}
+            try Task.checkCancellation()
+            current.withLock { $0 = max($0, deadline) }
         }
     }
 
@@ -88,16 +132,18 @@ struct HTTPDestinationWithdrawalTests {
             try? FileManager.default.removeItem(atPath: reopened.string)
         }
         let endpoint = try #require(URL(string: "https://collector.example.com/batches"))
-        // One each: a clock can only say that at least one task sleeps on it.
-        let firstClock = TestClock()
-        let secondClock = TestClock()
+        // One each, as each announces its own destination's wait.
+        let firstClock = AdvancingClock(isHeld: true)
+        let secondClock = AdvancingClock(isHeld: true)
         let consent = Consent([.analytics: .granted])
         let reports = consent.dropReports
         let store = try SegmentStore(events: [Viewed.self, AdClicked.self], directory: directory)
         let time = Date(timeIntervalSince1970: 1)
         let tracker = Tracker(store: store, consent: consent, now: { time })
-        let first = AnsweringTransport { _ in false }
-        let second = AnsweringTransport { _ in false }
+        // A second attempt would succeed, so a batch wrongly sent again ends the delivery, with its
+        // body among those compared, rather than being retried for good.
+        let first = AnsweringTransport { attempt in attempt > 1 }
+        let second = AnsweringTransport { attempt in attempt > 1 }
         let delivery = tracker.records.batch(strategy: .count(2)).deliver(
             to: HTTPDestination(endpoint: endpoint, transport: first, encoder: NumbersEncoder(), backoff: ExponentialBackoff(jitter: .none), clock: firstClock),
             HTTPDestination(endpoint: endpoint, transport: second, encoder: NumbersEncoder(), backoff: ExponentialBackoff(jitter: .none), clock: secondClock)
@@ -108,20 +154,18 @@ struct HTTPDestinationWithdrawalTests {
             .denied(category: .analytics, recordCount: 2, timestamps: time ... time),
             .denied(category: .functional, recordCount: 1, timestamps: time ... time),
         ]
-        var firstAttempts = first.attempts.makeAsyncIterator()
-        var secondAttempts = second.attempts.makeAsyncIterator()
+        var firstSleeps = firstClock.sleeps.makeAsyncIterator()
+        var secondSleeps = secondClock.sleeps.makeAsyncIterator()
         tracker.track(Viewed(number: 1))
         tracker.track(Viewed(number: 2))
         let running = Task { try await delivery.execute() }
-        _ = await firstAttempts.next()
-        _ = await secondAttempts.next()
-        while (try? await firstClock.checkSuspension()) != nil {}
-        while (try? await secondClock.checkSuspension()) != nil {}
+        _ = await firstSleeps.next()
+        _ = await secondSleeps.next()
 
         consent.deny(.analytics)
         await tracker.finish()
-        await firstClock.run()
-        await secondClock.run()
+        firstClock.release()
+        secondClock.release()
         try await running.value
         struct Opened: Event {
             static let consentCategory = ConsentCategory.functional
@@ -157,7 +201,7 @@ struct HTTPDestinationWithdrawalTests {
             }
             return attempt > 2
         }
-        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(), clock: ImmediateClock())
+        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(), clock: AdvancingClock())
         let expected = ["v1,a2,v3", "v1,v3", "v1,v3", "v4,v5,v6"]
 
         tracker.track(Viewed(number: 1))
@@ -184,7 +228,7 @@ struct HTTPDestinationWithdrawalTests {
             }
             return true
         }
-        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(limit: 2), clock: ImmediateClock())
+        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(limit: 2), clock: AdvancingClock())
         let expected = ["a1,v2", "v4", "v5"]
         let expectedReport = ConsentDropReport.denied(category: .advertising, recordCount: 1, timestamps: time ... time)
 
@@ -214,7 +258,7 @@ struct HTTPDestinationWithdrawalTests {
             }
             return attempt > 1
         }
-        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(), clock: ImmediateClock())
+        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(), clock: AdvancingClock())
         let expected = ["v1"]
 
         tracker.track(Viewed(number: 1))
@@ -236,7 +280,7 @@ struct HTTPDestinationWithdrawalTests {
             wallClock.withLock { $0 = deadline.addingTimeInterval(1) }
             return true
         }
-        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(limit: 1, deadline: deadline), clock: ImmediateClock(), now: { wallClock.withLock { $0 } })
+        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(limit: 1, deadline: deadline), clock: AdvancingClock(), now: { wallClock.withLock { $0 } })
         let reports = sut.dropReports
         let expected = ["v1"]
 
@@ -273,7 +317,7 @@ struct HTTPDestinationWithdrawalTests {
             wallClock.withLock { $0 = deadline.addingTimeInterval(1) }
             return false
         }
-        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(deadline: deadline), clock: ImmediateClock(), now: { wallClock.withLock { $0 } })
+        let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(deadline: deadline), clock: AdvancingClock(), now: { wallClock.withLock { $0 } })
         let reports = sut.dropReports
         let expected = ["a1,v2"]
         let expectedConsentReport = ConsentDropReport.denied(category: .advertising, recordCount: 1, timestamps: time ... time)
@@ -303,7 +347,7 @@ struct HTTPDestinationWithdrawalTests {
         let directory = FilePath(NSTemporaryDirectory()).appending("HTTPDestinationWithdrawalTests-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(atPath: directory.string) }
         let endpoint = try #require(URL(string: "https://collector.example.com/batches"))
-        let clock = TestClock()
+        let clock = AdvancingClock(isHeld: true)
         let consent = Consent([.analytics: .granted, .advertising: .granted])
         let store = try SegmentStore(events: [Viewed.self, AdClicked.self], directory: directory)
         let tracker = Tracker(store: store, consent: consent)
@@ -312,12 +356,11 @@ struct HTTPDestinationWithdrawalTests {
         let delivery = tracker.records.batch(strategy: .count(2)).deliver(to: sut)
         let expected = ["v1,a2"]
         let expectedPending = 2
-        var attempts = transport.attempts.makeAsyncIterator()
+        var sleeps = clock.sleeps.makeAsyncIterator()
         tracker.track(Viewed(number: 1))
         tracker.track(AdClicked(number: 2))
         let running = Task { try await delivery.execute() }
-        _ = await attempts.next()
-        while (try? await clock.checkSuspension()) != nil {}
+        _ = await sleeps.next()
 
         consent.deny(.advertising)
         running.cancel()
@@ -376,7 +419,7 @@ struct HTTPDestinationWithdrawalTests {
         }
         let entered = SingleValueSubject<Void>()
         let gate = SingleValueSubject<Void>()
-        let sut = GatedDestination(base: HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(), clock: ImmediateClock()), entered: entered, gate: gate)
+        let sut = GatedDestination(base: HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(), clock: AdvancingClock()), entered: entered, gate: gate)
         let delivery = try tracker.records.batch(strategy: .count(2)).deliver(to: sut, batchBufferLimit: 1)
         let drops = delivery.bufferDropReports
         let expected = ["v1,a2", "v5,a6", "v3,a4", "v3"]
@@ -445,7 +488,7 @@ struct HTTPDestinationWithdrawalTests {
                 }
                 return attempt > failures.count || !failures[attempt - 1]
             }
-            let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(limit: limit), clock: ImmediateClock())
+            let sut = HTTPDestination(endpoint: endpoint, transport: transport, encoder: NumbersEncoder(limit: limit), clock: AdvancingClock())
 
             for (number, isAdvertising) in advertising.enumerated() {
                 if isAdvertising {
